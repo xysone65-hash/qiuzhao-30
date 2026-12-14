@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc3">' in html_text, "Missing gameplay-rc3 meta"
+    assert '<meta name="game-build" content="gameplay-rc4">' in html_text, "Missing gameplay-rc4 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -51,6 +51,12 @@ def check_gameplay_html() -> None:
     assert "speak.disabled = state.points < 1;" in html_text, "Queue event speak button missing 0-point disable"
     assert "req-item req-${req.status}" in html_text, "Deep-dive green/yellow/red requirement badges missing"
     assert "analytics.action(state.day, 'scout_job', job.id);" in html_text, "Missing scout_job telemetry"
+
+    # 8. New rc4 mechanics: tiered apply, interview card battle, salary tug-of-war
+    assert "const normalBatchLimit = 3;" in html_text, "Missing normalBatchLimit"
+    assert "function initInterviewBattle(" in html_text, "Missing interview card battle"
+    assert "function playInterviewCard(" in html_text, "Missing playInterviewCard"
+    assert "谈薪拉锯战" in html_text and "negotiation_collapsed" in html_text, "Missing salary tug-of-war"
 
     print("[PASS] Gameplay HTML static & logic checks passed.")
 
@@ -90,7 +96,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page served at /
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc3" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc4" in body, "Static index.html failed"
 
             # 2. Health endpoint
             status, body = http_req(f"{base}/analytics/health")

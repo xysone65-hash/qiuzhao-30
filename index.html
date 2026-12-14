@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc3">
+<meta name="game-build" content="gameplay-rc4">
 <style>
 :root {
   --ink: #262c22;
@@ -372,6 +372,43 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 .proof-badge.proof-showcase{border-color:#4c6e3b;background:#d9e9b6;color:#28421e}
 .proof-badge.proof-evidence{border-color:#8a7232;background:#f2e5b8;color:#5a4314}
 .proof-badge.proof-shortcut{border-color:#5a6e7c;background:#dce6ec;color:#2d4352}
+.apply-mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.mode-btn{padding:8px 10px;border:2px solid #8a8363;background:#f4ebd0;text-align:left;box-shadow:2px 2px #b6ab83}
+.mode-btn strong{display:block;font-size:16px;font-weight:400;color:var(--ink)}
+.mode-btn small{display:block;font-size:13px;color:#555a45;margin-top:2px}
+.mode-btn[aria-pressed="true"]{border-color:var(--ink);background:var(--lime);box-shadow:2px 2px var(--ink)}
+.mode-btn:disabled{opacity:.6;box-shadow:none}
+.arena-hud{padding:9px 10px;margin:0 0 10px;background:#efe6c6;border:1px solid #8f8865;display:grid;gap:7px}
+.hud-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}
+.hud-bar{position:relative;height:14px;background:#d8cea9;border:1px solid #49523d;overflow:hidden}
+.hud-fill{height:100%;background:#4d8242;transition:width .25s ease}
+.hud-fill.pass{background:#347d3d}
+.hud-fill.risk-low{background:#4d8242}
+.hud-fill.risk-mid{background:#c5841f}
+.hud-fill.risk-high{background:#b9382e}
+.hud-mark{position:absolute;top:0;bottom:0;width:2px;background:#262c22;z-index:2}
+.speech-bubble{margin:0 0 10px;padding:9px 11px;background:#243026;color:var(--cream);border:2px solid #495a46;box-shadow:3px 3px #c6bb95;font-size:15px}
+.speech-bubble strong{display:block;color:var(--lime);font-weight:400;font-size:14px;margin-bottom:3px}
+.speech-feedback{margin:0 0 10px;padding:7px 9px;background:#e6edd0;border-left:4px solid #587844;font-size:14px;color:#2f4027}
+.speech-feedback.bad{background:#f7e2dc;border-left-color:#a8332b;color:#6c221d}
+.card-hand{display:grid;gap:7px;margin-bottom:10px}
+.play-card{display:block;width:100%;text-align:left;padding:8px 10px;border:2px solid #727757;background:#f7efd4;box-shadow:2px 2px #8a8768}
+.play-card:hover:not(:disabled){background:#e5f0b8;border-color:var(--ink);box-shadow:2px 2px var(--ink)}
+.play-card:disabled{opacity:.58;box-shadow:none}
+.play-card.card-ace{border-color:#446b38;background:#e8f2c8}
+.play-card.card-risk{border-color:#9e532b;background:#f8e8d4}
+.play-card-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
+.play-card-head strong{font-size:16px;font-weight:400}
+.card-tag{font-size:12px;padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
+.card-tag.tag-safe{color:#315d34;background:#d9ebc4}
+.card-tag.tag-ace{color:#284e1d;background:#cbe592}
+.card-tag.tag-risk{color:#8c3a17;background:#f7d5be}
+.card-tag.tag-info{color:#2f4e63;background:#d6e6f0}
+.play-card p{margin:0;font-size:14px;color:#4a4e3d}
+.play-card small{display:block;margin-top:3px;font-size:13px;color:#5f654c}
+.tug-pay-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.tug-gain{font-size:15px;color:#2e6632;background:#dcecc1;border:1px solid #6b8d51;padding:1px 7px}
+@media (max-width:480px){.apply-mode-bar{grid-template-columns:1fr}}
 </style>
 
 <!-- Fusion Pixel Font 12px Proportional SC · https://github.com/TakWolf/fusion-pixel-font
@@ -2145,81 +2182,200 @@ function offerTerms(offer) {
 
 function beginNegotiation(offer) {
   if (offer.status !== 'open' || offer.negotiated) return;
+  const job = jobBy(offer.id);
   if (!offer.bargain) {
-    const job = jobBy(offer.id);
     const current = moneyPart(offer.pay);
     const upper = moneyPart(job.extraPay || higherPay[job.id] || offer.pay);
-    const cap = job.rarePay && state.profile.school[2] !== 'elite' ? current.monthly
-      : ['intern','bait','top'].includes(job.end) || offer.enhanced ? Math.max(current.monthly,upper.monthly)
-        : Math.max(upper.monthly,current.monthly+Math.max(1,Math.round(current.monthly*.20)));
-    offer.bargain = {patience:3, floor:current.monthly, pay:current.monthly, cap, months:current.months,
-      capMonths:upper.monthly === cap ? upper.months : current.months, used:[], nudges:0};
+    const nonEliteRare = job.rarePay && state.profile.school[2] !== 'elite';
+    const baseCap = nonEliteRare
+      ? current.monthly + 2
+      : Math.max(upper.monthly, current.monthly + Math.max(1.5, Math.round(current.monthly * .25)));
+    offer.bargain = {
+      floor: current.monthly,
+      pay: current.monthly,
+      cap: baseCap,
+      months: current.months,
+      capMonths: !nonEliteRare && upper.monthly >= baseCap ? upper.months : current.months,
+      risk: 10,
+      round: 0,
+      used: [],
+      nudges: 0,
+      soothes: 0,
+      mood: `HR 打来电话：「恭喜拿到${job.name}的意向！目前先按 ${offer.pay} 走流程，你这边心里有预期吗？」`,
+      lastBad: false
+    };
   }
+  const d = offer.bargain;
+  if (d.risk == null) d.risk = 10;
+  if (d.soothes == null) d.soothes = 0;
+  if (!d.mood) d.mood = `HR：「目前报价 ${bargainPay(d)}，你这边还想再聊聊吗？」`;
   negotiationDialog(offer);
 }
 
 function bargainPay(bargain) {
-  return formatPay(bargain.pay, bargain.pay === bargain.cap ? bargain.capMonths : bargain.months);
+  return formatPay(bargain.pay, bargain.pay >= bargain.cap ? bargain.capMonths : bargain.months);
 }
 
 function negotiationDialog(offer) {
   const job = jobBy(offer.id);
   const deal = offer.bargain;
   const rival = state.offers.some(item => item !== offer && ['open','accepted'].includes(item.status)
-    && moneyPart(item.pay).monthly >= deal.floor*.8);
+    && moneyPart(item.pay).monthly >= deal.floor * .75);
   const ability = (groupMatches(job,'internship') && candidateInternships().length > 0)
     || ownedMaterials().some(item => materialMatches(job,item) && item.value >= 3);
-  const choices = [
-    ['rival','亮出竞品 Offer','涨幅较大，消耗 1 格耐心。需要一份仍有效的可比 Offer。',rival],
-    ['skill','强调稀缺技能或对口经历','小幅加薪，保留耐心。需要对口实习或可验证成果。',ability],
-    ['willing','表达入职意愿','恢复 1 格耐心，最多恢复到 3 格。',deal.patience < 3],
-    ['nudge','再争取半档','加 0.5K，消耗 1 格耐心。最多两次。',deal.nudges < 2 && deal.pay < deal.cap],
-    ['push','狮子大开口','50% 拉满薪资，50% 被撤回 Offer。',deal.pay < deal.cap]
-  ].map(([id,label,text,allowed]) => {
-    const control = jobButton(label,text,() => playBargain(offer,id));
-    control.disabled = deal.used.includes(id) || !allowed || deal.patience === 0;
-    return control;
-  });
+  const gain = Number((deal.pay - deal.floor).toFixed(1));
+  const atCap = deal.pay >= deal.cap;
+  const payPct = deal.cap > deal.floor ? clamp(Math.round((deal.pay - deal.floor) * 100 / (deal.cap - deal.floor)), 0, 100) : 100;
+  const riskLevel = deal.risk >= 60 ? 'risk-high' : deal.risk >= 30 ? 'risk-mid' : 'risk-low';
+  const riskLabel = deal.risk >= 60 ? '高危 · 随时可能谈崩撤回' : deal.risk >= 30 ? '警惕 · HR 开始犹豫' : '融洽 · 还有拉锯空间';
+
+  const payHeader = node('div','','tug-pay-row');
+  payHeader.append(node('p', bargainPay(deal), 'salary'));
+  if (gain > 0) payHeader.append(node('span', `已谈涨 +${gain}K / 月`, 'tug-gain'));
+
+  const hud = node('div','','arena-hud');
+  const payRow = node('div','','hud-row');
+  payRow.append(node('strong', `薪资拉锯进度（${deal.floor}K → 预估上限 ${deal.cap}K）`), node('span', `${payPct}%`));
+  const payBar = node('div','','hud-bar');
+  const payFill = node('div','','hud-fill pass');
+  payFill.style.width = `${payPct}%`;
+  payBar.append(payFill);
+
+  const riskRow = node('div','','hud-row');
+  riskRow.append(node('strong', `谈崩风险 ${deal.risk}%`), node('span', riskLabel));
+  const riskBar = node('div','','hud-bar');
+  const riskFill = node('div','',`hud-fill ${riskLevel}`);
+  riskFill.style.width = `${deal.risk}%`;
+  riskBar.append(riskFill);
+  hud.append(payRow, payBar, riskRow, riskBar);
+
+  const bubble = node('div','','speech-bubble');
+  bubble.append(node('strong', `${job.name} · 招聘 HR（第 ${deal.round + 1} 轮拉锯）`), node('span', deal.mood));
+
+  const nudgeRisk = 16 + deal.nudges * 4;
+  const tactics = [
+    {
+      id:'rival', title:'亮出竞品 Offer 逼宫', tag:'强筹码', tagClass:'tag-ace', cardClass:'card-ace',
+      line:'「其实我手里还有另一份同档 Offer，如果这边能再加一点我优先签你们。」',
+      hint:`大幅涨薪 · 谈崩风险 +22%（需要另一份有效 Offer · 限 1 次）`,
+      allowed: rival && !deal.used.includes('rival') && !atCap
+    },
+    {
+      id:'skill', title:'拿实习与成果讲性价比', tag:'有理有据', tagClass:'tag-safe', cardClass:'',
+      line:'「我之前做过同类型业务，入职基本零磨合成本，希望能定到高一点的档位。」',
+      hint:'稳健涨薪 · 谈崩风险仅 +10%（需对口实习或实战材料 · 限 1 次）',
+      allowed: ability && !deal.used.includes('skill') && !atCap
+    },
+    {
+      id:'nudge', title:'温和试探 · 再磨一磨', tag:'小步拉锯', tagClass:'tag-info', cardClass:'',
+      line:'「薪资整体挺有诚意，不知道月薪或房补上还能不能再帮我多申请半档？」',
+      hint:`小幅涨 +0.5K～1K · 谈崩风险 +${nudgeRisk}%（剩余 ${3 - deal.nudges} 次）`,
+      allowed: deal.nudges < 3 && !atCap
+    },
+    {
+      id:'willing', title:'打感情牌 · 承诺批了就签', tag:'降温缓和', tagClass:'tag-safe', cardClass:'',
+      line:'「我特别认可团队方向，只要这次审批能给个好结果，我马上签三方！」',
+      hint:`不涨薪，谈崩风险 -22% · 安抚 HR 情绪（剩余 ${2 - deal.soothes} 次）`,
+      allowed: deal.soothes < 2 && deal.risk > 5
+    },
+    {
+      id:'push', title:'硬刚底线 · 强冲顶薪', tag:'高危博弈', tagClass:'tag-risk', cardClass:'card-risk',
+      line:'「我心里底线就是顶档，如果不给到这个数我可能很难接这个 Offer。」',
+      hint:'直接猛拉接近顶薪！但谈崩风险瞬间 +34%，极易触发当场撤回 Offer',
+      allowed: !atCap
+    }
+  ];
+
+  const hand = node('div','','card-hand');
+  for (const t of tactics) {
+    const btn = button('', () => playBargain(offer, t.id), `play-card ${t.cardClass}`);
+    btn.disabled = !t.allowed;
+    const head = node('div','','play-card-head');
+    head.append(node('strong', t.title), node('span', t.tag, `card-tag ${t.tagClass}`));
+    btn.append(head, node('p', t.line), node('small', t.hint));
+    hand.append(btn);
+  }
+
   const actions = node('div','','modal-actions');
-  actions.append(button('锁定薪资与条款',() => {
+  actions.append(button(`见好就收 · 锁定 ${bargainPay(deal)}`,() => {
     offer.pay = bargainPay(deal);
     offer.negotiated = true;
     analytics.action(state.day, 'negotiation_locked', offer.id);
-    offer.negotiationGain = deal.pay-deal.floor;
+    offer.negotiationGain = Number((deal.pay - deal.floor).toFixed(1));
     offer.enhanced ||= offer.negotiationGain > 0;
-    if ((job.id === 'haijing' || job.rarePay) && offer.pay === (job.extraPay || higherPay[job.id])) offer.ending = 'top';
+    const targetTop = moneyPart(job.extraPay || higherPay[job.id] || '').monthly;
+    if ((job.id === 'haijing' || job.rarePay) && targetTop && deal.pay >= targetTop && (!job.rarePay || state.profile.school[2] === 'elite')) {
+      offer.ending = 'top';
+    }
     note('谈薪已确认',`${job.name}确认 ${offer.pay}，你可以决定是否签约。`);
     render(); inspectOffer(offer);
-  },'primary'),button('稍后再谈',() => inspectOffer(offer),'secondary'));
-  openDialog(`${job.name} · 谈薪`,node('p',bargainPay(deal),'salary'),
-    node('p',`薪资区间 ${deal.floor}K–${deal.cap}K · HR 耐心 ${'●'.repeat(deal.patience)}${'○'.repeat(3-deal.patience)}`,'terms'),
-    node('p',deal.patience ? '可以随时锁定当下薪资。' : 'HR 停止议价。本轮报价仍可锁定。','hint'),...choices,actions);
+  },'primary'), button('先挂电话，稍后再谈',() => inspectOffer(offer),'secondary'));
+
+  openDialog(`${job.name} · 谈薪拉锯战`, payHeader, hud, bubble, hand, actions);
 }
 
 function playBargain(offer, card) {
   if (offer.status !== 'open' || offer.negotiated) return;
   const deal = offer.bargain;
-  if (!deal.patience || deal.used.includes(card)) return;
+  const job = jobBy(offer.id);
+  const remaining = Math.max(0, deal.cap - deal.pay);
+  if (card !== 'willing' && remaining <= 0) return;
   analytics.action(state.day, 'negotiation_' + card, offer.id);
-  if (card !== 'nudge') deal.used.push(card);
-  const gap = deal.cap-deal.floor;
-  if (card === 'rival') {
-    deal.pay = Math.min(deal.cap,deal.pay+Math.max(.5,Math.ceil(gap*.6*2)/2));
-    deal.patience--;
-  } else if (card === 'nudge') {
-    deal.nudges++;
-    deal.pay = Math.min(deal.cap,deal.pay+.5);
-    deal.patience--;
-  } else if (card === 'skill') deal.pay = Math.min(deal.cap,deal.pay+Math.max(.5,Math.ceil(gap*.27*2)/2));
-  else if (card === 'willing') deal.patience = Math.min(3,deal.patience+1);
-  else if (Math.random() < .5) deal.pay = deal.cap;
-  else {
-    offer.status = 'withdrawn';
-    note('Offer 被撤回',`${jobBy(offer.id).name}终止了本次谈薪。`);
-    render();
-    openDialog('Offer 已撤回',node('p','HR 结束谈判并收回意向书。'),button('返回收件箱',closeDialog,'primary'));
+  deal.round++;
+
+  if (card === 'willing') {
+    deal.soothes++;
+    deal.risk = clamp(deal.risk - 22, 5, 95);
+    deal.mood = 'HR 语气明显缓和下来：「听你这么认可我们团队，我也更有底气去跟业务老大帮你多争取一下。」';
+    saveGame();
+    negotiationDialog(offer);
     return;
   }
+
+  let riskDelta = 0;
+  let bump = 0;
+  let successMood = '';
+  if (card === 'rival') {
+    deal.used.push('rival');
+    riskDelta = 22;
+    bump = Math.max(1, Math.ceil(remaining * .5 * 2) / 2);
+    successMood = 'HR 沉默了两秒：「对方给得确实不低……我这边申请特批先给你往上提一档，不能再拿竞品压太狠了啊。」';
+  } else if (card === 'skill') {
+    deal.used.push('skill');
+    riskDelta = 10;
+    bump = Math.max(.5, Math.ceil(remaining * .3 * 2) / 2);
+    successMood = 'HR 翻了翻面评记录：「业务面试官确实夸你上手快，我按高潜档帮你多批了一小截。」';
+  } else if (card === 'nudge') {
+    riskDelta = 16 + deal.nudges * 4;
+    deal.nudges++;
+    bump = remaining >= 2 && Math.random() < .4 ? 1 : .5;
+    successMood = 'HR 叹了口气：「今年校招包卡得很死，我从部门机动池里硬给你挤了这点出来，真快见底了。」';
+  } else if (card === 'push') {
+    riskDelta = 34;
+    bump = Math.max(1, Math.ceil(remaining * (.75 + Math.random() * .25) * 2) / 2);
+    successMood = 'HR 语气很紧绷：「你这个要价已经快贴近社招了……行，我咬牙找总监特批给你拉到这个数，再加真的只能撤 Offer 了！」';
+  }
+
+  deal.risk = clamp(deal.risk + riskDelta, 5, 95);
+  // Collapse probability rises sharply as risk climbs above 20%
+  const collapseChance = deal.risk <= 20 ? 0 : (deal.risk - 15) / 100;
+  if (Math.random() < collapseChance) {
+    offer.status = 'withdrawn';
+    analytics.action(state.day, 'negotiation_collapsed', offer.id);
+    note('谈薪崩了 · Offer 被撤回',`${job.name}认为你的期望超出校招预算，已收回意向书。`);
+    render();
+    openDialog('谈崩了 · Offer 已撤回',
+      node('div','HR 沉默了几秒，语气彻底冷了下来：「抱歉，你的薪资期望超出我们今年校招预算太多，刚才和业务总监同步后，我们决定终止本次沟通并收回意向书。」','speech-feedback bad'),
+      node('p','秋招谈薪就像走钢丝：风险飙高时，见好就收或者先打感情牌降温往往更稳妥。','hint'),
+      button('返回 Offer 收件箱', closeDialog, 'primary'));
+    return;
+  }
+
+  deal.pay = Number(Math.min(deal.cap, deal.pay + bump).toFixed(1));
+  deal.mood = deal.pay >= deal.cap
+    ? 'HR 苦笑：「这已经是总监能批的绝对天花板了，一分都加不动了，你看要不要锁下来？」'
+    : successMood;
+  saveGame();
   negotiationDialog(offer);
 }
 
@@ -2674,9 +2830,9 @@ function openMajorLever() {
 }
 
 const briefingPages = [
-  ['每天怎么安排？', '每天确认沉淀或招聘。确认后当日路线锁定，结束后进入下一天。'],
-  ['行动点怎么用？', '开局 2 点。沉淀加 2 点，升一次能力花 3 点。招聘日首次深挖花 1 点，零点也能免费投一份。'],
-  ['记得查看面试和 Offer', '两条路线都能处理已有邀约和 Offer。留意待办列表和截止时间。']
+  ['每天二选一', '每天在「招聘展位」与「沉淀自己」之间二选一。沉淀 +2 行动点，当天可花 3 点升级简历。'],
+  ['普通海投 vs 认真精投', '招聘日可 0 点普通海投（最多 3 家），或花 1 行动点认真精投（限 1 家，初筛与面试开局大幅加分）。'],
+  ['面试卡牌战与谈薪拉锯', '面试通过出牌提高面试官满意度通关；拿 Offer 后可与 HR 拉锯谈薪，谈得越狠薪资越高，但也越容易谈崩！']
 ];
 let briefingPage = 0;
 let prologueTimer;
@@ -2844,7 +3000,7 @@ function updatePlayPanel() {
   $('actions').hidden = phase !== 'play';
   $('apply').disabled = !canChooseDay() || available().length === 0;
   $('study').disabled = !canChooseDay() || !!state.dailyRoute;
-  $('market-count').textContent = state.sentToday ? '今天已投 · 可查情报' : '可浏览岗位 · 招聘日免费投一份';
+  $('market-count').textContent = state.sentToday ? '今天已投 · 可查情报' : '普通海投(0点/3家) · 认真精投(1点/1家)';
   $('last-day').hidden = phase !== 'review';
   $('offer-count').textContent = state.offers.length;
   $('tracker').textContent = `投递记录 ${state.applications.length}`;
@@ -2880,6 +3036,8 @@ const pipelines = {
   mingtu: ['业务初面','终面谈薪'], wutong: ['补录面试']
 };
 const instantJobs = new Set(['lingquan','beihe']);
+const normalBatchLimit = 3;
+const focusedApplyCost = 1;
 const focusLimit = 1;
 const higherPay = { haijing:'30K × 20', moshi:'19K × 14', tang:'14K × 13', zhang:'17K × 13', beihe:'15K × 13' };
 const statusLabels = {
@@ -3152,14 +3310,23 @@ function applyMenu() {
   const cards = node('div', '', 'market-options');
   const items = ownedMaterials();
   const routeHint = !state.dailyRoute
-    ? `请先点击上方「确认今天去招聘」锁定今日路线，再深挖（1 行动点）或免费投 1 份。当前 ${state.points} 点。`
+    ? `请先点击上方「确认今天去招聘」锁定今日路线，再选择普通海投或认真精投。当前 ${state.points} 行动点。`
     : state.dailyRoute === 'study'
-    ? `今天已选择「沉淀自己」，当前仅可浏览岗位与回看已深挖情报。当前 ${state.points} 点。`
-    : `招聘日可免费投 1 份，首次深挖花 1 行动点（本局回看免费）。当前 ${state.points} 点。`;
+    ? `今天已选择「沉淀自己」，当前仅可浏览岗位与回看已深挖情报。当前 ${state.points} 行动点。`
+    : `普通海投 0 点最多投 ${normalBatchLimit} 家；认真精投花 ${focusedApplyCost} 点限投 1 家，初筛与面试开局大幅加分。首次深挖 1 点。当前 ${state.points} 点。`;
   const summary = node('p', routeHint, 'market-summary');
   if (!state.dailyRoute) $('modal-body').append(button('确认今天去招聘', () => {
     if (pickRoute('recruit')) applyMenu();
   }, 'primary'));
+
+  let applyMode = 'normal';
+  const modeBar = node('div', '', 'apply-mode-bar');
+  const normalBtn = button('', () => setApplyMode('normal'), 'mode-btn');
+  normalBtn.append(node('strong', `普通海投 · 0 行动点`), node('small', `最多勾选 ${normalBatchLimit} 家广撒网，常规初筛概率`));
+  const focusedBtn = button('', () => setApplyMode('focused'), 'mode-btn');
+  focusedBtn.append(node('strong', `认真精投 · ${focusedApplyCost} 行动点`), node('small', '限选 1 家定向打磨简历，初筛 +3 且面试初始好感 +12'));
+  modeBar.append(normalBtn, focusedBtn);
+
   const candidates = list.map(job => {
     const card = node('div', '', 'job market-card');
     card.dataset.track = job.track;
@@ -3176,7 +3343,7 @@ function applyMenu() {
     const degree = {0:'学历不限',1:'本科起',2:'一本层次起'}[job.floor];
     const revealed = state.scouted.has(job.id);
     const missing = revealed && screeningBlock(job,items);
-    const details = node('span', `${salaryRange(job)} ｜ ${revealed ? missing || `${degree} · 硬门槛已满足` : '详细要求待侦察'}`, missing ? 'degree-mismatch' : '');
+    const details = node('span', `${salaryRange(job)} ｜ ${revealed ? missing || `${degree} · 硬门槛已满足` : '详细要求待深挖'}`, missing ? 'degree-mismatch' : '');
     const hint = job.hint.replace(/^(本科起|开放学历) · /, '');
     const match = node('small', `${[job.industry, job.place, revealed ? hint : ''].filter(Boolean).join(' · ')}${job.track === state.profile.direction ? ' · 符合意向' : ''}${instantJobs.has(job.id) ? ' · 可能当日快面' : ''}`);
     if (state.headhunterCards && urgentHiring.has(job.id)) match.append(' · 可用急招直推');
@@ -3186,20 +3353,10 @@ function applyMenu() {
     for (const item of items) emphasis.append(new Option(materialLine(item),item.id));
     const matched = items.filter(item => materialMatches(job,item)).sort((a,b) => b.value-a.value)[0];
     if (matched) emphasis.value = matched.id;
-    const entry = { job, field, emphasis, card, focused:false };
-    const focus = button('设为重点', () => {
-      if (!state.scouted.has(job.id)) { scoutJob(job); return; }
-      if (!entry.focused && candidates.filter(item => item.focused).length >= focusLimit) return;
-      entry.focused = !entry.focused;
-      if (entry.focused) field.checked = true;
-      updateCount();
-    }, 'booth-focus');
-    focus.setAttribute('aria-pressed', 'false');
-    entry.focus = focus;
+    const entry = { job, field, emphasis, card };
     const scout = button(revealed ? '查看情报' : '深挖 · 1 行动点',() => scoutJob(job),'booth-focus');
     scout.disabled = !revealed && (!canChooseDay() || state.dailyRoute !== 'recruit' || state.points < 1);
-    focus.hidden = !revealed;
-    card.append(head, label, details, match, scout, focus);
+    card.append(head, label, details, match, scout);
     if (items.length) {
       emphasis.hidden = true;
       card.append(emphasis);
@@ -3207,43 +3364,80 @@ function applyMenu() {
     cards.append(card);
     return entry;
   });
+
   const foot = node('div', '', 'market-foot');
-  const selected = node('span', `已选 0 家 · 重点 0/${focusLimit}`, 'selection-count');
+  const selected = node('span', '', 'selection-count');
   const route = node('select','');
   route.id = 'referral-select';
   selected.setAttribute('aria-live', 'polite');
   const send = node('button', '确认投递', 'primary');
   send.type = 'submit';
   send.disabled = true;
-  const all = button('全选', () => {
-    const flag = candidates.some(item => !item.field.checked);
-    for (const item of candidates) item.field.checked = flag;
-    updateCount();
-  }, 'link');
-  function updateCount() {
-    for (const item of candidates) if (!item.field.checked) item.focused = false;
-    const focusedCount = candidates.filter(item => item.focused).length;
-    const count = candidates.filter(item => item.field.checked).length;
-    selected.textContent = `已选 ${count} 家 · 重点 ${focusedCount}/${focusLimit}`;
-    const needsTarget = route.value && count !== 1;
-    const invalidHeadHunter = route.value === 'headhunter' && count === 1 && !urgentHiring.has(candidates.find(item => item.field.checked).job.id);
-    if (needsTarget) selected.textContent += ' · 捷径请单独投一家';
-    if (invalidHeadHunter) selected.textContent += ' · 该岗位不接受急招直推';
-    if (state.sentToday) selected.textContent += ' · 今天已投递，可继续查情报';
-    send.disabled = state.dailyRoute !== 'recruit' || count !== 1 || state.sentToday || !!needsTarget || invalidHeadHunter;
-    all.hidden = true;
+
+  function setApplyMode(mode) {
+    if (mode === 'focused' && state.points < focusedApplyCost) return;
+    applyMode = mode;
+    const maxAllowed = applyMode === 'focused' ? 1 : normalBatchLimit;
+    let kept = 0;
     for (const item of candidates) {
-      item.focus.disabled = !item.focused && focusedCount >= focusLimit;
-      item.focus.textContent = item.focused ? '已重点准备 · 可取消' : '设为重点';
-      item.focus.setAttribute('aria-pressed', String(item.focused));
-      item.card.classList.toggle('focused', item.focused);
-      item.emphasis.hidden = !item.focused;
+      if (item.field.checked) {
+        kept++;
+        if (kept > maxAllowed) item.field.checked = false;
+      }
+    }
+    updateCount();
+  }
+
+  function updateCount(changedEvent) {
+    const maxAllowed = applyMode === 'focused' ? 1 : normalBatchLimit;
+    if (changedEvent?.target?.name === 'jobs' && changedEvent.target.checked) {
+      if (applyMode === 'focused') {
+        for (const item of candidates) {
+          if (item.field !== changedEvent.target) item.field.checked = false;
+        }
+      } else {
+        const checked = candidates.filter(item => item.field.checked);
+        if (checked.length > maxAllowed) changedEvent.target.checked = false;
+      }
+    }
+    const checked = candidates.filter(item => item.field.checked);
+    const count = checked.length;
+    const canFocus = state.points >= focusedApplyCost;
+    if (applyMode === 'focused' && !canFocus) applyMode = 'normal';
+    normalBtn.setAttribute('aria-pressed', String(applyMode === 'normal'));
+    focusedBtn.setAttribute('aria-pressed', String(applyMode === 'focused'));
+    focusedBtn.disabled = !canFocus || state.dailyRoute !== 'recruit' || state.sentToday;
+    normalBtn.disabled = state.dailyRoute !== 'recruit' || state.sentToday;
+
+    const modeLabel = applyMode === 'focused' ? `认真精投（消耗 ${focusedApplyCost} 点）` : '普通海投（0 点）';
+    selected.textContent = `${modeLabel} · 已选 ${count}/${maxAllowed} 家`;
+    const needsSingleForShortcut = route.value && count !== 1;
+    const invalidHeadHunter = route.value === 'headhunter' && count === 1 && !urgentHiring.has(checked[0].job.id);
+    if (needsSingleForShortcut) selected.textContent += ' · 使用内推/直推捷径请单独选 1 家';
+    if (invalidHeadHunter) selected.textContent += ' · 该岗位不接受急招直推';
+    if (state.sentToday) selected.textContent += ' · 今天已投递，可继续深挖情报';
+
+    const countInvalid = count < 1 || count > maxAllowed;
+    const lackPoints = applyMode === 'focused' && state.points < focusedApplyCost;
+    send.disabled = state.dailyRoute !== 'recruit' || countInvalid || lackPoints || state.sentToday || !!needsSingleForShortcut || invalidHeadHunter;
+    send.textContent = applyMode === 'focused' ? `确认认真精投（-${focusedApplyCost} 点）` : `确认普通海投（${count} 家）`;
+
+    for (const item of candidates) {
+      const isFocusedCard = applyMode === 'focused' && item.field.checked;
+      item.card.classList.toggle('focused', isFocusedCard);
+      item.emphasis.hidden = !isFocusedCard;
     }
   }
   form.addEventListener('input', updateCount);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    submitBatch(candidates.filter(item => item.field.checked).map(({job, emphasis, focused}) => ({job, material:focused ? emphasis.value : '', focused})));
+    const isFocused = applyMode === 'focused';
+    submitBatch(
+      candidates.filter(item => item.field.checked).map(({job, emphasis}) => ({
+        job, material: isFocused ? emphasis.value : '', focused: isFocused
+      })),
+      applyMode
+    );
   });
   if (state.referralCards || state.headhunterCards) {
     route.setAttribute('aria-label','本批使用一次捷径');
@@ -3253,28 +3447,30 @@ function applyMenu() {
     foot.append(route);
   }
   updateCount();
-  foot.append(all, selected, send);
-  form.append(summary, cards, foot, node('p', '公司、岗位与薪资均为游戏虚构。', 'fiction-note'));
+  foot.append(selected, send);
+  form.append(summary, modeBar, cards, foot, node('p', '公司、岗位与薪资均为游戏虚构。', 'fiction-note'));
   $('modal-body').append(form);
 }
 
-function submitBatch(entries) {
-  if (!canChooseDay() || state.dailyRoute !== 'recruit' || state.sentToday || entries.length !== 1) return;
+function submitBatch(entries, applyMode = 'normal') {
+  const isFocused = applyMode === 'focused';
+  const maxAllowed = isFocused ? 1 : normalBatchLimit;
+  if (!canChooseDay() || state.dailyRoute !== 'recruit' || state.sentToday || entries.length < 1 || entries.length > maxAllowed) return;
+  if (isFocused && state.points < focusedApplyCost) return;
   const route = $('referral-select')?.value;
   if (route && entries.length !== 1) return;
   if (route === 'headhunter' && !urgentHiring.has(entries[0].job.id)) return;
+  if (isFocused) addEnergy(-focusedApplyCost);
   let shortcutUsed = false;
   state.sentToday = true;
-  analytics.record('application_submitted', state.day, {job_ids:entries.map(entry => entry.job.id)});
+  analytics.record('application_submitted', state.day, {job_ids:entries.map(entry => entry.job.id), mode:applyMode});
   const items = ownedMaterials();
-  let focusedCount = 0;
   for (const entry of entries) {
     const { job } = entry;
-    const focused = entry.focused && focusedCount < focusLimit;
+    const focused = isFocused;
     const material = focused ? entry.material : '';
-    if (focused) focusedCount++;
     const highlighted = items.find(item => item.id === material);
-    const countBonus = focused ? 2 + Number(!!highlighted && materialMatches(job,highlighted)) : 0;
+    const countBonus = focused ? 3 + Number(!!highlighted && materialMatches(job,highlighted)) : 0;
     const application = { id:job.id, status:'screening', sent:state.day, due:state.day+randomWait(job), index:0,
       fit:fit(job,items)+countBonus+Number(state.purchased.includes('cash-layout')), block:screeningBlock(job,items), focused, material, performance:0, proved:false, checked:false };
     state.applications.push(application);
@@ -3300,7 +3496,8 @@ function submitBatch(entries) {
       application.walkIn = true;
     }
   }
-  note('简历已送达', `今天投出了 ${entries.length} 份简历${focusedCount ? `，其中 ${focusedCount} 份是重点投递` : ''}。后续回复会发到招聘邮箱。`);
+  const modeDesc = isFocused ? `认真精投了 ${entries[0].job.name}（消耗 ${focusedApplyCost} 行动点，初筛与面试好感已加成）` : `普通海投了 ${entries.length} 家岗位`;
+  note('简历已送达', `今天${modeDesc}。后续回复会发到招聘邮箱。`);
   render();
   if (!showWalkIn()) {
     closeDialog();
@@ -3310,7 +3507,10 @@ function submitBatch(entries) {
 
 function passesScreen(application, job) {
   if (application.block) return false;
-  return job.id === 'lingquan' || application.fit >= job.bar - 2 || (application.fit >= job.bar - 4 && Math.random() < .24);
+  const focusedEdge = application.focused ? 1 : 0;
+  return job.id === 'lingquan'
+    || application.fit >= job.bar - 2 - focusedEdge
+    || (application.fit >= job.bar - 4 && Math.random() < (application.focused ? .62 : .24));
 }
 
 function showWalkIn() {
@@ -3612,6 +3812,214 @@ function startTask(application, kind) {
   taskDialog();
 }
 
+function buildInterviewQuestions(job, stage, hasRelevantIntern) {
+  const openerByTrack = {
+    技术:'面试官翻开简历，直奔主题：「你简历里这个项目，上线或调试时遇到过最难复现的故障是什么？怎么一步步定位的？」',
+    运营:'面试官指着一行数据问：「你做过的这次活动流量涨了，怎么证明是你的动作起了作用，而不是大盘自然流量？」',
+    设计:'面试官点开作品集：「这几个方案里，你主动删掉过哪一版？如果老板偏要选你觉得丑的那一版，你怎么说服他？」',
+    制造:'面试官敲了敲桌子：「产线设备突然报异常、停机一分钟都在亏钱，你进现场后的标准排查顺序是什么？」',
+    文职:'面试官摊开两份稿子：「两份信源说法打架、距离截稿只剩两小时，你先核哪一条？怎么留审校记录？」',
+    算法:'面试官推了推眼镜：「离线指标涨了两个点，一上 AB 测试核心指标反而掉了，你第一时间查数据、特征还是线上链路？」',
+    通用:'面试官划出一行经历：「这段项目里，哪一步是你从 0 到 1 亲手推下来的？结果怎么验证？」'
+  };
+  const pressure = (!hasRelevantIntern || state.profile.school[1] < 2)
+    ? '面试官抬头看着你：「说实话，同批候选人里不少是名校加两段大厂实习。你背景不占优，怎么证明入职后能比他们更快扛活？」'
+    : '面试官抛出压力题：「假设周五晚上七点业务突然改需求，周一早上老板就要看演示，你手头还有别的活，你怎么处理？」';
+  const closer = (stage.includes('谈薪') || ['intern','bait'].includes(job.end))
+    ? '面试官合上笔记本：「坦白讲，我们团队旺季节奏很快，偶尔晚上和周末要顶上。你对加班强度、转正承诺和薪资预期怎么看？」'
+    : '面试官最后一问：「你现在手里还有几家在走流程？如果同时拿到我们和另一家大厂的 Offer，你会怎么选？」';
+  return [
+    {roundTitle:'第一轮 · 简历深挖', text:openerByTrack[job.track] || openerByTrack.通用},
+    {roundTitle:'第二轮 · 压力追问', text:pressure},
+    {roundTitle:'第三轮 · 终局拷问', text:closer}
+  ];
+}
+
+function initInterviewBattle(application, job, stage) {
+  const items = ownedMaterials();
+  const relevantIntern = candidateInternships().some(item => item[1] >= 2 && tracksMatch(job.track, item[2]));
+  const technical = ['技术','算法'].includes(job.track);
+  const target = job.id === 'lingquan' ? 52 : clamp(56 + job.bar * 2, 58, 82);
+  const startSat = clamp(
+    26
+    + clamp((fit(job,items) - job.bar) * 3, -10, 18)
+    + (application.focused ? 12 : 0)
+    + (hasTag(items,'polish') ? 6 : 0)
+    + (technical && hasTag(items,'interview-tech') ? 8 : 0)
+    + (application.routeSteps && state.talent === 'growth' ? 12 : 0)
+    + (state.purchased.includes('cash-rehearsal') ? 6 : 0),
+    16, Math.min(54, target - 10)
+  );
+  return {
+    round: 0,
+    totalRounds: 3,
+    target,
+    satisfaction: startSat,
+    used: [],
+    proved: false,
+    checked: false,
+    feedback: null,
+    finished: false,
+    questions: buildInterviewQuestions(job, stage, relevantIntern)
+  };
+}
+
+function interviewCardsForRound(battle, application, job, stage) {
+  const items = ownedMaterials();
+  const assets = items.filter(item => materialMatches(job,item) && item.value > 0);
+  const work = assets.filter(item => ['evidence','showcase'].includes(item.proof))
+    .sort((a,b) => Number(b.proof === 'showcase') - Number(a.proof === 'showcase') || b.value - a.value)[0];
+  const demo = assets.find(item => item.proof === 'showcase');
+  const relevantInternship = candidateInternships().filter(item => item[1] >= 2 && tracksMatch(job.track, item[2]))
+    .sort((a,b) => b[1]-a[1])[0];
+  const highlighted = assets.find(item => item.id === application.material);
+  const hasCoach = hasTag(items,'coach') && !state.coachSpent;
+  const scouted = state.scouted.has(job.id);
+  const cards = [];
+
+  if (demo && !battle.used.includes('demo')) {
+    cards.push({
+      id:'demo', title:'甩出高阶作品 / 科研实锤', tag:'王牌', tagClass:'tag-ace', cardClass:'card-ace',
+      line:`现场展开「${materialLine(demo)}」，直接讲透难点、取舍与验证结果。`,
+      hint:'满意度 +28～34 · 强力证明实力（助力冲进阶薪资 · 本场限 1 次）'
+    });
+  }
+  if ((relevantInternship || work) && !battle.used.includes('evidence')) {
+    const label = relevantInternship ? relevantInternship[0] : materialLine(work);
+    const bonusNote = highlighted ? '（含精投突出材料加成）' : '';
+    cards.push({
+      id:'evidence', title:'亮出对口实习与真实数据', tag:'强牌', tagClass:'tag-ace', cardClass:'card-ace',
+      line:`结合「${label}」复盘量化指标前后对比，用结果说话。`,
+      hint:`满意度 +${highlighted ? '24～28' : '20～24'}${bonusNote} · 本场限 1 次`
+    });
+  }
+  if (hasCoach && !battle.used.includes('coach')) {
+    cards.push({
+      id:'coach', title:'1v1 模拟面试压中题', tag:'压题', tagClass:'tag-ace', cardClass:'card-ace',
+      line:'这道题提前演练过，按结构化答法从容接招、反客为主。',
+      hint:'消耗 1v1 模拟面试 · 稳加 +28 满意度'
+    });
+  }
+  cards.push({
+    id:'star', title:'STAR 法则扎实拆细节', tag:'稳健', tagClass:'tag-safe', cardClass:'',
+    line:'不吹不黑，按背景—目标—动作—复盘四步讲清自己亲手做的一块。',
+    hint:'零翻车风险 · 稳定 +15～18 满意度'
+  });
+  cards.push({
+    id:'honest', title:'坦诚短板 + 补齐路径', tag:'抗压', tagClass:'tag-safe', cardClass:'',
+    line:'不硬编也不甩锅，大方承认边界并拿出自己的快速上手计划。',
+    hint: battle.round === 1 ? '本轮压力题克星！稳定 +22 满意度' : '稳定 +14 满意度，永不翻车'
+  });
+  cards.push({
+    id:'insight', title:'反客为主 · 聊业务痛点', tag:'博弈', tagClass:'tag-risk', cardClass:'card-risk',
+    line:'顺着问题反问团队当前卡点，抛出自己提前调研的改进思路。',
+    hint:`${scouted ? '85%（已深挖情报加成）' : '65%'}大赞 +26 ｜ 失手显浮躁 -6`
+  });
+  if (!battle.used.includes('terms')) {
+    cards.push({
+      id:'terms', title:'礼貌反问书面条款与作息', tag:'避坑', tagClass:'tag-info', cardClass:'',
+      line:'确认转正名额、固定底薪构成与团队真实上下班节奏。',
+      hint:'满意度 +9 · 帮你看穿口头画饼坑（本场限 1 次）'
+    });
+  }
+  if (!battle.used.includes('cliche')) {
+    cards.push({
+      id:'cliche', title:'狂背八股 + 表忠心表抗压', tag:'整活', tagClass:'tag-risk', cardClass:'card-risk',
+      line:'经典秋招话术全开：「仰慕贵司已久，抗压拉满，随时可以加班！」',
+      hint: job.bar <= 3 ? '低门槛岗吃这套：+14 满意度' : '高门槛大厂 70% 被看穿像背模板（-10），30% 勉强过（+8）'
+    });
+  }
+  return cards;
+}
+
+function playInterviewCard(cardId) {
+  if (!state.activeTask?.battle || state.activeTask.battle.finished) return;
+  const { application } = state.activeTask;
+  const battle = state.activeTask.battle;
+  const job = jobBy(application.id);
+  const items = ownedMaterials();
+  const assets = items.filter(item => materialMatches(job,item) && item.value > 0);
+  const highlighted = assets.find(item => item.id === application.material);
+  const packaged = state.purchased.includes('cash-portfolio') && groupMatches(job,'project');
+  let delta = 0;
+  let reaction = '';
+  let bad = false;
+
+  analytics.action(state.day, 'interview_card_' + cardId, application.id);
+  if (cardId === 'demo') {
+    battle.used.push('demo');
+    battle.proved = true;
+    delta = packaged ? 34 : 30;
+    reaction = '面试官身体明显前倾，顺着你的演示追问了两句底层取舍，在评价表上画了个大勾。';
+  } else if (cardId === 'evidence') {
+    battle.used.push('evidence');
+    battle.proved = true;
+    delta = 21 + (highlighted ? 5 : 0) + (packaged ? 3 : 0);
+    reaction = '面试官边听边记下几个关键数字：「这组前后对比很扎实，能听出是自己亲手干过的。」';
+  } else if (cardId === 'coach') {
+    battle.used.push('coach');
+    state.coachSpent = true;
+    delta = 28;
+    reaction = '面试官忍不住笑了：「你回答的框架非常清晰，一看就是提前下过功夫复盘的。」';
+  } else if (cardId === 'star') {
+    delta = 15 + Math.floor(Math.random() * 4);
+    reaction = '面试官点点头：「脉络挺清楚的，分工和结果都交代得很明白。」';
+  } else if (cardId === 'honest') {
+    delta = battle.round === 1 ? 22 : 14;
+    reaction = battle.round === 1
+      ? '面试官合上笔帽：「难得听见不瞎编也不硬杠的，知道自己的边界反而让人放心。」'
+      : '面试官微微颔首：「态度很实在，知道自己缺什么、怎么补。」';
+  } else if (cardId === 'insight') {
+    const winChance = state.scouted.has(job.id) ? .85 : .65;
+    if (Math.random() < winChance) {
+      delta = 26;
+      reaction = '面试官眼前一亮：「你居然提前研究过我们这块业务？你刚说的痛点正好是我们下季度要解的！」';
+    } else {
+      delta = -6;
+      bad = true;
+      reaction = '面试官眉头微皱：「想法挺大，但对我们内部约束还不了解，落地起来没你想得这么简单。」';
+    }
+  } else if (cardId === 'terms') {
+    battle.used.push('terms');
+    battle.checked = true;
+    delta = 9;
+    reaction = ['intern','bait'].includes(job.end)
+      ? '面试官停顿了一秒，眼神略微闪烁：「具体转正和绩效拆分后面 HR 会口头跟你说，先别纠结书面细节。」（你记下了这条疑点！）'
+      : '面试官坦然作答：「这些都会白纸黑字写进正式录用通知里，你放心。」';
+  } else if (cardId === 'cliche') {
+    battle.used.push('cliche');
+    if (job.bar <= 3 || Math.random() < .30) {
+      delta = job.bar <= 3 ? 14 : 8;
+      reaction = '面试官笑了笑：「挺有冲劲的，我们确实需要愿意一起拼的年轻人。」';
+    } else {
+      delta = -10;
+      bad = true;
+      reaction = '面试官礼貌打断：「这几句听起来有点像网上通用面经，我们还是聊点你真正干过的具体事吧。」';
+    }
+  }
+
+  battle.satisfaction = clamp(battle.satisfaction + delta, 0, 100);
+  battle.feedback = { delta, reaction, bad };
+  battle.round++;
+  if (battle.satisfaction >= 100 || battle.round >= battle.totalRounds) {
+    battle.finished = true;
+  }
+  saveGame();
+  taskDialog();
+}
+
+function finishInterviewBattle() {
+  if (!state.activeTask?.battle) return;
+  const { application } = state.activeTask;
+  const battle = state.activeTask.battle;
+  const job = jobBy(application.id);
+  const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
+  const points = !passed ? 1
+    : battle.satisfaction >= battle.target + 15 ? 4
+    : battle.satisfaction >= battle.target + 6 ? 3 : 2;
+  finishTask(points, battle.proved, battle.checked, passed);
+}
+
 function taskDialog() {
   const { application, kind } = state.activeTask;
   const job = jobBy(application.id);
@@ -3619,35 +4027,19 @@ function taskDialog() {
   const assets = ownedMaterials().filter(item => materialMatches(job,item) && item.value > 0);
   const work = assets.filter(item => ['evidence','showcase'].includes(item.proof))
     .sort((a,b) => Number(b.proof === 'showcase') - Number(a.proof === 'showcase') || b.value - a.value)[0];
-  const demo = assets.find(item => item.proof === 'showcase');
-  const relevantInternship = candidateInternships().filter(item => item[1] >= 2 && tracksMatch(job.track, item[2]))
-    .sort((a,b) => b[1]-a[1])[0];
   const packaged = state.purchased.includes('cash-portfolio') && groupMatches(job,'project');
   const evidencePoints = packaged && work ? 4 : 3;
   const assessment = ['线上测评','提交作品','编辑作业','业务笔试'].includes(stage);
-  const interviewQuestion = {
-    技术:'面试官问：「你碰到过哪个最难复现的问题？怎么确认修复有效？」',
-    运营:'面试官问：「这次活动的结果怎么样？你怎么判断是你的做法起了作用？」',
-    设计:'面试官翻到你的作品：「你删掉过哪个方案？最后是怎么选的？」',
-    制造:'面试官问：「设备出现异常时，你观察到了什么？你按什么顺序排查？」',
-    文职:'面试官翻开两份稿子：「来源说法不一致，你先核对哪一条？怎么把修改意见写清楚？」',
-    算法:'面试官问：「离线指标涨了，线上效果却变差。你会先排查数据、模型还是评估方式？」',
-    通用:'面试官指着你的简历问：「这段经历里，哪一步是你亲手做的？结果怎么验证？」'
-  };
-  const assignment = {
-    线上测评:'剩余一道情境题：上线前发现异常，团队只剩一小时，你先做什么？',
-    提交作品:'招聘方只收一份作品，会看你怎么把需求做成最后的成果。',
-    编辑作业:'来稿里有引用和时间对不上的地方。招聘方想看你如何核对并留下审校记录。',
-    业务笔试:'活动流量上涨，订单却没增加。请说出你会先检查哪一段转化过程。'
-  };
-  const subject = assessment ? assignment[stage]
-    : stage.includes('谈薪') ? '招聘经理翻看前几轮记录，问你期望哪一档，以及有哪些成果可以支持。'
-    : interviewQuestion[job.track];
-  const options = [node('p',subject)];
-  const highlighted = assets.find(item => item.id === application.material);
-  if (highlighted && !assessment) options.push(node('p',`对方圈出了你投递时突出的一行：「${materialLine(highlighted)}」。`,'hint'));
-  if (kind === 'urgent') options.push(node('p',`${job.name}专场进行中，今日投递和沉淀均已锁定。`,'hint'));
+
   if (assessment) {
+    const assignment = {
+      线上测评:'剩余一道情境题：上线前发现异常，团队只剩一小时，你先做什么？',
+      提交作品:'招聘方只收一份作品，会看你怎么把需求做成最后的成果。',
+      编辑作业:'来稿里有引用和时间对不上的地方。招聘方想看你如何核对并留下审校记录。',
+      业务笔试:'活动流量上涨，订单却没增加。请说出你会先检查哪一段转化过程。'
+    };
+    const options = [node('p', assignment[stage])];
+    if (kind === 'urgent') options.push(node('p',`${job.name}专场进行中，今日投递和沉淀均已锁定。`,'hint'));
     const choices = stage === '业务笔试' ? ['拆分流量和成交数据','先交一版活动文案']
       : stage === '编辑作业' ? ['核对来源，标注修改理由','先改错别字和段落格式']
       : stage === '线上测评' ? ['先复现，再记录影响范围','先提交能做完的部分']
@@ -3655,20 +4047,78 @@ function taskDialog() {
     options.push(jobButton(choices[0],'说明自己的判断过程。',() => finishTask(2)));
     options.push(jobButton(choices[1],'简单交代背景，按时提交。',() => finishTask(1)));
     if (work) options.push(jobButton('附上准备好的材料',materialLine(work),() => finishTask(evidencePoints,work.proof === 'showcase')));
-  } else {
-    options.push(jobButton('讲清自己负责的部分','用自己的话讲清场景、动作和结果。',() => finishTask(2)));
-    options.push(jobButton(stage.includes('谈薪') ? '先确认书面条件' : '先确认职责和工作安排','了解招聘方的承诺，然后完成交流。',() => finishTask(1,false,true)));
-    if (relevantInternship) options.push(jobButton('讲对口实习里的实际成果',relevantInternship[0],() => finishTask(3,true)));
-    if (work) options.push(jobButton('展示一份验证或成果记录',materialLine(work),() => finishTask(evidencePoints,work.proof === 'showcase')));
-    if (demo) options.push(jobButton('现场演示，争取更高档位',materialLine(demo),() => finishTask(4,true)));
+    if (packaged && !work) options.push(jobButton('展示整理好的项目成果','已整理现有项目或奖项。',() => finishTask(3)));
+    $('modal-close').hidden = true;
+    openDialog(`${job.name} · ${stage}`, ...options, button('放弃本环节',() => finishTask(0),'secondary'));
+    $('modal-body').querySelector('button').focus();
+    return;
   }
-  if (packaged && !work) options.push(jobButton('展示整理好的项目成果','资金服务已整理现有项目或奖项。',() => finishTask(3)));
+
+  // Interview Card-Battle Dialogue Game
+  if (!state.activeTask.battle) {
+    state.activeTask.battle = initInterviewBattle(application, job, stage);
+    saveGame();
+  }
+  const battle = state.activeTask.battle;
+  const passedNow = battle.satisfaction >= battle.target;
+  const hud = node('div','','arena-hud');
+  const row = node('div','','hud-row');
+  row.append(
+    node('strong', `面试官满意度 ${battle.satisfaction} / 100（及格线 ${battle.target}）`),
+    node('span', battle.finished ? '本轮面谈结束' : `第 ${battle.round + 1} / ${battle.totalRounds} 回合`)
+  );
+  const bar = node('div','','hud-bar');
+  const fill = node('div','',`hud-fill${passedNow ? ' pass' : ''}`);
+  fill.style.width = `${battle.satisfaction}%`;
+  const mark = node('span','','hud-mark');
+  mark.style.left = `${battle.target}%`;
+  bar.append(fill, mark);
+  const startNote = application.focused ? '认真精投已为你带来 +12 初始好感。' : '通过出牌应对拷问，把满意度推过黑线即通关！';
+  hud.append(row, bar, node('small', passedNow ? '已越过及格线！继续稳住或冲击高评价。' : startNote, 'hint'));
+
+  const nodes = [hud];
+  if (kind === 'urgent') nodes.push(node('p',`${job.name}专场进行中，今日投递和沉淀均已锁定。`,'hint'));
+  if (battle.feedback) {
+    const sign = battle.feedback.delta >= 0 ? `+${battle.feedback.delta}` : `${battle.feedback.delta}`;
+    const fb = node('div', `${battle.feedback.reaction}（满意度 ${sign}）`, `speech-feedback${battle.feedback.bad ? ' bad' : ''}`);
+    nodes.push(fb);
+  }
+
+  if (battle.finished) {
+    const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
+    const verdict = node('div','','speech-bubble');
+    verdict.append(
+      node('strong', passed ? '面试官点头认可 · 本轮通过！' : '面试官礼貌送客 · 本轮未通过'),
+      node('span', passed
+        ? (battle.satisfaction >= battle.target + 15
+          ? '「你这场表现很超出预期，我会给强推评价，后续流程请留意邮箱！」'
+          : '「整体沟通很顺畅，达到我们岗位要求了，后续安排会发到你邮箱。」')
+        : '「今天聊得差不多了，你先回去等通知吧。」（满意度未达及格线）')
+    );
+    nodes.push(verdict, button(passed ? '收下通过反馈' : '离开面试间', finishInterviewBattle, 'primary'));
+  } else {
+    const q = battle.questions[battle.round];
+    const bubble = node('div','','speech-bubble');
+    bubble.append(node('strong', q.roundTitle), node('span', q.text));
+    nodes.push(bubble);
+
+    const hand = node('div','','card-hand');
+    for (const card of interviewCardsForRound(battle, application, job, stage)) {
+      const btn = button('', () => playInterviewCard(card.id), `play-card ${card.cardClass}`);
+      const head = node('div','','play-card-head');
+      head.append(node('strong', card.title), node('span', card.tag, `card-tag ${card.tagClass}`));
+      btn.append(head, node('p', card.line), node('small', card.hint));
+      hand.append(btn);
+    }
+    nodes.push(hand, button('中途放弃本场面试', () => finishTask(0, false, false, false), 'secondary'));
+  }
+
   $('modal-close').hidden = true;
-  openDialog(`${job.name} · ${stage}`, ...options,button('放弃本环节',() => finishTask(0),'secondary'));
+  openDialog(`${job.name} · ${stage}`, ...nodes);
   $('modal-body').querySelector('button').focus();
 }
 
-function finishTask(points, proved = false, checked = false) {
+function finishTask(points, proved = false, checked = false, explicitPassed = null) {
   if (!state.activeTask) return;
   const { application, kind } = state.activeTask;
   const job = jobBy(application.id);
@@ -3682,13 +4132,15 @@ function finishTask(points, proved = false, checked = false) {
   application.proved ||= proved;
   application.checked ||= checked;
   const technical = ['技术','算法'].includes(job.track);
-  const coach = points && stage.includes('面') && hasTag(items,'coach') && !state.coachSpent;
+  const coach = explicitPassed === null && points && stage.includes('面') && hasTag(items,'coach') && !state.coachSpent;
   if (coach) state.coachSpent = true;
   const strength = fit(job,items) + points + Number(hasTag(items,'polish')) + (technical && hasTag(items,'interview-tech') ? 2 : 0)
     + (application.routeSteps && state.talent === 'growth' ? 3 : 0)
     + Number(stage.includes('面') && state.purchased.includes('cash-rehearsal'));
   const probability = clamp(.52 + (strength-job.bar)*.12,.12,.83) * (coach ? 2 : 1);
-  const passed = points > 0 && !application.block && (job.id === 'lingquan' || strength >= job.bar || Math.random() < probability);
+  const passed = explicitPassed !== null
+    ? (points > 0 && explicitPassed)
+    : (points > 0 && !application.block && (job.id === 'lingquan' || strength >= job.bar || Math.random() < probability));
   if (!passed) {
     application.status = points ? 'rejected' : 'skipped';
     application.arrived = state.day;
@@ -3699,6 +4151,7 @@ function finishTask(points, proved = false, checked = false) {
   }
   application.index++;
   if (kind === 'urgent' && application.index === 1) {
+    state.activeTask.battle = null;
     taskDialog();
     return;
   }
@@ -3709,10 +4162,10 @@ function finishTask(points, proved = false, checked = false) {
     return;
   }
   const higher = job.extraPay || higherPay[job.id];
-  const high = higher && application.proved && application.performance >= rounds*2+1 && strength >= job.bar+2
+  const high = higher && application.proved && application.performance >= rounds*2+1 && strength >= job.bar+1
     && (!job.rarePay || state.profile.school[2] === 'elite');
   application.verdict = {
-    accepted: job.id === 'lingquan' || strength >= job.bar+2 || Math.random() < .67,
+    accepted: job.id === 'lingquan' || explicitPassed === true || strength >= job.bar+2 || Math.random() < .67,
     pay: high ? higher : job.pay,
     enhanced: !!high,
     ending: (job.id === 'haijing' || job.rarePay) && !high ? 'strong' : job.end

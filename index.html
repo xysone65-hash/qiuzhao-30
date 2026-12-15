@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc5">
+<meta name="game-build" content="gameplay-rc6">
 <style>
 :root {
   --ink: #262c22;
@@ -162,7 +162,7 @@ dialog::backdrop { background: #172419a6; }
 .salary { font-size: 31px; line-height: 1; color: #435c36; }
 .terms { border-left: 3px solid #9c7336; background: #eee2bc; padding: 7px 9px; }
 .phase-end .play-view { max-width: 1040px; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; }
-.phase-end .scene-copy { display: none; }
+.phase-end .scene-copy, .phase-end .left-pane { display: none; }
 .phase-end .play-view > .board { grid-row: 2; justify-self: center; width: min(100%,720px); }
 .phase-end .board-body { padding: clamp(10px,3vw,23px); }
 .ending-hero { padding: clamp(14px,3.6vw,29px); background: #263128; color: var(--cream); border: 2px solid #263128; border-top: 5px solid #bdc2a0; }
@@ -333,10 +333,10 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 }
 @media (max-width: 650px) { .market-options { grid-template-columns: 1fr; max-height: 51dvh; } }
 @media (max-width: 720px) {
-  .play-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(110px, 25svh) auto; }
-  .scene-copy { grid-row: 2; }
+  .play-view { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .left-pane { grid-row: 3; }
   .location { font-size: 14px; }
-  .play-view .board { grid-row: 3; }
+  .play-view > .board { grid-row: 2; }
 }
 @media (max-width: 430px) {
   .splash-copy h1 { font-size: clamp(43px, 13vw, 57px); }
@@ -433,7 +433,35 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 .end-day-btn:hover:not(:disabled){background:#365b35}
 .end-day-btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px var(--ink)}
 .end-day-btn:disabled{background:#e4ddc5;color:#6c6855;border-color:#9a9375;box-shadow:none;font-size:16px}
-@media (max-width:480px){.apply-mode-bar,.day-choices{grid-template-columns:1fr}}
+.left-pane{display:flex;flex-direction:column;gap:12px;min-width:0;align-self:stretch;justify-content:space-between}
+.tracker-board{background:#fff6dce8;box-shadow:4px 4px #1d261e}
+.tracker-board .board-head{padding:7px 12px}
+.tracker-board .board-head small{font-size:13px;color:#32442c;white-space:nowrap}
+.tracker-table-wrap{max-height:min(48dvh,420px);overflow:auto;padding:0}
+.tracker-table{width:100%;border-collapse:collapse;font-size:14px}
+.tracker-table th{position:sticky;top:0;z-index:1;background:#ece4c2;color:#4a4f3b;font-weight:400;text-align:left;padding:6px 8px;border-bottom:2px solid #968f6d;white-space:nowrap}
+.tracker-table td{padding:7px 8px;border-bottom:1px dashed #c4ba96;vertical-align:middle}
+.tracker-table tr:last-child td{border-bottom:0}
+.tracker-table tr.row-new{background:#ebf3c7}
+.tracker-table tr.row-urgent{background:#f7e5b6}
+.tracker-co strong{display:block;font-weight:400;font-size:15px;line-height:1.2}
+.tracker-co small{display:block;font-size:12px;color:#5f5d4b}
+.mode-pill{display:inline-block;padding:1px 6px;font-size:12px;border:1px solid #8a8363;background:#f4ebd0;color:#4f533e;white-space:nowrap}
+.mode-pill.is-focused{border-color:#4b6f38;background:#d8eba8;color:#24411b}
+.st-pill{display:inline-block;padding:2px 7px;font-size:12px;border:1px solid #8d8a6f;background:#f2ead0;color:#494c3a;white-space:nowrap}
+.st-pill.st-ready{border-color:#3a6d3f;background:#d7ecc2;color:#214f26}
+.st-pill.st-offer{border-color:#9e6d14;background:#fae5a2;color:#624006}
+.st-pill.st-signed{border-color:#2c5e31;background:#2e5a32;color:#f6f1d8}
+.st-pill.st-wait{border-color:#7d7752;background:#f0e8c6;color:#555038}
+.st-pill.st-fail{border-color:#b2a98b;background:#ece6d3;color:#787362}
+.tbl-act{padding:3px 8px;font-size:13px;border:1px solid var(--ink);background:var(--lime);color:#20301b;white-space:nowrap;box-shadow:1px 1px var(--ink)}
+.tbl-act:hover:not(:disabled){background:#e5f3a4}
+.tbl-act.secondary-act{background:var(--cream);color:#474c39;border-color:#8a8468;box-shadow:none}
+.tracker-empty{padding:18px 12px;text-align:center;color:#66604d;font-size:14px}
+.day-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.day-choice.choice-study{grid-column:1 / -1;min-height:66px;background:#f2e7c3}
+.day-choice.choice-focused{background:#d4ea8f;border-color:#263c20}
+@media (max-width:480px){.apply-mode-bar,.day-choices{grid-template-columns:1fr}.tracker-table th:nth-child(2),.tracker-table td:nth-child(2){display:none}}
 </style>
 
 <!-- Fusion Pixel Font 12px Proportional SC · https://github.com/TakWolf/fusion-pixel-font
@@ -906,7 +934,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="day"><strong id="day" aria-live="polite">01 / 10</strong><div id="meter" class="meter" aria-hidden="true"></div></div>
       <button id="recruit-phone" class="recruit-phone" type="button" aria-label="招聘消息"><span class="phone-icon" aria-hidden="true"></span><span id="phone-badge" class="phone-badge" aria-hidden="true" hidden=""></span></button>
     </div></header>
-    <div class="scene-copy" role="status"><strong id="speaker"></strong><p id="scene-line"></p></div>
+    <div class="left-pane">
+      <section id="tracker-panel" class="board tracker-board" aria-labelledby="tracker-title">
+        <div class="board-head">
+          <h2 id="tracker-title">秋招投递清单</h2>
+          <small id="tracker-summary">共 0 家</small>
+        </div>
+        <div class="tracker-table-wrap">
+          <table class="tracker-table" aria-label="已投递岗位进度表">
+            <thead><tr><th>公司 / 岗位</th><th>方式</th><th>当前状态</th><th>操作</th></tr></thead>
+            <tbody id="tracker-body"><tr><td colspan="4" class="tracker-empty">暂无投递记录，点击右侧开始「普通海投」或「认真精投」</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="scene-copy" role="status"><strong id="speaker"></strong><p id="scene-line"></p></div>
+    </div>
     <section class="board" aria-labelledby="board-title">
       <div class="board-head"><h2 id="board-title">今天做什么？</h2></div>
       <div class="board-body">
@@ -921,15 +963,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div class="compact-status-tools">
               <span class="ap-pill">行动点 <b id="points">2</b></span>
               <button id="view-resume" type="button" class="link">简历</button>
-              <button id="tracker" type="button" class="link">投递 0</button>
+              <button id="open-market" type="button" class="link">情报</button>
+              <button id="tracker" type="button" class="link" hidden="">投递 0</button>
             </div>
           </section>
 
-          <div class="step-banner"><span id="step-guide">第 1 步：选择今天的安排（二选一）</span><b id="daily-route">待选择</b></div>
+          <div class="step-banner"><span id="step-guide">第 1 步：选择今天的安排</span><b id="daily-route">待选择</b></div>
 
           <div class="day-choices" id="actions">
-            <button id="apply" type="button" class="day-choice"><strong>去招聘投递</strong><span id="market-count">普通海投(0点/3家) · 认真精投(1点/1家)</span></button>
-            <button id="study" type="button" class="day-choice"><strong>沉淀自己</strong><span>立刻 +2 行动点 · 当天可花 3 点升级简历</span></button>
+            <button id="apply-normal" type="button" class="day-choice"><strong>普通海投</strong><span id="normal-desc">0 行动点 · 自动海投最多 3 家</span></button>
+            <button id="apply-focused" type="button" class="day-choice choice-focused"><strong>认真精投</strong><span id="focused-desc">消耗 1 行动点 · 精选 1 家高匹配，过筛率与面试好感大增</span></button>
+            <button id="study" type="button" class="day-choice choice-study"><strong>沉淀自己</strong><span>立刻 +2 行动点 · 当天可花 3 点进入背景提升站升级简历</span></button>
+            <button id="apply" type="button" hidden=""><span id="market-count"></span></button>
           </div>
 
           <div id="route-done" class="route-done-bar" hidden="">
@@ -2113,7 +2158,7 @@ const dailyTips = [
 
 function showDayTransition() {
   if (showDayInterruption()) return;
-  const next = $('today-plan').querySelector('button') || $('apply');
+  const next = $('today-plan').querySelector('button') || $('apply-normal');
   next?.focus({preventScroll:true});
 }
 
@@ -2859,9 +2904,9 @@ function openMajorLever() {
 }
 
 const briefingPages = [
-  ['每天二选一', '每天在「招聘展位」与「沉淀自己」之间二选一。沉淀 +2 行动点，当天可花 3 点升级简历。'],
-  ['普通海投 vs 认真精投', '招聘日可 0 点普通海投（最多 3 家），或花 1 行动点认真精投（限 1 家，初筛与面试开局大幅加分）。'],
-  ['面试卡牌战与谈薪拉锯', '面试通过出牌提高面试官满意度通关；拿 Offer 后可与 HR 拉锯谈薪，谈得越狠薪资越高，但也越容易谈崩！']
+  ['左侧清单 · 右侧行动', '左侧是你的「秋招投递清单」状态表，所有投递进度、面试和 Offer 一目了然。'],
+  ['一键海投 / 精投 / 沉淀', '每天直接选「普通海投（0点/3家）」「认真精投（1点/1家，高过筛与面试好感）」或「沉淀自己（+2点升级简历）」。'],
+  ['面试卡牌战与谈薪拉锯', '收到面试或 Offer 可在左侧清单直接点击进入：3 回合出牌博弈面试官满意度，拿 Offer 后与 HR 拉锯谈薪！']
 ];
 let briefingPage = 0;
 let prologueTimer;
@@ -2967,7 +3012,7 @@ function finishBriefing() {
   const talentHint = state.talent ? ` 你发现了一条线索：${talents[state.talent].description}` : '';
   note('招聘大厅', `你拿着简历走进体育馆。${talentHint}${queueDailyEvent()}`);
   render();
-  if (!showDayInterruption()) $('apply').focus({ preventScroll:true });
+  if (!showDayInterruption()) $('apply-normal').focus({ preventScroll:true });
 }
 
 function render() {
@@ -3006,11 +3051,101 @@ function render() {
   if (state.shopOpen) renderShop();
 }
 
+function renderTrackerTable() {
+  const tbody = $('tracker-body');
+  if (!tbody) return;
+  const apps = state.applications;
+  const readyCount = apps.filter(item => item.status === 'ready' && !item.walkIn).length;
+  const offerCount = state.offers.length;
+  $('tracker-summary').textContent = `共 ${apps.length} 家${readyCount ? ` · 待面试 ${readyCount}` : ''}${offerCount ? ` · Offer ${offerCount}` : ''}`;
+  tbody.replaceChildren();
+  if (!apps.length) {
+    const tr = document.createElement('tr');
+    const td = node('td', '暂无投递记录，点击右侧直接「普通海投」或「认真精投」', 'tracker-empty');
+    td.colSpan = 4;
+    tr.append(td);
+    tbody.append(tr);
+    return;
+  }
+
+  const priority = app => {
+    const offer = state.offers.find(o => o.id === app.id);
+    if (app.status === 'ready' || app.status === 'active') return 0;
+    if (offer && offer.status === 'open') return 1;
+    if (offer && offer.status === 'accepted') return 2;
+    if (['screening', 'waiting', 'reviewing'].includes(app.status)) return 3;
+    return 4;
+  };
+  const sorted = [...apps].sort((a, b) => priority(a) - priority(b) || b.sent - a.sent);
+
+  for (const app of sorted) {
+    const job = jobBy(app.id);
+    const offer = state.offers.find(o => o.id === app.id);
+    const tr = document.createElement('tr');
+    if (app.sent === state.day && app.status === 'screening') tr.classList.add('row-new');
+    if (app.urgent && app.status === 'ready') tr.classList.add('row-urgent');
+
+    // Col 1: Company / Role
+    const tdCo = document.createElement('td');
+    tdCo.className = 'tracker-co';
+    tdCo.append(node('strong', job.name), node('small', `${job.role} · D${app.sent}`));
+
+    // Col 2: Mode
+    const tdMode = document.createElement('td');
+    tdMode.append(node('span', app.focused ? '精投' : '海投', `mode-pill${app.focused ? ' is-focused' : ''}`));
+
+    // Col 3: Status
+    const tdSt = document.createElement('td');
+    let stText = applicationLabel(app);
+    let stClass = 'st-wait';
+    if (offer) {
+      if (offer.status === 'accepted') { stText = `已签约 · ${offer.pay}`; stClass = 'st-signed'; }
+      else if (offer.status === 'open') { stText = `Offer · ${offer.pay}`; stClass = 'st-offer'; }
+      else { stText = `Offer ${offerLabels[offer.status]}`; stClass = 'st-fail'; }
+    } else if (app.status === 'ready') {
+      stText = app.urgent ? '今日专场' : `${stageOf(app)}（D${app.expiry}止）`;
+      stClass = 'st-ready';
+    } else if (app.status === 'active') {
+      stText = `进行中 · ${stageOf(app)}`;
+      stClass = 'st-ready';
+    } else if (['screening', 'waiting', 'reviewing'].includes(app.status)) {
+      stText = statusLabels[app.status] || applicationLabel(app);
+      stClass = 'st-wait';
+    } else {
+      stText = app.reason || statusLabels[app.status] || app.status;
+      stClass = 'st-fail';
+    }
+    tdSt.append(node('span', stText, `st-pill ${stClass}`));
+
+    // Col 4: Action
+    const tdAct = document.createElement('td');
+    if (app.status === 'ready' && !app.walkIn && state.phase === 'play') {
+      const btn = button(app.urgent ? '进专场' : '去面试', () => {
+        if (canChooseDay(2) && !app.urgent) startTask(app, 'normal');
+        else readMail(app);
+      }, 'tbl-act');
+      btn.disabled = !app.urgent && !canChooseDay(2);
+      tdAct.append(btn);
+    } else if (offer) {
+      const label = offer.status === 'open' ? '谈薪/签' : '查看';
+      tdAct.append(button(label, () => inspectOffer(offer), `tbl-act${offer.status === 'open' ? '' : ' secondary-act'}`));
+    } else if (app.status === 'rejected') {
+      tdAct.append(button('结果', () => readMail(app), 'tbl-act secondary-act'));
+    } else {
+      tdAct.append(node('span', '—', 'hint'));
+    }
+
+    tr.append(tdCo, tdMode, tdSt, tdAct);
+    tbody.append(tr);
+  }
+}
+
 function updatePlayPanel() {
   const { profile, phase, points } = state;
   const pendingInvites = state.applications.filter(item => item.status === 'ready' && !item.walkIn).length;
   const openOffers = state.offers.filter(item => item.status === 'open').length;
   const materialCount = ownedMaterials().length;
+  const openCount = available().length;
   $('candidate').textContent = `${profile.name} · ${profile.school[0]} ${profile.major[0]}`;
   $('education').textContent = `意向 ${directions[profile.direction]} · ${internshipSummary(profile)}${materialCount ? ` · 已提升 ${materialCount} 项` : ''}`;
   $('internship').textContent = `实习｜${internshipSummary(profile)}${countMaterials('internship')}`;
@@ -3025,18 +3160,28 @@ function updatePlayPanel() {
   const isPlay = phase === 'play';
   const busy = !!state.activeTask || !!state.urgent || !!state.event;
   $('actions').hidden = !isPlay || !!state.dailyRoute;
-  $('apply').disabled = !canChooseDay() || available().length === 0;
+  const canApplyNow = canChooseDay() && openCount > 0;
+  $('apply-normal').disabled = !canApplyNow;
+  $('apply-focused').disabled = !canApplyNow || points < focusedApplyCost;
+  $('normal-desc').textContent = openCount
+    ? `0 行动点 · 自动海投最多 ${Math.min(normalBatchLimit, openCount)} 家开放岗`
+    : '当前暂无可投新岗位';
+  $('focused-desc').textContent = !openCount
+    ? '当前暂无可投新岗位'
+    : points < focusedApplyCost
+    ? `行动点不足（需要 ${focusedApplyCost} 点）`
+    : `消耗 ${focusedApplyCost} 行动点 · 精选 1 家高匹配，过筛与面试大加成`;
   $('study').disabled = !canChooseDay() || !!state.dailyRoute;
-  $('market-count').textContent = '普通海投(0点/3家) · 认真精投(1点/1家)';
+  $('open-market').disabled = !canChooseDay() || openCount === 0;
 
   const routeDone = $('route-done');
   routeDone.hidden = !isPlay || !state.dailyRoute;
   if (state.dailyRoute === 'recruit') {
     $('route-done-title').textContent = state.sentToday ? '今日路线：招聘日（已投递）' : '今日路线：招聘日（已深挖，还未投递）';
-    $('route-done-desc').textContent = state.sentToday ? '还可再逛展位深挖情报，或直接处理待办并结束今天。' : '点右侧按钮可继续完成今天的免费海投或认真精投。';
-    $('reopen-market').hidden = available().length === 0;
+    $('route-done-desc').textContent = state.sentToday ? '左侧投递清单已更新，可处理面试/Offer 或直接结束今天。' : '点右侧按钮可继续查看展位或深挖情报。';
+    $('reopen-market').hidden = openCount === 0;
     $('reopen-market').disabled = busy;
-    $('reopen-market').textContent = state.sentToday ? '再逛展位 / 深挖' : '继续去投递';
+    $('reopen-market').textContent = state.sentToday ? '查看岗位情报' : '去展位投递';
   } else if (state.dailyRoute === 'study') {
     $('route-done-title').textContent = state.upgradedToday ? '今日路线：沉淀日（已完成简历升级）' : '今日路线：沉淀日（行动点 +2）';
     $('route-done-desc').textContent = state.upgradedToday
@@ -3054,20 +3199,20 @@ function updatePlayPanel() {
   $('station-status').textContent = shopRestriction() || `今天可花 ${backgroundUpgradeCost} 行动点升级 1 项能力`;
 
   if (!isPlay) {
-    $('step-guide').textContent = '秋招已收官，可做最终 Offer 答复或直接看结算';
+    $('step-guide').textContent = '秋招已收官，可在左侧清单做最终 Offer 答复或直接看结算';
   } else if (!state.dailyRoute) {
-    $('step-guide').textContent = pendingInvites || openOffers ? '第 1 步：先选今日主线（下方待办面试/Offer 随时可处理）' : '第 1 步：二选一安排今天（去招聘 或 沉淀自己）';
+    $('step-guide').textContent = pendingInvites || openOffers ? '第 1 步：选今日行动（左侧清单里的面试/Offer 随时可点）' : '第 1 步：直接选择「普通海投」「认真精投」或「沉淀自己」';
   } else if (pendingInvites || openOffers) {
-    $('step-guide').textContent = `第 2 步：有 ${pendingInvites ? `${pendingInvites} 项待办面试` : ''}${pendingInvites && openOffers ? '、' : ''}${openOffers ? `${openOffers} 份待答复 Offer` : ''}，处理完即可结束今天`;
+    $('step-guide').textContent = `第 2 步：左侧有 ${pendingInvites ? `${pendingInvites} 项待面试` : ''}${pendingInvites && openOffers ? '、' : ''}${openOffers ? `${openOffers} 份待答复 Offer` : ''}，处理完即可结束今天`;
   } else {
-    $('step-guide').textContent = '今日主线已完成，直接点下方大按钮进入下一天';
+    $('step-guide').textContent = '今日投递/准备已完成，点下方大按钮进入明天';
   }
 
   const nextDayBtn = $('next-day');
   nextDayBtn.hidden = !isPlay;
   nextDayBtn.disabled = !state.dailyRoute || busy;
   nextDayBtn.textContent = !state.dailyRoute
-    ? '请先选择「去招聘」或「沉淀自己」'
+    ? '请先选择今日行动（海投 / 精投 / 沉淀）'
     : state.day === totalDays
     ? `结束第 ${totalDays} 天，进入最终结算 →`
     : `结束第 ${state.day} 天，进入第 ${state.day + 1} 天 →`;
@@ -3076,6 +3221,7 @@ function updatePlayPanel() {
   $('offer-count').textContent = state.offers.length;
   $('offers-box').hidden = state.offers.length === 0;
   $('tracker').textContent = `投递 ${state.applications.length}`;
+  renderTrackerTable();
   renderTodayPlan();
   renderMail();
   const inbox = $('offers');
@@ -3263,7 +3409,7 @@ function closeShop() {
   render();
   window.scrollTo(0,0);
   if (!showDayInterruption() && !showWalkIn()) {
-    const target = state.phase === 'review' ? $('finish') : (!$('upgrade').hidden ? $('upgrade') : !$('next-day').disabled ? $('next-day') : $('apply'));
+    const target = state.phase === 'review' ? $('finish') : (!$('upgrade').hidden ? $('upgrade') : !$('next-day').disabled ? $('next-day') : $('apply-normal'));
     target?.focus({ preventScroll:true });
   }
 }
@@ -3523,12 +3669,60 @@ function applyMenu() {
   $('modal-body').append(form);
 }
 
-function submitBatch(entries, applyMode = 'normal') {
+function quickApply(applyMode) {
+  const isFocused = applyMode === 'focused';
+  if (!canChooseDay() || state.dailyRoute || state.sentToday) return;
+  if (isFocused && state.points < focusedApplyCost) return;
+  const pool = available();
+  if (!pool.length) return;
+  const items = ownedMaterials();
+
+  let picked = [];
+  if (isFocused) {
+    const ranked = [...pool].sort((a, b) => {
+      const score = job => {
+        const blocked = !!screeningBlock(job, items);
+        const dirMatch = job.track === state.profile.direction ? 35 : 0;
+        const majorMatch = tracksMatch(job.track, state.profile.major[1]) ? 15 : 0;
+        const closing = job.until === state.day ? 22 : 0;
+        const scoutTarget = state.shopTarget === job.id ? 25 : 0;
+        const jobFit = fit(job, items) + 4;
+        const passable = jobFit >= job.bar - 2 ? 45 : 0;
+        const payVal = moneyPart(job.pay).monthly;
+        return (blocked ? 0 : 1000) + dirMatch + majorMatch + closing + scoutTarget + passable + payVal + job.bar * 3;
+      };
+      return score(b) - score(a);
+    });
+    const best = ranked[0];
+    const matchedMat = items.filter(item => materialMatches(best, item)).sort((a, b) => b.value - a.value)[0];
+    picked = [{ job: best, material: matchedMat ? matchedMat.id : '', focused: true }];
+  } else {
+    const ranked = [...pool].sort((a, b) => {
+      const score = job => {
+        const closing = job.until === state.day ? 30 : 0;
+        const dirMatch = job.track === state.profile.direction ? 24 : 0;
+        const unblocked = !screeningBlock(job, items) ? 18 : 0;
+        return closing + dirMatch + unblocked + Math.random() * 20;
+      };
+      return score(b) - score(a);
+    });
+    picked = ranked.slice(0, normalBatchLimit).map(job => ({ job, material: '', focused: false }));
+  }
+
+  let autoShortcut = '';
+  if (isFocused && picked.length === 1 && !screeningBlock(picked[0].job, items)) {
+    if (state.headhunterCards && urgentHiring.has(picked[0].job.id)) autoShortcut = 'headhunter';
+    else if (state.referralCards) autoShortcut = 'referral';
+  }
+  submitBatch(picked, applyMode, autoShortcut);
+}
+
+function submitBatch(entries, applyMode = 'normal', autoRoute = '') {
   const isFocused = applyMode === 'focused';
   const maxAllowed = isFocused ? 1 : normalBatchLimit;
   if (!canChooseDay() || (state.dailyRoute && state.dailyRoute !== 'recruit') || state.sentToday || entries.length < 1 || entries.length > maxAllowed) return;
   if (isFocused && state.points < focusedApplyCost) return;
-  const route = $('referral-select')?.value;
+  const route = autoRoute || $('referral-select')?.value || '';
   if (route && entries.length !== 1) return;
   if (route === 'headhunter' && !urgentHiring.has(entries[0].job.id)) return;
   if (!state.dailyRoute) state.dailyRoute = 'recruit';
@@ -3568,8 +3762,11 @@ function submitBatch(entries, applyMode = 'normal') {
       application.walkIn = true;
     }
   }
-  const modeDesc = isFocused ? `认真精投了 ${entries[0].job.name}（消耗 ${focusedApplyCost} 行动点，初筛与面试好感已加成）` : `普通海投了 ${entries.length} 家岗位`;
-  note('简历已送达', `今天${modeDesc}。后续回复会发到招聘邮箱。`);
+  const names = entries.map(e => e.job.name).join('、');
+  const modeDesc = isFocused
+    ? `认真精投了 ${names}（消耗 ${focusedApplyCost} 行动点${shortcutUsed ? '，已自动使用直推/内推捷径' : ''}，初筛与面试好感已加成）`
+    : `普通海投了 ${entries.length} 家（${names}）`;
+  note('简历已送达', `今天${modeDesc}。进度已同步到左侧「秋招投递清单」。`);
   render();
   if (!showWalkIn()) {
     closeDialog();
@@ -3868,7 +4065,7 @@ function declineInvitation(application, urgent) {
   closeDialog();
   note('已放弃专场',`你谢绝了${jobBy(application.id).name}的当天邀约，今天还有空。`);
   render();
-  (available().length ? $('apply') : $('study')).focus({ preventScroll:true });
+  (available().length ? $('apply-normal') : $('study')).focus({ preventScroll:true });
 }
 
 function startTask(application, kind) {
@@ -4431,6 +4628,9 @@ for (const control of document.querySelectorAll('[data-draw]')) {
   control.onclick = () => key === 'major' ? openMajorLever() : openWheel(key);
 }
 $('apply').onclick = applyMenu;
+$('open-market').onclick = applyMenu;
+$('apply-normal').onclick = () => quickApply('normal');
+$('apply-focused').onclick = () => quickApply('focused');
 $('reopen-market').onclick = applyMenu;
 $('study').onclick = study;
 $('upgrade').onclick = openShop;

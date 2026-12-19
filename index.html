@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc7">
+<meta name="game-build" content="gameplay-rc8">
 <style>
 :root {
   --ink: #262c22;
@@ -56,10 +56,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .primary:hover:not(:disabled), .action:hover:not(:disabled) { background: #e6f3a0; }
 .primary:disabled { color: #585849; background: #e5dfc8; box-shadow: none; }
 .splash .primary { padding: 10px 32px; font-size: 24px; box-shadow: 4px 4px #172317; }
-.secondary { background: var(--cream); padding: 8px 13px; }
+.secondary { background: var(--cream); color: var(--ink); padding: 8px 13px; }
 .secondary:hover, .draw:hover:not(:disabled) { background: #eae4b8; }
 .primary:active:not(:disabled), .secondary:active, .draw:active:not(:disabled), .action:active { transform: translate(2px, 2px); box-shadow: 1px 1px var(--ink); }
-.resume-view { min-height: 100svh; padding: 24px 16px; display: grid; place-items: center; }
+.resume-view { min-height: 100svh; padding: 58px 16px 24px; display: grid; place-items: center; }
 .paper {
   width: min(100%, 610px); padding: clamp(15px, 3vw, 30px); position: relative; background: var(--paper);
   background-image: repeating-linear-gradient(0deg, transparent 0 4px, #9c855019 4px 5px);
@@ -96,7 +96,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.play-view { max-width: 1500px; margin: 0 auto; min-height: 100svh; padding: clamp(15px,3vw,40px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(355px, 420px); grid-template-rows: auto 1fr; gap: 14px 20px; align-items: start; }
+.play-view { max-width: 1500px; margin: 0 auto; min-height: calc(100svh - 56px); padding: clamp(15px,3vw,36px) clamp(15px,3vw,40px) 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(355px, 420px); grid-template-rows: auto 1fr; gap: 14px 20px; align-items: start; }
 .play-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-start; color: var(--cream); gap: 14px; }
 .play-status { display: flex; align-items: flex-start; gap: 9px; flex-shrink: 0; }
 .recruit-phone { position: relative; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; background: #263126; color: var(--cream); border: 2px solid #e8dbad; border-radius: 0; box-shadow: 3px 3px #223023; }
@@ -131,6 +131,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .station-entry small { display: block; color: #354531; font-size: 15px; }
 .station-entry .station-arrow { font-size: 24px; }
 .station-entry:not(:disabled):hover { background: #e1f39e; }
+.station-entry.is-muted { background: #ece5c8; border-color: #9a9375; box-shadow: none; color: #5c5948; }
+.station-entry.is-muted small { color: #6c6754; }
+.station-entry.is-muted:hover { background: #e5dec0; }
 .link { padding: 0; border: 0; background: none; color: #3b5935; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; }
 .link:disabled { color: #66634d; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 8px; }
@@ -322,14 +325,18 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 .today-plan .job { width: 100%; margin: 4px 0; padding: 5px 8px; text-align: left; }
 .today-plan .job span { margin-top: 0; }
 .fiction-note { color: #655e4e; font-size: 13px; margin: 6px 0 0; }
-.sound-toggle { position: fixed; z-index: 3; top: 14px; right: 15px; padding: 5px 9px; min-height: 34px; border: 2px solid #e8dbad; box-shadow: 2px 2px #1c271e; background: #263126f2; color: var(--cream); font-size: 14px; }
+.utility-dock { position: fixed; z-index: 3; top: 12px; right: 14px; display: flex; align-items: center; gap: 8px; }
+.phase-play .utility-dock, .phase-review .utility-dock, .phase-end .utility-dock {
+  position: relative; top: auto; right: auto; justify-content: flex-end;
+  max-width: 1500px; margin: 0 auto; padding: 0 clamp(15px,3vw,40px) 18px;
+}
+.sound-toggle, .privacy-toggle { padding: 5px 9px; min-height: 34px; border: 2px solid #e8dbad; box-shadow: 2px 2px #1c271e; background: #263126f2; color: var(--cream); font-size: 14px; white-space: nowrap; }
 .sound-toggle[aria-pressed='true'] { color: #ecf3b3; }
+.privacy-toggle:hover, .sound-toggle:hover { background: #384936; }
 .modal-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .sound-mini { padding: 4px; border: 0; background: transparent; color: #3d5735; font-size: 13px; white-space: nowrap; min-height: 30px; }
-.phase-play .sound-toggle, .phase-review .sound-toggle, .phase-end .sound-toggle { top: auto; bottom: 14px; }
 @media (max-width: 720px) {
-  .play-view, .resume-view { padding-bottom: 57px; }
-  .phase-resume .sound-toggle, .phase-shop .sound-toggle { top: auto; bottom: 12px; }
+  .play-view { padding-bottom: 16px; }
 }
 @media (max-width: 650px) { .market-options { grid-template-columns: 1fr; max-height: 51dvh; } }
 @media (max-width: 720px) {
@@ -461,14 +468,23 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 .day-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
 .day-choice.choice-study{grid-column:1 / -1;min-height:66px;background:#f2e7c3}
 .day-choice.choice-focused{background:#d4ea8f;border-color:#263c20}
-.privacy-toggle{position:fixed;z-index:3;top:14px;right:122px;padding:5px 9px;min-height:34px;border:2px solid #e8dbad;box-shadow:2px 2px #1c271e;background:#263126f2;color:var(--cream);font-size:14px}
-.privacy-toggle:hover{background:#384936}
-.phase-play .privacy-toggle,.phase-review .privacy-toggle,.phase-end .privacy-toggle{top:auto;bottom:14px}
-@media (max-width:720px){.phase-resume .privacy-toggle,.phase-shop .privacy-toggle{top:auto;bottom:12px}}
+dialog.arena-modal{width:min(760px,calc(100% - 28px))}
+.arena-modal .modal-body{padding:11px 13px 0}
+.arena-modal .arena-hud{padding:7px 10px;margin:0 0 8px;gap:5px}
+.arena-modal .speech-bubble{margin:0 0 8px;padding:8px 10px;font-size:14px}
+.arena-modal .speech-feedback{margin:0 0 8px;padding:6px 9px;font-size:13px}
+.arena-modal .card-hand{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.arena-modal .play-card{padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between}
+.arena-modal .play-card p{font-size:13px;line-height:1.32}
+.arena-modal .play-card small{font-size:12px;line-height:1.3}
+.arena-footer{position:sticky;bottom:0;z-index:2;background:var(--cream);margin:4px -13px 0;padding:9px 13px 11px;border-top:2px solid #c9bf99;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.arena-footer > *{flex:1}
+.arena-footer .modal-actions{margin:0;width:100%}
 .privacy-dialog{width:min(520px,calc(100% - 30px))}
 .privacy-list{margin:8px 0 12px;padding-left:20px;font-size:15px;color:#3d4433}
 .privacy-list li{margin:4px 0}
 .privacy-state{margin:0 0 10px;padding:6px 9px;background:#ece5c5;border-left:3px solid #597246;font-size:14px;color:#314229}
+@media (max-width:620px){.arena-modal .card-hand{grid-template-columns:1fr}}
 @media (max-width:480px){.apply-mode-bar,.day-choices{grid-template-columns:1fr}.tracker-table th:nth-child(2),.tracker-table td:nth-child(2){display:none}}
 </style>
 
@@ -1010,8 +1026,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </section>
   </section>
 </main>
-<button id="privacy-toggle" class="privacy-toggle" type="button">隐私设置</button>
-<button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">♪ 开启声音</button>
+<div class="utility-dock">
+  <button id="privacy-toggle" class="privacy-toggle" type="button">隐私设置</button>
+  <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">♪ 开启声音</button>
+</div>
 <div id="curtain" class="curtain" aria-hidden="true"></div>
 <dialog id="privacy-dialog" class="board privacy-dialog" aria-labelledby="privacy-title">
   <div class="board-head"><h2 id="privacy-title">隐私保护与匿名统计说明</h2><button type="button" id="privacy-close" class="close" aria-label="关闭" hidden="">×</button></div>
@@ -2456,7 +2474,10 @@ function negotiationDialog(offer) {
     render(); inspectOffer(offer);
   },'primary'), button('先挂电话，稍后再谈',() => inspectOffer(offer),'secondary'));
 
-  openDialog(`${job.name} · 谈薪拉锯战`, payHeader, hud, bubble, hand, actions);
+  const footer = node('div','','arena-footer');
+  footer.append(actions);
+  openDialog(`${job.name} · 谈薪拉锯战`, payHeader, hud, bubble, hand, footer);
+  $('modal').classList.add('arena-modal');
 }
 
 function playBargain(offer, card) {
@@ -2630,7 +2651,7 @@ function jobButton(title, detail, action, extra) {
 }
 
 function openDialog(title, ...children) {
-  $('modal').classList.remove('market-modal','wheel-dialog','major-dialog');
+  $('modal').classList.remove('market-modal','wheel-dialog','major-dialog','arena-modal');
   $('modal-title').textContent = title;
   $('modal-body').replaceChildren(...children);
   if (!$('modal').open) {
@@ -3127,8 +3148,12 @@ function renderTrackerTable() {
   if (!tbody) return;
   const apps = state.applications;
   const readyCount = apps.filter(item => item.status === 'ready' && !item.walkIn).length;
-  const offerCount = state.offers.length;
-  $('tracker-summary').textContent = `共 ${apps.length} 家${readyCount ? ` · 待面试 ${readyCount}` : ''}${offerCount ? ` · Offer ${offerCount}` : ''}`;
+  const activeOfferCount = state.offers.filter(o => ['open','accepted'].includes(o.status)).length;
+  const totalOfferCount = state.offers.length;
+  const offerSummary = totalOfferCount
+    ? (activeOfferCount === totalOfferCount ? ` · 有效 Offer ${activeOfferCount}` : ` · 有效 Offer ${activeOfferCount}/${totalOfferCount}`)
+    : '';
+  $('tracker-summary').textContent = `共 ${apps.length} 家${readyCount ? ` · 待面试 ${readyCount}` : ''}${offerSummary}`;
   tbody.replaceChildren();
   if (!apps.length) {
     const tr = document.createElement('tr');
@@ -3262,12 +3287,17 @@ function updatePlayPanel() {
   }
 
   const showUpgradeEntry = isPlay && state.dailyRoute === 'study' && !state.upgradedToday;
+  const canAffordUpgrade = points >= backgroundUpgradeCost;
   $('upgrade').hidden = !showUpgradeEntry;
   $('upgrade').disabled = busy;
+  $('upgrade').classList.toggle('is-muted', !canAffordUpgrade);
+  $('upgrade').querySelector('strong').textContent = canAffordUpgrade ? '进入背景提升站' : '背景提升站（行动点不足）';
   const gapCount = countResumeGaps(resumeRecommendations(activeShopTarget()));
   $('station-gaps').hidden = !gapCount;
   $('station-gaps').textContent = gapCount ? `${gapCount} 项关注岗位要求可补` : '';
-  $('station-status').textContent = shopRestriction() || `今天可花 ${backgroundUpgradeCost} 行动点升级 1 项能力`;
+  $('station-status').textContent = canAffordUpgrade
+    ? `今天可花 ${backgroundUpgradeCost} 行动点升级 1 项能力`
+    : `升级需 ${backgroundUpgradeCost} 点（当前 ${points} 点），点此仅可查看简历`;
 
   if (!isPlay) {
     $('step-guide').textContent = '秋招已收官，可在左侧清单做最终 Offer 答复或直接看结算';
@@ -3288,8 +3318,11 @@ function updatePlayPanel() {
     ? `结束第 ${totalDays} 天，进入最终结算 →`
     : `结束第 ${state.day} 天，进入第 ${state.day + 1} 天 →`;
 
+  const activeOffers = state.offers.filter(o => ['open','accepted'].includes(o.status)).length;
   $('last-day').hidden = phase !== 'review';
-  $('offer-count').textContent = state.offers.length;
+  $('offer-count').textContent = activeOffers === state.offers.length
+    ? `有效 ${activeOffers}`
+    : `有效 ${activeOffers} / 共 ${state.offers.length}`;
   $('offers-box').hidden = state.offers.length === 0;
   $('tracker').textContent = `投递 ${state.applications.length}`;
   renderTrackerTable();
@@ -4442,7 +4475,9 @@ function taskDialog() {
           : '「整体沟通很顺畅，达到我们岗位要求了，后续安排会发到你邮箱。」')
         : '「今天聊得差不多了，你先回去等通知吧。」（满意度未达及格线）')
     );
-    nodes.push(verdict, button(passed ? '收下通过反馈' : '离开面试间', finishInterviewBattle, 'primary'));
+    const footer = node('div','','arena-footer');
+    footer.append(button(passed ? '收下通过反馈' : '离开面试间', finishInterviewBattle, 'primary'));
+    nodes.push(verdict, footer);
   } else {
     const q = battle.questions[battle.round];
     const bubble = node('div','','speech-bubble');
@@ -4457,11 +4492,14 @@ function taskDialog() {
       btn.append(head, node('p', card.line), node('small', card.hint));
       hand.append(btn);
     }
-    nodes.push(hand, button('中途放弃本场面试', () => finishTask(0, false, false, false), 'secondary'));
+    const footer = node('div','','arena-footer');
+    footer.append(button('中途放弃本场面试', () => finishTask(0, false, false, false), 'secondary'));
+    nodes.push(hand, footer);
   }
 
   $('modal-close').hidden = true;
   openDialog(`${job.name} · ${stage}`, ...nodes);
+  $('modal').classList.add('arena-modal');
   $('modal-body').querySelector('button').focus();
 }
 

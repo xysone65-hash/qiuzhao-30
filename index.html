@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc6">
+<meta name="game-build" content="gameplay-rc7">
 <style>
 :root {
   --ink: #262c22;
@@ -461,6 +461,14 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 .day-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
 .day-choice.choice-study{grid-column:1 / -1;min-height:66px;background:#f2e7c3}
 .day-choice.choice-focused{background:#d4ea8f;border-color:#263c20}
+.privacy-toggle{position:fixed;z-index:3;top:14px;right:122px;padding:5px 9px;min-height:34px;border:2px solid #e8dbad;box-shadow:2px 2px #1c271e;background:#263126f2;color:var(--cream);font-size:14px}
+.privacy-toggle:hover{background:#384936}
+.phase-play .privacy-toggle,.phase-review .privacy-toggle,.phase-end .privacy-toggle{top:auto;bottom:14px}
+@media (max-width:720px){.phase-resume .privacy-toggle,.phase-shop .privacy-toggle{top:auto;bottom:12px}}
+.privacy-dialog{width:min(520px,calc(100% - 30px))}
+.privacy-list{margin:8px 0 12px;padding-left:20px;font-size:15px;color:#3d4433}
+.privacy-list li{margin:4px 0}
+.privacy-state{margin:0 0 10px;padding:6px 9px;background:#ece5c5;border-left:3px solid #597246;font-size:14px;color:#314229}
 @media (max-width:480px){.apply-mode-bar,.day-choices{grid-template-columns:1fr}.tracker-table th:nth-child(2),.tracker-table td:nth-child(2){display:none}}
 </style>
 
@@ -1002,19 +1010,73 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </section>
   </section>
 </main>
+<button id="privacy-toggle" class="privacy-toggle" type="button">隐私设置</button>
 <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">♪ 开启声音</button>
 <div id="curtain" class="curtain" aria-hidden="true"></div>
+<dialog id="privacy-dialog" class="board privacy-dialog" aria-labelledby="privacy-title">
+  <div class="board-head"><h2 id="privacy-title">隐私保护与匿名统计说明</h2><button type="button" id="privacy-close" class="close" aria-label="关闭" hidden="">×</button></div>
+  <div class="modal-body">
+    <p>欢迎试玩《秋招 10 天》。本游戏内所有企业、岗位、薪资与剧情均为完全虚构，游戏进度仅保存在你的浏览器本地。</p>
+    <p id="privacy-current-state" class="privacy-state" hidden=""></p>
+    <p>为了优化玩法平衡与体验，我们在<strong>获得你的明确同意后</strong>，才会启用轻量匿名统计：</p>
+    <ul class="privacy-list">
+      <li><strong>收集内容</strong>：随机生成的匿名设备 ID、对局天数进度、投递/面试/谈薪/结局等玩法行为统计。</li>
+      <li><strong>绝不收集</strong>：你在简历中填写的姓名或任何真实个人身份信息。</li>
+      <li><strong>完全自愿</strong>：拒绝统计不影响任何游戏功能与本地存档；你可随时点击「隐私设置」更改或撤回授权（关闭后将立即停止上报并清除本地统计标识）。</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" id="consent-accept" class="primary">同意匿名统计并继续</button>
+      <button type="button" id="consent-decline" class="secondary">拒绝统计，仅游玩</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="modal" class="board" aria-labelledby="modal-title">
   <div class="board-head"><h2 id="modal-title"></h2><div class="modal-tools"><button id="modal-sound-toggle" class="sound-mini" type="button" aria-pressed="false">♪ 开启声音</button><button type="button" id="modal-close" class="close" aria-label="关闭">×</button></div></div>
   <div id="modal-body" class="modal-body"></div>
 </dialog>
 <script>const analytics = (() => {
   const prefix = 'qiuzhao-analytics-v1:';
+  const consentKey = 'qiuzhao-analytics-consent-v1';
   let playerId;
   let currentRun;
   let sending = false;
   const volatileEvents = new Map();
   let retryAfter = 0;
+
+  function getConsent() {
+    try {
+      const v = localStorage.getItem(consentKey);
+      return v === 'accepted' || v === 'declined' ? v : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function hasConsent() {
+    return getConsent() === 'accepted';
+  }
+
+  function clearStoredAnalytics() {
+    playerId = null;
+    currentRun = null;
+    volatileEvents.clear();
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith(prefix)) localStorage.removeItem(key);
+      }
+    } catch { /* Ignore storage errors. */ }
+  }
+
+  function setConsent(choice) {
+    const value = choice === 'accepted' ? 'accepted' : 'declined';
+    try { localStorage.setItem(consentKey, value); } catch {}
+    if (value === 'declined') {
+      clearStoredAnalytics();
+    } else {
+      record('page_view', null);
+    }
+    return value;
+  }
 
   function id() {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -1022,6 +1084,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   function cachedIdentity() {
+    if (!hasConsent()) return null;
     try {
       const saved = localStorage.getItem(prefix + 'player');
       if (/^[a-f0-9]{32}$/.test(saved || '')) return saved;
@@ -1034,6 +1097,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   function pending() {
+    if (!hasConsent()) return [];
     try {
       for (const key of Object.keys(localStorage)) {
         if (!key.startsWith(prefix + 'event:')) continue;
@@ -1046,7 +1110,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   async function flush() {
-    if (sending || Date.now() < retryAfter) return;
+    if (!hasConsent() || sending || Date.now() < retryAfter) return;
     const batch = pending().slice(0, 40);
     if (!batch.length) return;
     sending = true;
@@ -1072,13 +1136,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
   }
 
-  const gameVersion = document.querySelector('meta[name="game-build"]')?.content || 'gameplay-rc3';
+  const gameVersion = document.querySelector('meta[name="game-build"]')?.content || 'gameplay-rc7';
 
   function record(eventType, day, data = {}) {
     try {
+      if (!hasConsent()) return;
       const isVisit = eventType === 'page_view';
       if (!isVisit && !currentRun) return;
       playerId ||= cachedIdentity();
+      if (!playerId) return;
       const event = {
         event_id:id(), player_id:playerId, run_id:isVisit ? null : currentRun.id,
         event_type:eventType, day_number:day, run_sequence:isVisit ? null : ++currentRun.sequence,
@@ -1092,18 +1158,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     } catch { /* Analytics must never interrupt gameplay. */ }
   }
 
-  window.addEventListener('online', () => { retryAfter = 0; void flush(); });
-  window.addEventListener('pagehide', () => { void flush(); });
-  setInterval(flush, 3000);
+  window.addEventListener('online', () => { if (hasConsent()) { retryAfter = 0; void flush(); } });
+  window.addEventListener('pagehide', () => { if (hasConsent()) void flush(); });
+  setInterval(() => { if (hasConsent()) void flush(); }, 3000);
 
   return {
+    getConsent,
+    hasConsent,
+    setConsent,
     record,
     view:() => record('page_view', null),
     start(data) {
+      if (!hasConsent()) { currentRun = null; return; }
       try { currentRun = {id:id(), sequence:0}; record('run_started', 1, data); } catch {}
     },
-    snapshot:() => currentRun ? {...currentRun} : null,
+    snapshot:() => (hasConsent() && currentRun) ? {...currentRun} : null,
     restore(run) {
+      if (!hasConsent()) { currentRun = null; return true; }
       if (!run || !/^[a-f0-9]{32}$/.test(run.id) || !Number.isInteger(run.sequence)) return false;
       currentRun = {...run};
       return true;
@@ -1305,18 +1376,18 @@ const majors = [['计算机科学与技术','技术'],['汉语言文学','文职
 const experiences = [['暂无正式实习',0,''],['学院新媒体编辑 · 1 个月',1,'运营'],['门店运营助理 · 2 个月',2,'运营'],['工作室设计实习 · 2 个月',2,'设计'],['设备维护助理 · 3 个月',2,'制造'],['软件开发实习 · 3 个月',3,'技术'],['创业团队项目实习 · 4 个月',3,''],['出版社编辑实习 · 2 个月',2,'文职'],['算法研究实习 · 3 个月',3,'算法']];
 const directions = {技术:'开发 / 测试',运营:'运营 / 市场',设计:'视觉 / 内容',制造:'工艺 / 设备',文职:'编辑 / 文职',算法:'AI / 算法'};
 const jobs = [
-  {id:'lingquan',name:'拼夕夕',role:'运营实习生',track:'运营',pay:'10K / 月',start:1,until:10,bar:0,floor:0,hint:'开放学历 · 可先实习',terms:'口头说实习到明年六月，届时按 10K 月薪转正。书面协议里只有实习期限和补贴，转正条件待定。',end:'intern'},
-  {id:'beihe',name:'大米',role:'设备工程助理',track:'制造',pay:'12K × 13',start:1,until:7,bar:2,floor:0,hint:'专业对口优先 · 园区岗位',terms:'正式劳动合同，工作地点在城郊园区。入职后有半年轮岗，部分班次在晚上。',end:'steady'},
-  {id:'tang',name:'丑团',role:'内容运营专员',track:'运营',pay:'11K × 13',start:1,until:6,bar:2,floor:0,hint:'接受跨专业 · 看重实践',terms:'正式劳动合同，薪资以书面通知为准。试用期内参与线下门店活动。',end:'steady'},
-  {id:'zhang',name:'小绿书',role:'视觉设计师',track:'设计',pay:'14K × 13',start:1,until:6,bar:3,floor:0,hint:'接受跨专业 · 面试会看作品',terms:'正式劳动合同，入职后主要做线下活动物料。项目旺季有周末活动。',end:'steady'},
-  {id:'moshi',name:'腾鹅科技',role:'初级测试工程师',track:'技术',pay:'16K × 14',start:1,until:5,bar:4,floor:1,hint:'本科起 · 有技术面',terms:'正式劳动合同，转正后按书面薪酬条款执行。岗位主要做自动化测试。',end:'steady'},
-  {id:'yunqi',name:'巴巴',role:'校招项目管培生',track:'通用',pay:'22K × 15',start:1,until:4,bar:7,floor:1,hint:'本科起 · 项目经历优先',terms:'正式劳动合同，轮岗三个月。Offer 写明固定薪资与绩效发放条件。',end:'strong'},
-  {id:'haijing',name:'databance',role:'核心业务校招生',track:'技术',pay:'26K × 16',start:1,until:3,bar:12,floor:2,hint:'本科起 · 项目能力筛选严格',terms:'正式劳动合同。录用通知列出首年薪酬的发放安排。',end:'top'},
-  {id:'mingtu',name:'京西',role:'业务策划助理',track:'通用',pay:'18K × 14',start:1,until:8,bar:4,floor:0,hint:'接受跨专业 · 流程较快',terms:'招聘人员表示入职后就能按 18K 发薪。电子通知中这项写作“综合收入”，底薪和补贴拆分待入职确认。',end:'bait'},
-  {id:'wutong',name:'百读科技',role:'技术支持专员',track:'技术',pay:'9K × 12',start:7,until:10,bar:1,floor:0,hint:'补录 · 有专科岗位',terms:'正式劳动合同，工作以排障和客户沟通为主。需要轮流值班。',end:'steady'}
+  {id:'lingquan',name:'灵泉电商',role:'运营实习生',track:'运营',pay:'10K / 月',start:1,until:10,bar:0,floor:0,hint:'开放学历 · 可先实习',terms:'口头说实习到明年六月，届时按 10K 月薪转正。书面协议里只有实习期限和补贴，转正条件待定。',end:'intern'},
+  {id:'beihe',name:'北河智造',role:'设备工程助理',track:'制造',pay:'12K × 13',start:1,until:7,bar:2,floor:0,hint:'专业对口优先 · 园区岗位',terms:'正式劳动合同，工作地点在城郊园区。入职后有半年轮岗，部分班次在晚上。',end:'steady'},
+  {id:'tang',name:'棠下生活',role:'内容运营专员',track:'运营',pay:'11K × 13',start:1,until:6,bar:2,floor:0,hint:'接受跨专业 · 看重实践',terms:'正式劳动合同，薪资以书面通知为准。试用期内参与线下门店活动。',end:'steady'},
+  {id:'zhang',name:'纸鸢社区',role:'视觉设计师',track:'设计',pay:'14K × 13',start:1,until:6,bar:3,floor:0,hint:'接受跨专业 · 面试会看作品',terms:'正式劳动合同，入职后主要做线下活动物料。项目旺季有周末活动。',end:'steady'},
+  {id:'moshi',name:'墨石科技',role:'初级测试工程师',track:'技术',pay:'16K × 14',start:1,until:5,bar:4,floor:1,hint:'本科起 · 有技术面',terms:'正式劳动合同，转正后按书面薪酬条款执行。岗位主要做自动化测试。',end:'steady'},
+  {id:'yunqi',name:'云栖数科',role:'校招项目管培生',track:'通用',pay:'22K × 15',start:1,until:4,bar:7,floor:1,hint:'本科起 · 项目经历优先',terms:'正式劳动合同，轮岗三个月。Offer 写明固定薪资与绩效发放条件。',end:'strong'},
+  {id:'haijing',name:'海鲸互动',role:'核心业务校招生',track:'技术',pay:'26K × 16',start:1,until:3,bar:12,floor:2,hint:'本科起 · 项目能力筛选严格',terms:'正式劳动合同。录用通知列出首年薪酬的发放安排。',end:'top'},
+  {id:'mingtu',name:'明途商贸',role:'业务策划助理',track:'通用',pay:'18K × 14',start:1,until:8,bar:4,floor:0,hint:'接受跨专业 · 流程较快',terms:'招聘人员表示入职后就能按 18K 发薪。电子通知中这项写作“综合收入”，底薪和补贴拆分待入职确认。',end:'bait'},
+  {id:'wutong',name:'梧桐信息',role:'技术支持专员',track:'技术',pay:'9K × 12',start:7,until:10,bar:1,floor:0,hint:'补录 · 有专科岗位',terms:'正式劳动合同，工作以排障和客户沟通为主。需要轮流值班。',end:'steady'}
 ];
 const outcomes = {
-  top:['大结果','你签下了databance的正式 Offer。入职后，约定的薪资开始按书面安排发放。','你曾在体育馆递出一张刚印好的简历。现在，工牌上印着同一个名字。'],
+  top:['大结果','你签下了海鲸互动的正式 Offer。入职后，约定的薪资开始按书面安排发放。','你曾在体育馆递出一张刚印好的简历。现在，工牌上印着同一个名字。'],
   strong:['拿到好 Offer','入职手续和书面薪酬安排按约定执行。你的秋招有了一个清楚的落点。','最有用的一次准备，也许就是你把项目从头到尾讲清楚的那次。'],
   steady:['顺利入职','你拿到了正式岗位，入职安排按书面约定执行。','这份工作有它的代价，也有你当时想抓住的东西。'],
   intern:['转正落空','你实习到了次年六月。对方说正式编制没有批下来，口头承诺的 10K 正式岗位没有兑现。','熬到六月的那天，你才知道自己一直在等一份从没写进合同的工作。'],
@@ -1406,7 +1477,7 @@ jobs.push(...[
   },
   {
     "id": "geli",
-    "name": "格里电气",
+    "name": "青岭电气",
     "role": "设备维修技术员",
     "track": "制造",
     "industry": "家电制造",
@@ -1465,7 +1536,7 @@ jobs.push(...[
   },
   {
     "id": "shanmum",
-    "name": "山姆姆零售",
+    "name": "山禾连锁零售",
     "role": "门店储备主管",
     "track": "运营",
     "industry": "连锁零售",
@@ -1484,7 +1555,7 @@ jobs.push(...[
   },
   {
     "id": "eastpick",
-    "name": "东方甄挑",
+    "name": "晨星优选",
     "role": "品牌运营助理",
     "track": "运营",
     "industry": "零售与内容",
@@ -1525,7 +1596,7 @@ jobs.push(...[
   },
   {
     "id": "puffedrice",
-    "name": "米花游戏",
+    "name": "松果互娱",
     "role": "游戏交互设计师",
     "track": "设计",
     "industry": "游戏",
@@ -1609,7 +1680,7 @@ jobs.push(...[
   },
   {
     "id": "staralgo",
-    "name": "幻方盒研究院",
+    "name": "星算研究院",
     "role": "大模型算法工程师",
     "track": "算法",
     "industry": "AI 研发",
@@ -4006,7 +4077,14 @@ function focusTodayPlan() {
 function requestEndDay() {
   if ($('next-day').disabled || state.phase !== 'play' || !state.dailyRoute) return;
   const dueToday = expiringInvitations();
-  const advance = () => nextDay('第二天','你收好今天的材料，等明天的消息。');
+  const advance = () => {
+    const isFinal = state.day >= totalDays;
+    const label = isFinal ? '秋招收官' : `第 ${state.day + 1} 天`;
+    const msg = isFinal
+      ? '10 天校园招聘会正式闭幕。请做最后 Offer 确认或查看最终结算。'
+      : `清晨来到体育馆，开始第 ${state.day + 1} 天的秋招行程。`;
+    nextDay(label, msg);
+  };
   if (!dueToday.length) { advance(); return; }
   openDialog('还有邀约今天截止',
     node('p', invitationNames(dueToday)),
@@ -4678,8 +4756,8 @@ function restoreGame() {
     const next = saved?.snapshot;
     if (!next || !['play','review'].includes(next.phase) || !next.profile?.school ||
         !Array.isArray(next.scouted) || !Array.isArray(next.applications) ||
-        !Number.isInteger(next.day) || next.day < 1 || next.day > totalDays ||
-        !analytics.restore(saved.run)) return false;
+        !Number.isInteger(next.day) || next.day < 1 || next.day > totalDays) return false;
+    if (saved.run) analytics.restore(saved.run);
     const rebind = application => next.applications.find(item => item.id === application?.id);
     if (next.urgent) next.urgent = rebind(next.urgent) || null;
     if (next.event?.invites) next.event.invites = next.event.invites.map(rebind).filter(Boolean);
@@ -4694,11 +4772,45 @@ function restoreGame() {
   } catch { return false; }
 }
 
+const privacyDialog = $('privacy-dialog');
+function updatePrivacyButton() {
+  const c = analytics.getConsent();
+  $('privacy-toggle').textContent = c === 'accepted' ? '隐私 · 统计开' : c === 'declined' ? '隐私 · 统计关' : '隐私设置';
+}
+function openPrivacyDialog(forceChoice = false) {
+  const c = analytics.getConsent();
+  $('privacy-close').hidden = forceChoice || !c;
+  const stateEl = $('privacy-current-state');
+  stateEl.hidden = !c;
+  if (c) stateEl.textContent = c === 'accepted' ? '当前状态：已开启匿名统计（不含简历姓名）。' : '当前状态：已关闭统计（零数据上报，仅本地游玩）。';
+  if (!privacyDialog.open) privacyDialog.showModal();
+}
+function applyPrivacyChoice(choice) {
+  const wasUnset = analytics.getConsent() === null;
+  analytics.setConsent(choice);
+  updatePrivacyButton();
+  if (privacyDialog.open) privacyDialog.close();
+  if (wasUnset && state.phase === 'play') {
+    if (state.activeTask) taskDialog();
+    else showDayInterruption();
+  }
+}
+$('consent-accept').onclick = () => applyPrivacyChoice('accepted');
+$('consent-decline').onclick = () => applyPrivacyChoice('declined');
+$('privacy-close').onclick = () => { if (analytics.getConsent() && privacyDialog.open) privacyDialog.close(); };
+$('privacy-toggle').onclick = () => openPrivacyDialog(false);
+privacyDialog.addEventListener('cancel', event => { if (!analytics.getConsent()) event.preventDefault(); });
+
 state = newState();
 const continued = restoreGame();
 render();
-analytics.view();
-if (continued && state.phase === 'play') {
+updatePrivacyButton();
+if (analytics.hasConsent()) {
+  analytics.view();
+} else if (analytics.getConsent() === null) {
+  openPrivacyDialog(true);
+}
+if (continued && state.phase === 'play' && !privacyDialog.open) {
   if (state.activeTask) taskDialog();
   else showDayInterruption();
 }

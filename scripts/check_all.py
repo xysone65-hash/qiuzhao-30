@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc6">' in html_text, "Missing gameplay-rc6 meta"
+    assert '<meta name="game-build" content="gameplay-rc7">' in html_text, "Missing gameplay-rc7 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -52,7 +52,7 @@ def check_gameplay_html() -> None:
     assert "req-item req-${req.status}" in html_text, "Deep-dive green/yellow/red requirement badges missing"
     assert "analytics.action(state.day, 'scout_job', job.id);" in html_text, "Missing scout_job telemetry"
 
-    # 8. New rc4/rc5/rc6 mechanics: direct apply, left tracker table, interview card battle, salary tug-of-war
+    # 8. New rc4/rc5/rc6/rc7 mechanics: direct apply, tracker table, card battle, tug-of-war, compliance & bug fixes
     assert "const normalBatchLimit = 3;" in html_text, "Missing normalBatchLimit"
     assert "function quickApply(" in html_text, "Missing direct quickApply"
     assert "function renderTrackerTable(" in html_text, "Missing left-side tracker table renderer"
@@ -62,6 +62,19 @@ def check_gameplay_html() -> None:
     assert "谈薪拉锯战" in html_text and "negotiation_collapsed" in html_text, "Missing salary tug-of-war"
     assert 'class="end-day-btn"' in html_text, "Missing enlarged end-day button"
     assert "确认今天去招聘" not in html_text, "Redundant recruit confirm button should be removed"
+
+    # 9. Privacy compliance, fictional company names, and dynamic day transition copy
+    assert 'id="privacy-dialog"' in html_text and "qiuzhao-analytics-consent-v1" in html_text, "Missing privacy consent gate"
+    assert "if (!hasConsent()) return;" in html_text, "Analytics must gate recording behind explicit consent"
+    assert "nextDay('第二天'" not in html_text, "Hardcoded '第二天' in requestEndDay still present"
+    forbidden_brands = [
+        "拼夕夕", "丑团", "京西", "大米", "小绿书", "腾鹅", "巴巴",
+        "databance", "百读", "格里", "山姆姆", "东方甄挑", "米花游戏", "幻方盒",
+    ]
+    server_text = (ROOT / "analytics" / "server.py").read_text(encoding="utf-8")
+    for b in forbidden_brands:
+        assert b not in html_text, f"Brand-adjacent name {b!r} still in index.html"
+        assert b not in server_text, f"Brand-adjacent name {b!r} still in analytics/server.py"
 
     print("[PASS] Gameplay HTML static & logic checks passed.")
 
@@ -101,7 +114,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page served at /
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc6" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc7" in body, "Static index.html failed"
 
             # 2. Health endpoint
             status, body = http_req(f"{base}/analytics/health")
@@ -289,7 +302,7 @@ def check_analytics_e2e() -> None:
             assert summary["kpis"]["finished_24h"] == 1
             assert summary["kpis"]["runs_signed"] == 1
             assert summary["endings"][0]["code"] == "top", "Duplicate settlement overwrote ending!"
-            assert summary["jobs"][0]["name"] == "databance" and summary["jobs"][0]["accepted"] == 1
+            assert summary["jobs"][0]["name"] == "海鲸互动" and summary["jobs"][0]["accepted"] == 1
 
             # 7. Verify timeline: clock skew adjusted & name stripped
             status, body = http_req(

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc7">
+<meta name="game-build" content="gameplay-rc8">
 <style>
 :root {
   --ink: #262c22;
@@ -1013,6 +1013,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="privacy-toggle" class="privacy-toggle" type="button">隐私设置</button>
 <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">♪ 开启声音</button>
 <div id="curtain" class="curtain" aria-hidden="true"></div>
+<dialog id="tap-auth" class="board privacy-dialog" aria-labelledby="tap-title">
+  <div class="board-head"><h2 id="tap-title">秋招入场 · TapTap 登录</h2></div>
+  <div class="modal-body">
+    <p>登录后，游戏服务器会验证你的 TapTap 账号，用于区分这台设备上的不同存档。进度保存在本机，不会跨设备同步。</p>
+    <p>无需提供昵称、头像或手机号。匿名玩法统计可另行拒绝。</p>
+    <p id="tap-status" role="status" aria-live="polite"></p>
+    <div class="modal-actions"><button id="tap-enter" type="button" class="primary">使用 TapTap 登录</button></div>
+  </div>
+</dialog>
 <dialog id="privacy-dialog" class="board privacy-dialog" aria-labelledby="privacy-title">
   <div class="board-head"><h2 id="privacy-title">隐私保护与匿名统计说明</h2><button type="button" id="privacy-close" class="close" aria-label="关闭" hidden="">×</button></div>
   <div class="modal-body">
@@ -1034,9 +1043,132 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="board-head"><h2 id="modal-title"></h2><div class="modal-tools"><button id="modal-sound-toggle" class="sound-mini" type="button" aria-pressed="false">♪ 开启声音</button><button type="button" id="modal-close" class="close" aria-label="关闭">×</button></div></div>
   <div id="modal-body" class="modal-body"></div>
 </dialog>
-<script>const analytics = (() => {
-  const prefix = 'qiuzhao-analytics-v1:';
-  const consentKey = 'qiuzhao-analytics-consent-v1';
+<script>
+// TapTap H5 injects window.tap before the first script. The packaged build
+// additionally requires it, so a broken bridge cannot silently enter guest mode.
+const tapPackage = document.querySelector('meta[name="tap-api-base"]');
+const tapMode = !!tapPackage || typeof window.tap?.login === 'function';
+const serviceBase = tapMode
+  ? new URL(tapPackage?.content || 'https://101.33.203.232/qiuzhao-30/analytics/')
+  : new URL('analytics/', location.href);
+
+function startTapLogin(ready) {
+  const dialog = document.getElementById('tap-auth');
+  const submit = document.getElementById('tap-enter');
+  const status = document.getElementById('tap-status');
+  let session = null;
+  let busy = false;
+  let recheck;
+
+  function bridge(method) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('timeout')), 12000);
+      function fail() { clearTimeout(timer); reject(new Error('bridge')); }
+      try {
+        window.tap[method]({
+          timeout: 11000,
+          success(result) {
+            clearTimeout(timer);
+            if (result?.errno != null && result.errno !== 0) fail();
+            else resolve(result);
+          },
+          fail
+        });
+      } catch { fail(); }
+    });
+  }
+
+  async function post(route, data, token) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const headers = {'Content-Type':'application/json'};
+    if (token) headers.Authorization = 'Bearer ' + token;
+    try {
+      const response = await fetch(new URL('tap/' + route, serviceBase), {
+        method:'POST', headers, body:JSON.stringify(data), credentials:'omit',
+        redirect:'error', cache:'no-store', signal:controller.signal
+      });
+      if (!response.ok) throw new Error('http-' + response.status);
+      return await response.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  function lock(message) {
+    if (!dialog.open) dialog.showModal();
+    status.textContent = message;
+    submit.disabled = true;
+    clearTimeout(recheck);
+  }
+
+  function retry(message) {
+    lock(message);
+    submit.textContent = '重新登录';
+    submit.disabled = false;
+  }
+
+  function resume() {
+    dialog.close();
+    recheck = setTimeout(() => validate(), 25 * 60 * 1000);
+  }
+
+  async function validate() {
+    if (!session || busy || dialog.open || document.hidden) return;
+    busy = true;
+    lock('正在确认 TapTap 登录状态…');
+    try {
+      await bridge('checkSession');
+      const result = await post('check', {}, session.token);
+      if (result.valid !== true) throw new Error('expired');
+      resume();
+    } catch {
+      retry('暂时无法确认登录状态。请重新登录，进度仍保存在本机。');
+    } finally { busy = false; }
+  }
+
+  async function login() {
+    if (busy) return;
+    if (typeof window.tap?.login !== 'function') {
+      retry('未检测到 TapTap 登录服务，请在 TapTap 客户端内打开游戏。');
+      return;
+    }
+    busy = true;
+    lock('正在登录 TapTap…');
+    let result;
+    try {
+      const credential = await bridge('login');
+      if (typeof credential?.code !== 'string' || !credential.code.trim()) throw new Error('no_code');
+      result = await post('login', {code:credential.code});
+      if (typeof result.token !== 'string' || !result.token ||
+          typeof result.slot !== 'string' || !/^[a-f0-9]{64}$/.test(result.slot)) throw new Error('invalid');
+    } catch (error) {
+      retry(error.message === 'http-503' ? '登录服务暂未就绪，请稍后再试。'
+        : '登录没有完成。请检查网络后重试，已有存档不会被删除。');
+      return;
+    } finally { busy = false; }
+    if (session && session.slot !== result.slot) {
+      // Never attach an existing game or pending telemetry to a new account.
+      location.reload();
+      return;
+    }
+    const first = !session;
+    session = result;
+    resume();
+    if (first) ready(':tap:' + result.slot);
+  }
+
+  dialog.addEventListener('cancel', event => event.preventDefault());
+  submit.onclick = login;
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) void validate();
+  });
+  dialog.showModal();
+}
+// End TapTap login
+
+let analytics;
+function createAnalytics(scope) {
+  const prefix = scope ? 'qiuzhao-tap-v1' + scope + ':' : 'qiuzhao-analytics-v1:';
+  const consentKey = 'qiuzhao-analytics-consent-v1' + scope;
   let playerId;
   let currentRun;
   let sending = false;
@@ -1115,7 +1247,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     if (!batch.length) return;
     sending = true;
     try {
-      const response = await fetch(new URL('analytics/events', location.href), {
+      const response = await fetch(new URL('events', serviceBase), {
         method: 'POST', keepalive: true, headers: {'Content-Type':'application/json'},
         body: JSON.stringify(batch.map(([, event]) => event)), signal: AbortSignal.timeout(8000)
       });
@@ -1136,7 +1268,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
   }
 
-  const gameVersion = document.querySelector('meta[name="game-build"]')?.content || 'gameplay-rc7';
+  const gameVersion = document.querySelector('meta[name="game-build"]')?.content || 'gameplay-rc8';
 
   function record(eventType, day, data = {}) {
     try {
@@ -1184,7 +1316,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     action:(day, action_code, target_code) => record('action_taken', day, {action_code, target_code}),
     offer:(event, day, job_id) => record(event, day, {job_id, offer_id:job_id})
   };
-})();
+}
 
 
 'use strict';
@@ -4736,7 +4868,7 @@ $('modal').addEventListener('close', () => {
   else dialogOrigin.focus({preventScroll:state.phase === 'resume'});
 });
 for (let day = 0; day < totalDays; day++) $('meter').append(node('i', ''));
-const saveKey = 'qiuzhao-gameplay-rc1:save';
+let saveKey;
 
 function saveGame() {
   if (!['play','review'].includes(state.phase)) return;
@@ -4801,18 +4933,29 @@ $('privacy-close').onclick = () => { if (analytics.getConsent() && privacyDialog
 $('privacy-toggle').onclick = () => openPrivacyDialog(false);
 privacyDialog.addEventListener('cancel', event => { if (!analytics.getConsent()) event.preventDefault(); });
 
-state = newState();
-const continued = restoreGame();
-render();
-updatePrivacyButton();
-if (analytics.hasConsent()) {
-  analytics.view();
-} else if (analytics.getConsent() === null) {
-  openPrivacyDialog(true);
+function bootGame(scope) {
+  saveKey = 'qiuzhao-gameplay-rc1:save' + scope;
+  analytics = createAnalytics(scope);
+  state = newState();
+  const continued = restoreGame();
+  render();
+  updatePrivacyButton();
+  if (analytics.hasConsent()) {
+    analytics.view();
+  } else if (analytics.getConsent() === null) {
+    openPrivacyDialog(true);
+  }
+  if (continued && state.phase === 'play' && !privacyDialog.open) {
+    if (state.activeTask) taskDialog();
+    else showDayInterruption();
+  }
 }
-if (continued && state.phase === 'play' && !privacyDialog.open) {
-  if (state.activeTask) taskDialog();
-  else showDayInterruption();
+
+if (tapMode) {
+  paintVenue('queue');
+  startTapLogin(bootGame);
+} else {
+  bootGame('');
 }
 
 </script>

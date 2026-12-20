@@ -36,6 +36,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .tap_auth import AuthError, TapAuth
+else:
+    from tap_auth import AuthError, TapAuth
+
 CST = dt.timezone(dt.timedelta(hours=8))
 UTC = dt.timezone.utc
 
@@ -842,6 +847,7 @@ class AnalyticsServer(ThreadingHTTPServer):
         static_root: Path,
     ) -> None:
         super().__init__(server_address, AnalyticsHandler)
+        self.tap = TapAuth()
         self.store = store
         self.admin_user = admin_user
         self.admin_password = admin_password
@@ -860,6 +866,10 @@ class AnalyticsHandler(BaseHTTPRequestHandler):
     def _send_json(self, payload: Any, status: int = 200) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
+        origin = self.headers.get("Origin")
+        if self.command == "POST" and origin and self._allow_origin():
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Origin", origin)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
@@ -910,9 +920,66 @@ class AnalyticsHandler(BaseHTTPRequestHandler):
                 return path[len(prefix):]
         return path
 
+    def _allow_origin(self) -> bool:
+        origin = self.headers.get("Origin")
+        if not origin:
+            return True  # non-browser clients still need a valid TapTap code
+        return origin in self.server.tap.origins
+
+    def do_OPTIONS(self) -> None:
+        path = self._norm_path(urllib.parse.urlsplit(self.path).path)
+        if path not in ("/tap/login", "/tap/check", "/events") or not self._allow_origin():
+            self._send_json({"error": "forbidden"}, 403)
+            return
+        self.send_response(204)
+        self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin", ""))
+        self.send_header("Access-Control-Allow-Methods", "POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.end_headers()
+
+    def _tap_request(self, path: str) -> None:
+        if not self._allow_origin():
+            self._send_json({"error": "origin_forbidden"}, 403)
+            return
+        if self.headers.get_content_type() != "application/json":
+            self._send_json({"error": "json_required"}, 415)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 2048:
+                raise ValueError
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError
+        except (ValueError, RecursionError):
+            self._send_json({"error": "invalid_body"}, 400)
+            return
+        auth = self.server.tap
+        if not auth.capacity.acquire(blocking=False):
+            self._send_json({"error": "busy"}, 429)
+            return
+        try:
+            if path == "/tap/login":
+                result = auth.login(data.get("code"))
+            else:
+                header = self.headers.get("Authorization", "")
+                if not header.startswith("Bearer "):
+                    raise AuthError(401, "login_required")
+                result = auth.check(header[7:])
+            self._send_json(result)
+        except AuthError as exc:
+            self._send_json({"error": exc.reason}, exc.status)
+        finally:
+            auth.capacity.release()
+
     def do_POST(self) -> None:
         parsed = urllib.parse.urlsplit(self.path)
         norm = self._norm_path(parsed.path)
+        if norm in ("/tap/login", "/tap/check"):
+            self._tap_request(norm)
+            return
         if norm != "/events":
             self._send_json({"error": "Not found"}, status=404)
             return

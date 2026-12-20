@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc13">
+<meta name="game-build" content="gameplay-rc14">
 <style>
 :root {
   --ink: #262c22;
@@ -528,7 +528,6 @@ dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh
 .vn-top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .vn-title{font-size:18px;color:var(--lime);font-weight:400;margin:0}
 .vn-act{padding:2px 8px;font-size:13px;background:#2e3e30;border:1px solid #708262;color:#e6e0c2}
-.vn-scout-pill{padding:2px 8px;font-size:12px;background:#2f4729;border:1px solid #88a962;color:#e3f1b5}
 .vn-meter-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:210px;max-width:360px}
 .vn-meter-label{font-size:13px;white-space:nowrap;color:#eae2c4}
 .vn-bar{position:relative;flex:1;height:14px;background:#354033;border:1px solid #96a47e;overflow:hidden}
@@ -539,6 +538,24 @@ dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh
 .vn-delta.good{color:#d9f29b;background:#2b4725}
 .vn-delta.bad{color:#ffc2b8;background:#5b231e}
 @keyframes vn-pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes vn-outcome-in{0%{opacity:0;transform:translate(-50%,-10px) scale(.94)}65%{opacity:1;transform:translate(-50%,2px) scale(1.02)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes vn-outcome-shake{0%{opacity:0;transform:translate(-50%,-8px)}25%{opacity:1;transform:translate(calc(-50% - 7px),0)}50%{transform:translate(calc(-50% + 7px),0)}75%{transform:translate(calc(-50% - 4px),0)}100%{transform:translate(-50%,0)}}
+@keyframes vn-canvas-good{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+@keyframes vn-canvas-bad{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+.vn-outcome-pop{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:8;width:min(calc(100% - 24px),580px);padding:7px 14px;border:3px solid #e7d9a3;box-shadow:0 10px 28px #070d08d8;display:grid;gap:3px;pointer-events:none}
+.vn-outcome-pop[hidden]{display:none}
+.vn-outcome-pop.is-great{background:#1f381cf5;border-color:#f2d974;color:#fff8d6;animation:vn-outcome-in .36s cubic-bezier(.2,.9,.3,1.1)}
+.vn-outcome-pop.is-good{background:#1f3421f5;border-color:#a9db6b;color:#eef8d4;animation:vn-outcome-in .34s ease-out}
+.vn-outcome-pop.is-bad{background:#471c1bf5;border-color:#ff9488;color:#ffe2dc;animation:vn-outcome-shake .38s ease-out}
+.vn-outcome-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px}
+.vn-outcome-badge{font-weight:700;letter-spacing:.3px}
+.vn-outcome-score{padding:2px 9px;font-size:15px;font-weight:700;border:2px solid currentColor;white-space:nowrap}
+.vn-outcome-pop.is-great .vn-outcome-score{color:#ffe985;background:#3a4b1e}
+.vn-outcome-pop.is-good .vn-outcome-score{color:#d3f796;background:#294923}
+.vn-outcome-pop.is-bad .vn-outcome-score{color:#ffb8ae;background:#682422}
+.vn-outcome-desc{margin:0;font-size:13px;line-height:1.4;opacity:.96}
+.vn-canvas.react-good{animation:vn-canvas-good .38s ease-out}
+.vn-canvas.react-bad{animation:vn-canvas-bad .36s ease-out}
 .vn-top-tools{display:flex;align-items:center;gap:8px}
 .vn-top-btn{padding:4px 10px;font-size:13px;border:1px solid #9a9474;background:#28352a;color:var(--cream)}
 .vn-top-btn:hover{background:#3a4b3c}
@@ -1128,7 +1145,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="vn-top-left">
       <h2 id="vn-title" class="vn-title"></h2>
       <span id="vn-act" class="vn-act">第 1 / 3 幕</span>
-      <span id="vn-scout" class="vn-scout-pill" hidden=""></span>
     </div>
     <div class="vn-meter-wrap">
       <span id="vn-meter-label" class="vn-meter-label">满意度 40 / 70</span>
@@ -1141,6 +1157,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </div>
   </header>
   <div class="vn-scene">
+    <div id="vn-outcome-pop" class="vn-outcome-pop" hidden="" role="status" aria-live="polite"></div>
     <div class="vn-frame">
       <canvas id="vn-canvas" class="vn-canvas" width="480" height="260" aria-hidden="true"></canvas>
       <div id="vn-choices" class="vn-choices" hidden=""></div>
@@ -4847,26 +4864,37 @@ function paintInterviewScene(targetCanvas, opts = {}) {
     const baseY = bgId === 'video_call' ? 10 : 0;
     const leanY = baseY + (expr === 'impressed' ? 4 : expr === 'detail' ? 2 : 0);
 
+    const drawAngerMark = (ax, ay) => {
+      box('#ff5959', ax, ay, 4, 2); box('#ff5959', ax + 2, ay + 2, 2, 4);
+      box('#ff5959', ax + 8, ay, 4, 2); box('#ff5959', ax + 8, ay + 2, 2, 4);
+      box('#ff5959', ax, ay + 8, 4, 2); box('#ff5959', ax + 2, ay + 6, 2, 4);
+      box('#ff5959', ax + 8, ay + 8, 4, 2); box('#ff5959', ax + 8, ay + 6, 2, 4);
+    };
     const drawHumanFace = (ey, hairColor, skinBase, skinShade, blush = '#c87664') => {
       if (expr === 'happy') {
         box('#26221e', cx - 22, ey + 2, 14, 3);
-        box('#26221e', cx - 20, ey, 10, 2);
+        box('#26221e', cx - 20, ey - 1, 10, 3);
         box('#26221e', cx + 8, ey + 2, 14, 3);
-        box('#26221e', cx + 10, ey, 10, 2);
-        box(blush, cx - 26, ey + 10, 8, 4);
-        box(blush, cx + 18, ey + 10, 8, 4);
-        box('#693d31', cx - 10, ey + 20, 20, 3);
-        box('#693d31', cx - 12, ey + 18, 4, 3);
-        box('#693d31', cx + 8, ey + 18, 4, 3);
+        box('#26221e', cx + 10, ey - 1, 10, 3);
+        box(blush, cx - 27, ey + 9, 9, 5);
+        box(blush, cx + 18, ey + 9, 9, 5);
+        box('#693d31', cx - 12, ey + 19, 24, 5);
+        box('#fff9ec', cx - 10, ey + 20, 20, 2);
+        box('#693d31', cx - 14, ey + 17, 4, 3);
+        box('#693d31', cx + 10, ey + 17, 4, 3);
+        box('#ffe97d', cx + 38, ey - 12, 2, 8);
+        box('#ffe97d', cx + 35, ey - 9, 8, 2);
       } else if (expr === 'impressed') {
         box('#22201d', cx - 20, ey - 2, 10, 10);
         box('#fffdf2', cx - 18, ey, 4, 4);
         box('#22201d', cx + 10, ey - 2, 10, 10);
         box('#fffdf2', cx + 12, ey, 4, 4);
+        box(blush, cx - 27, ey + 10, 9, 4);
+        box(blush, cx + 18, ey + 10, 9, 4);
         box(hairColor, cx - 23, ey - 10, 14, 3);
         box(hairColor, cx + 9, ey - 10, 14, 3);
-        box('#693d31', cx - 12, ey + 19, 24, 7);
-        box('#fff7e6', cx - 10, ey + 20, 20, 3);
+        box('#693d31', cx - 13, ey + 18, 26, 9);
+        box('#fff7e6', cx - 11, ey + 19, 22, 3);
       } else if (expr === 'pressure') {
         box(hairColor, cx - 24, ey - 8, 16, 4);
         box(hairColor, cx - 10, ey - 5, 6, 3);
@@ -4876,14 +4904,17 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box('#22201d', cx + 9, ey, 10, 6);
         box('#693d31', cx - 10, ey + 21, 20, 3);
       } else if (expr === 'displeased') {
-        box('#22201d55', cx - 32, ey - 24, 64, 24);
-        box(hairColor, cx - 24, ey - 6, 16, 4);
-        box(hairColor, cx + 8, ey - 6, 16, 4);
+        box('#1c182077', cx - 32, ey - 24, 64, 26);
+        box(hairColor, cx - 24, ey - 7, 16, 4);
+        box(hairColor, cx - 10, ey - 4, 6, 3);
+        box(hairColor, cx + 8, ey - 7, 16, 4);
+        box(hairColor, cx + 4, ey - 4, 6, 3);
         box('#22201d', cx - 18, ey + 1, 10, 5);
         box('#22201d', cx + 8, ey + 1, 10, 5);
-        box('#693d31', cx - 10, ey + 23, 20, 3);
-        box('#693d31', cx - 12, ey + 25, 4, 3);
-        box('#693d31', cx + 8, ey + 25, 4, 3);
+        box('#693d31', cx - 11, ey + 22, 22, 3);
+        box('#693d31', cx - 14, ey + 24, 5, 4);
+        box('#693d31', cx + 9, ey + 24, 5, 4);
+        drawAngerMark(cx + 22, ey - 22);
       } else if (expr === 'tired') {
         box('#a87962', cx - 21, ey + 6, 14, 4);
         box('#a87962', cx + 7, ey + 6, 14, 4);
@@ -4983,11 +5014,15 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box('#ffffff', cx - 12, ey + 16, 24, 4);
         box('#ffffff', cx - 12, ey + 22, 24, 4);
       } else if (expr === 'displeased') {
-        box('#2b201244', cx - 28, 36 + y, 56, 26);
-        box('#1c1611', cx - 17, ey + 3, 7, 6);
-        box('#1c1611', cx + 10, ey + 3, 7, 6);
-        box('#5e3820', cx - 10, ey + 19, 20, 3);
-        box('#7ec8e3', cx + 26, ey - 4, 5, 11);
+        box('#24180c66', cx - 28, 36 + y, 56, 28);
+        box('#1c1611', cx - 21, ey - 1, 13, 3);
+        box('#1c1611', cx + 8, ey - 1, 13, 3);
+        box('#1c1611', cx - 17, ey + 4, 8, 5);
+        box('#1c1611', cx + 9, ey + 4, 8, 5);
+        box('#5e3820', cx - 11, ey + 19, 22, 3);
+        box('#5e3820', cx - 13, ey + 21, 4, 4);
+        box('#5e3820', cx + 9, ey + 21, 4, 4);
+        drawAngerMark(cx + 22, ey - 14);
       } else if (expr === 'tired') {
         box('#c49830', cx - 20, ey + 7, 13, 3);
         box('#c49830', cx + 7, ey + 7, 13, 3);
@@ -4995,15 +5030,13 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box('#1c1611', cx + 7, ey + 4, 13, 3);
         box('#5e3820', cx - 7, ey + 18, 14, 4);
       } else {
-        // detail: Iconic smug squinting laugh so 奶蛙 is immediately recognizable!
-        box('#1c1611', cx - 21, ey + 2, 14, 3);
-        box('#1c1611', cx - 18, ey, 8, 2);
-        box('#1c1611', cx + 7, ey + 2, 14, 3);
-        box('#1c1611', cx + 10, ey, 8, 2);
-        box('#361414', cx - 14, ey + 11, 28, 15);
-        box('#ffffff', cx - 12, ey + 12, 24, 4);
-        box('#9e4047', cx - 7, ey + 20, 14, 5);
-        box('#f2efe6', cx - 8, ey + 24, 16, 2);
+        // detail: Calm side-eye waiting stare so happy/impressed bursts unmistakably into roaring laugh!
+        box('#1c1611', cx - 18, ey + 1, 9, 8);
+        box('#ffffff', cx - 13, ey + 2, 3, 3);
+        box('#1c1611', cx + 9, ey + 1, 9, 8);
+        box('#ffffff', cx + 14, ey + 2, 3, 3);
+        box('#5e3820', cx - 9, ey + 18, 18, 3);
+        box('#5e3820', cx + 7, ey + 16, 4, 3);
       }
     } else if (charId === 'jianguo') {
       // 紫薯建国: Bald muscular purple ribbed-chin uncle in earthy olive-green dad shirt!
@@ -5055,20 +5088,23 @@ function paintInterviewScene(targetCanvas, opts = {}) {
       // Expressions
       const ey = 69 + y;
       if (expr === 'happy') {
-        box('#1f1826', cx - 22, ey + 2, 12, 3);
-        box('#1f1826', cx - 19, ey, 7, 2);
-        box('#1f1826', cx + 10, ey + 2, 12, 3);
-        box('#1f1826', cx + 12, ey, 7, 2);
-        box('#4d385c', cx - 12, ey + 21, 24, 3);
-        box('#4d385c', cx - 14, ey + 19, 4, 3);
-        box('#4d385c', cx + 10, ey + 19, 4, 3);
+        box('#1f1826', cx - 22, ey + 2, 13, 3);
+        box('#1f1826', cx - 19, ey - 1, 8, 3);
+        box('#1f1826', cx + 9, ey + 2, 13, 3);
+        box('#1f1826', cx + 11, ey - 1, 8, 3);
+        box('#b87ca8', cx - 28, ey + 9, 9, 4);
+        box('#b87ca8', cx + 19, ey + 9, 9, 4);
+        box('#4d385c', cx - 14, ey + 19, 28, 6);
+        box('#f7f2fc', cx - 12, ey + 20, 24, 3);
+        box('#ffe97d', cx + 38, ey - 12, 2, 8);
+        box('#ffe97d', cx + 35, ey - 9, 8, 2);
       } else if (expr === 'impressed') {
         box('#1f1826', cx - 22, ey - 1, 11, 8);
         box('#f5edff', cx - 20, ey + 1, 4, 4);
         box('#1f1826', cx + 11, ey - 1, 11, 8);
         box('#f5edff', cx + 13, ey + 1, 4, 4);
-        box('#4d385c', cx - 13, ey + 20, 26, 6);
-        box('#f7f2fc', cx - 11, ey + 21, 22, 3);
+        box('#4d385c', cx - 15, ey + 19, 30, 8);
+        box('#ffffff', cx - 13, ey + 20, 26, 4);
       } else if (expr === 'pressure') {
         box('#4a3759', cx - 26, ey - 6, 20, 5);
         box('#4a3759', cx + 6, ey - 6, 20, 5);
@@ -5078,12 +5114,15 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box('#ffdf78', cx + 13, ey + 2, 4, 3);
         box('#4d385c', cx - 13, ey + 22, 26, 3);
       } else if (expr === 'displeased') {
-        box('#24182e66', cx - 34, 42 + y, 68, 28);
+        box('#1d122677', cx - 34, 42 + y, 68, 28);
+        box('#402d4f', cx - 25, ey - 6, 18, 4);
+        box('#402d4f', cx + 7, ey - 6, 18, 4);
         box('#1f1826', cx - 20, ey + 2, 11, 4);
         box('#1f1826', cx + 9, ey + 2, 11, 4);
-        box('#4d385c', cx - 12, ey + 23, 24, 3);
-        box('#4d385c', cx - 14, ey + 25, 4, 3);
-        box('#4d385c', cx + 10, ey + 25, 4, 3);
+        box('#4d385c', cx - 13, ey + 22, 26, 3);
+        box('#4d385c', cx - 15, ey + 24, 5, 4);
+        box('#4d385c', cx + 10, ey + 24, 5, 4);
+        drawAngerMark(cx + 24, ey - 20);
       } else if (expr === 'tired') {
         box('#5b466b', cx - 22, ey + 6, 13, 4);
         box('#5b466b', cx + 9, ey + 6, 13, 4);
@@ -5156,6 +5195,8 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box('#2a1e16', cx - 21, ey - 1, 8, 3);
         box('#2a1e16', cx + 10, ey + 2, 14, 4);
         box('#2a1e16', cx + 13, ey - 1, 8, 3);
+        box('#ef8e8e', cx - 32, ey + 11, 10, 5);
+        box('#ef8e8e', cx + 22, ey + 11, 10, 5);
         // :3 cat smile
         box('#6e442b', cx - 10, ey + 24, 9, 3);
         box('#6e442b', cx + 1, ey + 24, 9, 3);
@@ -5165,22 +5206,32 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box('#6a93a8', cx + 66, ey - 14, 6, 12);
         box('#ffffff', cx + 52, ey - 10, 3, 3);
       } else if (expr === 'impressed') {
-        // Huge dilated boba eyes!
+        // Huge dilated boba eyes + rosy cheeks + floating fish!
         box('#1c1714', cx - 25, ey - 4, 15, 15);
         box('#ffffff', cx - 23, ey - 2, 5, 5);
         box('#ffffff', cx - 14, ey + 5, 3, 3);
         box('#1c1714', cx + 10, ey - 4, 15, 15);
         box('#ffffff', cx + 12, ey - 2, 5, 5);
         box('#ffffff', cx + 21, ey + 5, 3, 3);
+        box('#ef8e8e', cx - 33, ey + 12, 10, 5);
+        box('#ef8e8e', cx + 23, ey + 12, 10, 5);
         box('#c95e68', cx - 7, ey + 22, 14, 9);
+        box('#8ab4c9', cx + 48, ey - 16, 18, 8);
+        box('#6a93a8', cx + 66, ey - 18, 6, 12);
       } else if (expr === 'pressure' || expr === 'displeased') {
+        if (expr === 'displeased') box('#2a180d55', cx - 40, 52 + y, 80, 26);
         box('#f5d76e', cx - 24, ey, 14, 8);
         box('#1c1714', cx - 19, ey, 4, 8);
         box('#f5d76e', cx + 10, ey, 14, 8);
         box('#1c1714', cx + 15, ey, 4, 8);
         box('#b8651e', cx - 26, ey - 4, 16, 4);
         box('#b8651e', cx + 10, ey - 4, 16, 4);
-        box('#6e442b', cx - 9, ey + 25, 18, 3);
+        box('#6e442b', cx - 10, ey + 24, 20, 3);
+        if (expr === 'displeased') {
+          box('#6e442b', cx - 12, ey + 26, 4, 4);
+          box('#6e442b', cx + 8, ey + 26, 4, 4);
+          drawAngerMark(cx + 28, ey - 20);
+        }
       } else if (expr === 'tired') {
         box('#2a1e16', cx - 24, ey + 3, 14, 4);
         box('#2a1e16', cx + 10, ey + 3, 14, 4);
@@ -5226,7 +5277,7 @@ function paintInterviewScene(targetCanvas, opts = {}) {
       // Pixel face on CRT screen
       const ey = 68 + y;
       if (expr === 'happy') {
-        // ^ _ ^
+        // ^ _ ^ + neon pixel heart
         box(fg, cx - 22, ey + 4, 14, 3);
         box(fg, cx - 19, ey + 1, 8, 3);
         box(fg, cx + 8, ey + 4, 14, 3);
@@ -5234,6 +5285,10 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box(fg, cx - 8, ey + 18, 16, 3);
         box(fg, cx - 11, ey + 15, 4, 3);
         box(fg, cx + 7, ey + 15, 4, 3);
+        box('#ff87a6', cx + 48, ey - 10, 5, 5);
+        box('#ff87a6', cx + 55, ey - 10, 5, 5);
+        box('#ff87a6', cx + 49, ey - 6, 10, 4);
+        box('#ff87a6', cx + 52, ey - 2, 4, 3);
       } else if (expr === 'impressed') {
         // ★ _ ★
         for (const ox of [cx - 16, cx + 16]) {
@@ -5252,13 +5307,15 @@ function paintInterviewScene(targetCanvas, opts = {}) {
         box(fg, cx + 24, ey - 8, 4, 10);
         box(fg, cx + 24, ey + 5, 4, 4);
       } else if (expr === 'displeased') {
-        // X _ X error glitch
+        // X _ X error glitch + red alert mark
         for (const ox of [cx - 16, cx + 14]) {
           box(fg, ox - 5, ey, 4, 4); box(fg, ox + 3, ey, 4, 4);
           box(fg, ox - 1, ey + 4, 4, 4);
           box(fg, ox - 5, ey + 8, 4, 4); box(fg, ox + 3, ey + 8, 4, 4);
         }
         box(fg, cx - 14, ey + 19, 28, 3);
+        box('#ff5f6d44', cx - 32, ey + 12, 64, 3);
+        drawAngerMark(cx + 46, ey - 16);
       } else if (expr === 'tired') {
         // - _ - + low battery
         box(fg, cx - 22, ey + 4, 14, 3);
@@ -5536,13 +5593,37 @@ function playInterviewCard(choiceType) {
     reply += '「刚才那轮还有点担心你，这一句直接把场子拉回来了！」';
   }
 
+  const prevSat = battle.satisfaction;
   battle.satisfaction = clamp(battle.satisfaction + delta, 0, 100);
   battle.lastDelta = delta;
 
   const reactExpr = bad ? 'displeased' : (delta >= 22 || choiceType === 'trump') ? 'impressed' : 'happy';
+  const choiceLabelMap = { steady: '稳健', bold: '激进', wild: '整活', trump: '★ 底牌' };
+  const charMoodFlavor = {
+    naiwa: { great: '奶蛙考官乐得叉腰指人狂笑！', good: '奶蛙考官眯眼大笑，明显对上了电波！', bad: '奶蛙考官收起笑脸、耷拉下手，满脸不满意！' },
+    jianguo: { great: '紫薯建国露出欣慰大笑，反手打了个金光响指！', good: '紫薯建国面露温和微笑，提笔给你加了分！', bad: '紫薯建国眉头一沉、满脸不悦，气氛骤降！' },
+    cat_boss: { great: '招财橘猫总监瞳孔放大直冒小鱼干！', good: '招财橘猫总监眯眼微笑，身边飘出小鱼干！', bad: '招财橘猫总监瞬间气出飞机耳，冷眼盯住你！' },
+    pixel_ai: { great: '赛博屏AI考官满屏星眼 ★_★ 评分飙升！', good: '赛博屏AI考官亮出绿屏 ^_^ 和小心心！', bad: '赛博屏AI考官爆出红屏报错 X_X，判定失分！' }
+  }[battle.charId] || {
+    great: `${charMeta.name}眼前一亮、喜形于色，直接给出高评价！`,
+    good: `${charMeta.name}面露微笑点头认可，印象分稳步上涨！`,
+    bad: `${charMeta.name}脸色一沉、明显不满，在面评表上扣了分！`
+  };
+  const crossedPass = prevSat < battle.target && battle.satisfaction >= battle.target;
+  const outcomeTier = bad ? 'bad' : (comeback || choiceType === 'trump' || delta >= 20) ? 'great' : 'good';
+  const outcomeBadge = bad ? '💢 效果不佳 · 踩雷扣分'
+    : comeback ? '⚡ 力挽狂澜 · 逆风翻盘'
+    : choiceType === 'trump' ? '★ 底牌镇场 · 强力加分'
+    : delta >= 20 ? '🌟 大获好评 · 正中下怀'
+    : '😊 效果不错 · 赢得微笑';
+  const outcomeScore = `满意度 ${delta >= 0 ? `+${delta}` : delta}`;
+  const outcomeDesc = `${charMoodFlavor[outcomeTier]}（你选择了【${choiceLabelMap[choiceType] || choiceType}】${comeback ? ' · 逆转额外 +5' : ''}${crossedPass ? ` · 🎉 已跨过及格线 ${battle.target}！` : ` · 当前 ${battle.satisfaction} / 及格 ${battle.target}`}）`;
+  const outcome = { tier: outcomeTier, badge: outcomeBadge, score: outcomeScore, desc: outcomeDesc };
+
+  const curActNum = Math.min(battle.round + 1, battle.totalRounds);
   const nextBeats = [
-    { speaker: '你', kind: 'me', expr: mood, text: mySay },
-    { speaker: bossSpeaker, kind: 'boss', expr: reactExpr, text: reply, delta, comeback }
+    { speaker: '你', kind: 'me', expr: reactExpr, text: mySay, delta, comeback, outcome, actNum: curActNum, reactMotion: bad ? 'bad' : 'good' },
+    { speaker: bossSpeaker, kind: 'boss', expr: reactExpr, text: reply, delta, comeback, outcome, actNum: curActNum }
   ];
 
   battle.round++;
@@ -5650,11 +5731,9 @@ function renderVnStage() {
   closeDialog();
   $('interview-stage').hidden = false;
   $('vn-title').textContent = `${job.name} · ${stage}（${bgMeta.tag}）`;
-  $('vn-act').textContent = beat.isVerdict ? '面试尾声' : `第 ${Math.min(battle.round + 1, battle.totalRounds)} / ${battle.totalRounds} 幕`;
+  $('vn-act').textContent = beat.isVerdict ? '面试尾声' : `第 ${beat.actNum || Math.min(battle.round + 1, battle.totalRounds)} / ${battle.totalRounds} 幕`;
   $('vn-designer-btn').hidden = !isDesignerMode;
   $('vn-quit').hidden = !!beat.isVerdict;
-  // Never spoil company personality labels directly; scouting only surfaces rare mianjing risk notes on risky choices
-  $('vn-scout').hidden = true;
 
   const passedNow = battle.satisfaction >= battle.target;
   $('vn-meter-label').textContent = `满意度 ${battle.satisfaction} / 及格 ${battle.target}`;
@@ -5673,11 +5752,33 @@ function renderVnStage() {
     deltaEl.hidden = true;
   }
 
-  paintInterviewScene($('vn-canvas'), {
+  // Prominent choice-outcome banner right underneath the satisfaction bar
+  const popEl = $('vn-outcome-pop');
+  if (beat.outcome) {
+    popEl.hidden = false;
+    popEl.className = `vn-outcome-pop is-${beat.outcome.tier}`;
+    popEl.replaceChildren();
+    const head = node('div', '', 'vn-outcome-head');
+    head.append(
+      node('span', beat.outcome.badge, 'vn-outcome-badge'),
+      node('span', beat.outcome.score, 'vn-outcome-score')
+    );
+    popEl.append(head, node('p', beat.outcome.desc, 'vn-outcome-desc'));
+  } else {
+    popEl.hidden = true;
+  }
+
+  const vnCanvas = $('vn-canvas');
+  paintInterviewScene(vnCanvas, {
     bgId: battle.bgId || 'office_sun',
     charId: battle.charId || 'tech_bro',
     expr: beat.expr || 'detail'
   });
+  vnCanvas.classList.remove('react-good', 'react-bad');
+  if (beat.reactMotion) {
+    void vnCanvas.offsetWidth;
+    vnCanvas.classList.add(beat.reactMotion === 'bad' ? 'react-bad' : 'react-good');
+  }
 
   // Build choice overlay when this beat asks for a decision
   const choicesEl = $('vn-choices');

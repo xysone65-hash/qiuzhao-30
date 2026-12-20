@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc17">' in html_text, "Missing gameplay-rc17 meta"
+    assert '<meta name="game-build" content="gameplay-rc18">' in html_text, "Missing gameplay-rc18 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -106,6 +106,21 @@ def check_gameplay_html() -> None:
     for old_spoiler in ["狼性激进派", "情报：他吃这套", "情报：慎选/易扣分", "奶龙"]:
         assert old_spoiler not in html_text, f"Deprecated spoiler/trademark label {old_spoiler!r} still in index.html"
 
+    # 12. RC18: 24-achievement system, queued toast popup, end-screen showcase, cross-run codex & Designer isolation
+    assert "const achievementCodexKey = 'qiuzhao-achievements-v1';" in html_text, "Missing achievement codex storage key"
+    assert 'id="ach-toast-wrap"' in html_text and 'id="ach-dialog"' in html_text and 'id="ach-toggle"' in html_text, "Missing achievement toast or codex UI elements"
+    assert "function unlockAchievement(" in html_text and "function openAchievementCodex(" in html_text, "Missing achievement engine functions"
+    expected_ach_ids = [
+        "first_apply", "scout_3", "upgrade_3", "three_round_clear",
+        "interview_perfect", "interview_comeback", "trump_play", "fast_track", "meme_vibe",
+        "coffee_money", "razor_edge", "budget_ceiling", "anti_pie", "walk_away_cool",
+        "offer_harvester", "leverage_play", "renege_upgrade", "underdog_win", "grand_result",
+        "one_shot", "day10_buzzer", "first_lesson", "high_standards", "resume_108",
+    ]
+    for aid in expected_ach_ids:
+        assert f"id:'{aid}'" in html_text, f"Missing achievement definition {aid}"
+    assert "achievements:runAchList.map(" in html_text, "Missing achievements telemetry field in run_finished"
+
     print("[PASS] Gameplay HTML static & logic checks passed.")
 
 
@@ -144,7 +159,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc17" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc18" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

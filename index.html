@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc17">
+<meta name="game-build" content="gameplay-rc18">
 <style>
 :root {
   --ink: #262c22;
@@ -672,6 +672,59 @@ dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh
 @keyframes vn-blink{0%,100%{opacity:1}50%{opacity:.45}}
 @media (max-width:640px){.d-grid,.d-card-grid{grid-template-columns:1fr}.arena-modal .card-hand{grid-template-columns:1fr}.vn-choice{flex-direction:column;gap:4px;padding:8px 11px;font-size:14px}.vn-text{font-size:15px}.vn-dialog-box{min-height:108px;padding:18px 13px 11px}}
 @media (max-width:480px){.apply-mode-bar,.day-choices{grid-template-columns:1fr}.tracker-table th:nth-child(2),.tracker-table td:nth-child(2){display:none}}
+/* Achievement Toasts, End-Screen Badges & Cross-Run Codex */
+.ach-dock-btn{background:#314328;border-color:#d8c47a;color:#fff4ce}
+.ach-dock-btn:hover{background:#3d5432}
+.ach-toast-wrap{position:fixed;inset:14px 14px auto auto;margin:0;padding:0;border:0;background:transparent;overflow:visible;z-index:620;pointer-events:none;width:min(360px,calc(100vw - 24px))}
+.ach-toast-wrap:popover-open{display:block}
+.ach-toast{display:flex;align-items:flex-start;gap:11px;padding:11px 13px;background:#1d281ff7;color:#f7f2dc;border:2px solid var(--ach-border,#9cc481);border-left-width:6px;box-shadow:5px 5px 0 #0d140e,0 10px 28px #00000088;animation:ach-slide-in .32s cubic-bezier(.2,.85,.35,1.05) forwards}
+.ach-toast.is-leaving{animation:ach-slide-out .28s ease-in forwards}
+@keyframes ach-slide-in{0%{opacity:0;transform:translate3d(26px,-12px,0) scale(.96)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes ach-slide-out{0%{opacity:1;transform:translate3d(0,0,0) scale(1)}100%{opacity:0;transform:translate3d(24px,-10px,0) scale(.96)}}
+.ach-toast-icon{width:40px;height:40px;flex-shrink:0;display:grid;place-items:center;font-size:21px;background:var(--ach-bg,#263423);border:2px solid var(--ach-border,#9cc481)}
+.ach-toast-body{min-width:0;flex:1;display:grid;gap:3px}
+.ach-toast-kicker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;color:#c9d6b3}
+.ach-rarity{display:inline-block;padding:1px 6px;font-size:11px;line-height:1.25;border:1px solid var(--ach-border,#9cc481);background:var(--ach-bg,#263423);color:var(--ach-color,#9cc481)}
+.ach-new-badge{display:inline-block;padding:1px 6px;font-size:10px;line-height:1.2;background:#f2c14e;color:#231b08;border:1px solid #fff0b8;letter-spacing:.04em}
+.ach-toast-title{font-size:16px;color:#fff8e0;line-height:1.25}
+.ach-toast-sub{margin:0;font-size:12px;line-height:1.42;color:#d6dec4}
+.end-ach-box{margin:16px 0;padding:14px;border:2px solid #8c8664;background:#f6efd3;display:grid;gap:10px}
+.end-ach-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.end-ach-head h3{margin:0;font-size:16px;font-weight:400;color:var(--ink)}
+.end-ach-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#555a44}
+.end-ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px}
+.end-ach-card{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;background:#fffbf0;border:2px solid var(--ach-border,#8ea878);border-left-width:5px;box-shadow:2px 2px #d7cfa8}
+.end-ach-icon{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;font-size:18px;background:var(--ach-bg,#263423);border:1px solid var(--ach-border,#8ea878)}
+.end-ach-info{min-width:0;flex:1;display:grid;gap:2px}
+.end-ach-top{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.end-ach-top strong{font-size:14px;font-weight:400;color:var(--ink)}
+.end-ach-sub{font-size:12px;line-height:1.4;color:#585c48}
+.end-ach-empty{margin:0;font-size:13px;color:#666953}
+dialog.ach-dialog{width:min(780px,calc(100vw - 24px));max-height:min(88vh,760px)}
+.ach-codex-head{display:grid;gap:8px;margin-bottom:10px}
+.ach-progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.ach-progress-bar{height:12px;background:#e4dcc0;border:2px solid var(--ink);overflow:hidden}
+.ach-progress-fill{height:100%;background:linear-gradient(90deg,#5b8c47,#c8a33a);transition:width .25s ease}
+.ach-cat-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ach-cat-tab{padding:4px 10px;font-size:12px;border:2px solid #8a8567;background:#f3ebd0;color:var(--ink)}
+.ach-cat-tab[aria-selected="true"]{background:#314b2d;border-color:#22351f;color:#fff7db}
+.ach-codex-note{margin:0;padding:7px 10px;font-size:12px;background:#f0e7c5;border-left:3px solid #967732;color:#574921}
+.ach-group-title{margin:12px 0 6px;font-size:14px;color:#3d4935;border-bottom:1px dashed #b7b08e;padding-bottom:3px}
+.ach-codex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ach-codex-card{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:2px solid #b5ae8c;background:#f6f0da}
+.ach-codex-card.is-unlocked{background:#fffdf4;border-color:var(--ach-border,#7fa86a);border-left-width:5px;box-shadow:2px 2px #d8d0ac}
+.ach-codex-card.is-locked{opacity:.78;background:#efe9d2}
+.ach-codex-card.is-hidden-locked{opacity:.82;background:#e7e1ca;border-style:dashed;border-color:#9e7d77}
+.ach-codex-icon{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;font-size:18px;border:1px solid #9e9878;background:#e2dac0}
+.ach-codex-card.is-unlocked .ach-codex-icon{background:var(--ach-bg,#263423);border-color:var(--ach-border,#7fa86a)}
+.ach-codex-card.is-hidden-locked .ach-codex-icon{background:#3a272a;color:#f5b3a9;border-color:#a66c66}
+.ach-codex-info{min-width:0;flex:1;display:grid;gap:3px}
+.ach-codex-title-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ach-codex-title-row strong{font-size:14px;font-weight:400;color:var(--ink)}
+.ach-codex-desc{font-size:12px;color:#535844;line-height:1.38}
+.ach-codex-sub{font-size:12px;color:#2f542c;line-height:1.38}
+.ach-codex-count{font-size:11px;color:#7a7860}
+@media (max-width:640px){.ach-codex-grid{grid-template-columns:1fr}}
 </style>
 
 <!-- Fusion Pixel Font 12px Proportional SC · https://github.com/TakWolf/fusion-pixel-font
@@ -1300,13 +1353,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </section>
 <div class="utility-dock">
   <button id="designer-fab" class="designer-fab" type="button" hidden="">🛠️ 策划试玩台</button>
+  <button id="ach-toggle" class="privacy-toggle ach-dock-btn" type="button">🏆 成就 0/24</button>
   <button id="privacy-toggle" class="privacy-toggle" type="button">隐私设置</button>
   <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">♪ 开启声音</button>
 </div>
+<div id="ach-toast-wrap" class="ach-toast-wrap" popover="manual" aria-live="polite" aria-atomic="true"></div>
 <div id="curtain" class="curtain" aria-hidden="true"></div>
 <dialog id="designer-dialog" class="board designer-dialog" aria-labelledby="designer-title">
   <div class="board-head"><h2 id="designer-title">🛠️ 策划试玩台 · 一键直达全玩法</h2><button type="button" id="designer-close" class="close" aria-label="关闭">×</button></div>
   <div id="designer-body" class="modal-body"></div>
+</dialog>
+<dialog id="ach-dialog" class="board ach-dialog" aria-labelledby="ach-dialog-title">
+  <div class="board-head"><h2 id="ach-dialog-title">🏆 秋招成就图鉴</h2><button type="button" id="ach-dialog-close" class="close" aria-label="关闭">×</button></div>
+  <div id="ach-dialog-body" class="modal-body"></div>
 </dialog>
 <dialog id="privacy-dialog" class="board privacy-dialog" aria-labelledby="privacy-title">
   <div class="board-head"><h2 id="privacy-title">隐私保护与匿名统计说明</h2><button type="button" id="privacy-close" class="close" aria-label="关闭" hidden="">×</button></div>
@@ -2271,6 +2330,9 @@ const gameAudio = (() => {
     } else if (name === 'stop') {
       grit(now,.057,780,.20);
       synth(43,now,.106,.053,effectsBus,'sine');
+    } else if (name === 'achievement') {
+      const notes = [76, 80, 83, 88];
+      notes.forEach((note, index) => synth(note, now + .02 + index * .075, index === 3 ? .36 : .14, .055, effectsBus, 'square'));
     } else {
       const notes = name === 'bonus' ? [72,76,79,84] : [74,79];
       notes.forEach((note,index) => synth(note,now+.045+index*.085,.27,.052,effectsBus));
@@ -2298,6 +2360,297 @@ const gameAudio = (() => {
 const actionLimit = 0;
 const breachCost = 600;
 const breachEnergy = 3;
+
+const achievementCodexKey = 'qiuzhao-achievements-v1';
+const achCategories = [
+  ['flow', '初入职场 · 流程与节奏'],
+  ['interview', '面试风云 · 考场高光与考官梗'],
+  ['phone', '手机谈薪 · 博弈与反套路'],
+  ['offer', 'Offer 博弈 · 策略与逆袭'],
+  ['life', '人生百态 · 彩蛋与整活']
+];
+const achRarities = {
+  common:    { label: '普通', color: '#9cc481', bg: '#263423', border: '#8cb86f' },
+  rare:      { label: '稀有', color: '#7dc0f0', bg: '#1d2d3a', border: '#6cb4e8' },
+  epic:      { label: '史诗', color: '#d2a2f7', bg: '#2c1f39', border: '#b87ee8' },
+  legendary: { label: '传说', color: '#ffd978', bg: '#382a13', border: '#e8b949' },
+  hidden:    { label: '隐藏', color: '#ff9e91', bg: '#381e21', border: '#e87e70' }
+};
+const achievements = [
+  // 1. 初入职场 · 流程与节奏 (4)
+  { id:'first_apply', cat:'flow', rarity:'common', icon:'📨', name:'已投，听天由命',
+    desc:'完成本局首次投递（海投或精投均可）',
+    sub:'“反正拒信明天才到，今晚先睡个好觉。”' },
+  { id:'scout_3', cat:'flow', rarity:'common', icon:'🔍', name:'把 JD 扒干净',
+    desc:'单局累计「深挖」至少 3 家公司',
+    sub:'“HR 没写在明面上的潜台词，全被你扒出来了。”' },
+  { id:'upgrade_3', cat:'flow', rarity:'rare', icon:'📚', name:'十天速成卷王',
+    desc:'单局在背景提升站完成至少 3 项升级',
+    sub:'“别人海投我沉淀，十天炼成六边形战士。”' },
+  { id:'three_round_clear', cat:'flow', rarity:'rare', icon:'🏃', name:'三轮不翻车',
+    desc:'在任意一家 3 轮流程公司全通关进入录用评估',
+    sub:'“车轮战撑到最后，今晚值得加个鸡腿。”' },
+
+  // 2. 面试风云 · 考场高光与考官梗 (5)
+  { id:'interview_perfect', cat:'interview', rarity:'rare', icon:'🎤', name:'嘴强王者',
+    desc:'单场面试 3 幕全部打出「大获好评」（或满意度拉满 100）',
+    sub:'“考官已经开始琢磨把你招进来坐哪张工位了。”' },
+  { id:'interview_comeback', cat:'interview', rarity:'epic', icon:'🔥', name:'绝地圆回来',
+    desc:'面试中满意度曾跌破 35，最终依然通过该轮',
+    sub:'“前面差点被抬走，硬靠一张嘴把场子圆回来了。”' },
+  { id:'trump_play', cat:'interview', rarity:'common', icon:'🃏', name:'底牌拍桌上',
+    desc:'在面试中打出高阶作品/压题卡/对口底牌并拿下关键一幕',
+    sub:'“嘴上说得天花乱坠，不如把真东西直接甩桌上。”' },
+  { id:'fast_track', cat:'interview', rarity:'epic', icon:'⚡', name:'破格绿色通道',
+    desc:'触发「野路子技术狂人」特招，或「天生销冠/超级运营」直通总监面',
+    sub:'“条条框框算什么？实力够硬，直接走特批。”' },
+  { id:'meme_vibe', cat:'interview', rarity:'hidden', icon:'🐸', name:'魔性电波对上了',
+    desc:'在「奶蛙考官」或「紫薯建国」的面试中打出好评并过关',
+    clue:'面试间里偶尔会坐着画风不太对劲的神秘考官……',
+    sub:'“虽然考官画风不太对劲，但聊着居然挺投缘。”' },
+
+  // 3. 手机谈薪 · 博弈与反套路 (5)
+  { id:'coffee_money', cat:'phone', rarity:'common', icon:'☕', name:'多赚一年咖啡钱',
+    desc:'电话谈薪中成功谈涨薪资并锁定落袋',
+    sub:'“哪怕只多谈了半档，四舍五入也是一年冰美式。”' },
+  { id:'razor_edge', cat:'phone', rarity:'epic', icon:'🗡️', name:'刀尖踩刹车',
+    desc:'锁价成交时，距离 HR 真实谈崩底线仅差 ≤ 8%',
+    sub:'“对面呼吸都重了，偏偏在挂机前一秒稳稳落袋。”' },
+  { id:'budget_ceiling', cat:'phone', rarity:'epic', icon:'💎', name:'榨干预算天花板',
+    desc:'把任意一份 Offer 谈到该岗位薪资上限并成功锁价',
+    sub:'“HR 盯着审批单陷入沉思：到底谁在给谁打工？”' },
+  { id:'anti_pie', cat:'phone', rarity:'rare', icon:'🛡️', name:'反画饼专家',
+    desc:'在灵泉电商或明途商贸电话中追问「白纸黑字」识破套路，且最终没签它',
+    sub:'“不写进合同的数字，一律按画大饼处理。”' },
+  { id:'walk_away_cool', cat:'phone', rarity:'hidden', icon:'📵', name:'谈崩了，但气势赢了',
+    desc:'电话谈薪踩穿 HR 底线，导致电话被挂、Offer 撤回',
+    clue:'有时候把 HR 逼到直接挂电话，也是一种态度……',
+    sub:'“嘟——嘟——没关系，至少这通电话我没怂。”' },
+
+  // 4. Offer 博弈 · 策略与逆袭 (5)
+  { id:'offer_harvester', cat:'offer', rarity:'rare', icon:'📬', name:'Offer 收割机',
+    desc:'单局累计收到 ≥ 3 份 Offer',
+    sub:'“以前是我求着看简历，现在轮到我翻牌子了。”' },
+  { id:'leverage_play', cat:'offer', rarity:'rare', icon:'👑', name:'手里有牌才硬气',
+    desc:'电话谈薪中成功打出一手「亮出竞品 Offer 逼宫」且未谈崩',
+    sub:'“有退路的人，连打电话的语气都不一样。”' },
+  { id:'renege_upgrade', cat:'offer', rarity:'rare', icon:'🔄', name:'对不起，下一家给太多',
+    desc:'已签 Offer 后，消耗行动点完成「毁约改签」',
+    sub:'“不是我不讲武德，是新东家实在诚意太足。”' },
+  { id:'underdog_win', cat:'offer', rarity:'legendary', icon:'🚀', name:'草根爽文主角',
+    desc:'以「大专」或「二本」开局，最终签下优质大厂/正式好 Offer',
+    sub:'“开局一副烂牌，硬是被你打成了秋招爽文。”' },
+  { id:'grand_result', cat:'offer', rarity:'legendary', icon:'🏆', name:'秋招大结果',
+    desc:'达成顶薪大结果结局（海鲸互动 / 星算研究院顶档）',
+    sub:'“从体育馆折皱的简历，到印着顶薪名字的工牌。”' },
+
+  // 5. 人生百态 · 彩蛋与整活 (5)
+  { id:'one_shot', cat:'life', rarity:'epic', icon:'🎯', name:'一发入魂',
+    desc:'全流程只投递过 1 家公司，且最终成功签下正式 Offer',
+    sub:'“什么海投焦虑？我只投一家，百发百中。”' },
+  { id:'day10_buzzer', cat:'life', rarity:'rare', icon:'⏰', name:'第十天压哨绝杀',
+    desc:'在第 10 天收到 Offer 并成功签约（含压哨接住急招/补录）',
+    sub:'“前九天心跳骤停，第十天压哨绝杀！”' },
+  { id:'first_lesson', cat:'life', rarity:'hidden', icon:'🎭', name:'社会第一课',
+    desc:'签约触发「转正落空」或「薪资缩水」任一反转结局',
+    clue:'有些口头承诺听着很美，直到入职那天才看清真相……',
+    sub:'“没事，所有职场老油条当年都交过这笔学费。”' },
+  { id:'high_standards', cat:'life', rarity:'hidden', icon:'🕶️', name:'宁缺毋滥',
+    desc:'达成「手里有牌，最后没签」结局',
+    clue:'就算手里攥着录用通知，你也可以选择一份都不签……',
+    sub:'“不是找不到，是这些公司配不上我的理想。”' },
+  { id:'resume_108', cat:'life', rarity:'hidden', icon:'📄', name:'简历改到散场',
+    desc:'10 天一份简历都没投，全程纯沉淀直到撤展（0 投递零 Offer）',
+    clue:'如果十天里一次展位都不投，只顾着埋头打磨简历……',
+    sub:'“简历改到第 108 版的时候，招聘会已经撤展了。”' }
+];
+const achievementById = new Map(achievements.map(item => [item.id, item]));
+
+function readAchievementCodex() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(achievementCodexKey));
+    if (raw && typeof raw.unlocked === 'object' && raw.unlocked) return raw;
+  } catch {}
+  return { unlocked: {} };
+}
+
+function saveAchievementCodex(codex) {
+  if (isDesignerMode) return;
+  try { localStorage.setItem(achievementCodexKey, JSON.stringify(codex)); } catch {}
+}
+
+function countUnlockedAchievements() {
+  const codex = readAchievementCodex();
+  return achievements.filter(item => !!codex.unlocked[item.id]).length;
+}
+
+function updateAchDockButton() {
+  const btn = $('ach-toggle');
+  if (!btn) return;
+  btn.textContent = `🏆 成就 ${countUnlockedAchievements()}/${achievements.length}`;
+}
+
+const achToastQueue = [];
+let achToastActive = false;
+let achToastTimer = null;
+
+function setAchThemeVars(el, rarityKey) {
+  const theme = achRarities[rarityKey] || achRarities.common;
+  el.style.setProperty('--ach-color', theme.color);
+  el.style.setProperty('--ach-bg', theme.bg);
+  el.style.setProperty('--ach-border', theme.border);
+}
+
+function showAchToastLayer(wrap) {
+  if (!wrap || typeof wrap.showPopover !== 'function') return;
+  try {
+    if (wrap.matches(':popover-open')) wrap.hidePopover();
+    wrap.showPopover();
+  } catch {}
+}
+
+function hideAchToastLayer(wrap) {
+  if (!wrap || typeof wrap.hidePopover !== 'function') return;
+  try {
+    if (wrap.matches(':popover-open')) wrap.hidePopover();
+  } catch {}
+}
+
+function pumpAchievementToast() {
+  if (achToastActive || !achToastQueue.length) return;
+  const wrap = $('ach-toast-wrap');
+  if (!wrap) return;
+  achToastActive = true;
+  const { item, isNew } = achToastQueue.shift();
+  const theme = achRarities[item.rarity] || achRarities.common;
+  const card = node('div', '', 'ach-toast');
+  setAchThemeVars(card, item.rarity);
+  const icon = node('div', item.icon, 'ach-toast-icon');
+  const body = node('div', '', 'ach-toast-body');
+  const kicker = node('div', '', 'ach-toast-kicker');
+  kicker.append(node('span', '🏆 成就解锁'), node('span', theme.label, 'ach-rarity'));
+  if (isNew) kicker.append(node('span', 'NEW!', 'ach-new-badge'));
+  body.append(kicker, node('strong', item.name, 'ach-toast-title'), node('p', item.sub, 'ach-toast-sub'));
+  card.append(icon, body);
+  wrap.replaceChildren(card);
+  showAchToastLayer(wrap);
+  gameAudio.effect('achievement');
+
+  clearTimeout(achToastTimer);
+  achToastTimer = setTimeout(() => {
+    card.classList.add('is-leaving');
+    achToastTimer = setTimeout(() => {
+      wrap.replaceChildren();
+      achToastActive = false;
+      if (achToastQueue.length) pumpAchievementToast();
+      else hideAchToastLayer(wrap);
+    }, 280);
+  }, 3500);
+}
+
+function enqueueAchievementToast(item, isNew) {
+  if (!item) return;
+  achToastQueue.push({ item, isNew: !!isNew });
+  pumpAchievementToast();
+}
+
+function unlockAchievement(id, options = {}) {
+  const item = achievementById.get(id);
+  if (!item) return false;
+  if (!state) return false;
+  if (!Array.isArray(state.runAchievements)) state.runAchievements = [];
+  if (!options.forceToast && state.runAchievements.some(entry => entry.id === id)) return false;
+
+  const codex = readAchievementCodex();
+  const prev = codex.unlocked[id];
+  const isNew = !prev;
+  if (!isDesignerMode && !options.previewOnly) {
+    codex.unlocked[id] = {
+      firstAt: prev?.firstAt || new Date().toISOString(),
+      count: (prev?.count || 0) + 1
+    };
+    saveAchievementCodex(codex);
+    updateAchDockButton();
+  }
+  if (!state.runAchievements.some(entry => entry.id === id)) {
+    state.runAchievements.push({ id, isNew });
+  }
+  if (!options.silent) enqueueAchievementToast(item, isNew);
+  return true;
+}
+
+let achCodexFilter = 'all';
+function renderAchievementCodex(filterCat = achCodexFilter) {
+  achCodexFilter = filterCat;
+  const body = $('ach-dialog-body');
+  if (!body) return;
+  body.replaceChildren();
+  const codex = readAchievementCodex();
+  const unlockedCount = achievements.filter(item => !!codex.unlocked[item.id]).length;
+  const pct = Math.round((unlockedCount / achievements.length) * 100);
+
+  const head = node('div', '', 'ach-codex-head');
+  const pRow = node('div', '', 'ach-progress-row');
+  pRow.append(node('strong', `已解锁 ${unlockedCount} / ${achievements.length}（${pct}%）`), node('span', '跨局永久保存在当前浏览器'));
+  const pBar = node('div', '', 'ach-progress-bar');
+  const pFill = node('div', '', 'ach-progress-fill');
+  pFill.style.width = `${pct}%`;
+  pBar.append(pFill);
+  head.append(pRow, pBar);
+
+  if (isDesignerMode) {
+    head.append(node('p', '🛠️ 策划试玩模式提示：试玩台触发的成就弹窗与结算预览完全隔离，不会写入或修改你的正式玩家图鉴存档。', 'ach-codex-note'));
+  }
+
+  const tabs = node('div', '', 'ach-cat-tabs');
+  const allCats = [['all', `全部 (${achievements.length})`], ...achCategories.map(([k, lbl]) => [k, lbl.split(' · ')[0]])];
+  for (const [key, label] of allCats) {
+    const b = button(label, () => renderAchievementCodex(key), 'ach-cat-tab');
+    b.setAttribute('aria-selected', String(achCodexFilter === key));
+    tabs.append(b);
+  }
+  head.append(tabs);
+  body.append(head);
+
+  const groups = achCodexFilter === 'all' ? achCategories : achCategories.filter(([k]) => k === achCodexFilter);
+  for (const [catKey, catLabel] of groups) {
+    const list = achievements.filter(item => item.cat === catKey);
+    const done = list.filter(item => !!codex.unlocked[item.id]).length;
+    body.append(node('h3', `${catLabel}（${done}/${list.length}）`, 'ach-group-title'));
+    const grid = node('div', '', 'ach-codex-grid');
+    for (const item of list) {
+      const rec = codex.unlocked[item.id];
+      const unlocked = !!rec;
+      const hiddenLocked = !unlocked && item.rarity === 'hidden';
+      const theme = achRarities[item.rarity] || achRarities.common;
+      const card = node('div', '', `ach-codex-card ${unlocked ? 'is-unlocked' : hiddenLocked ? 'is-hidden-locked' : 'is-locked'}`);
+      setAchThemeVars(card, item.rarity);
+      const icon = node('div', unlocked ? item.icon : hiddenLocked ? '？' : '🔒', 'ach-codex-icon');
+      const info = node('div', '', 'ach-codex-info');
+      const titleRow = node('div', '', 'ach-codex-title-row');
+      titleRow.append(node('strong', hiddenLocked ? '？？？' : item.name), node('span', theme.label, 'ach-rarity'));
+      info.append(titleRow);
+      if (hiddenLocked) {
+        info.append(node('div', `线索：${item.clue || '在秋招的某个意外转折中触发……'}`, 'ach-codex-desc'));
+      } else {
+        info.append(node('div', item.desc, 'ach-codex-desc'));
+        if (unlocked) {
+          info.append(node('div', item.sub, 'ach-codex-sub'));
+          info.append(node('div', `已达成 ${rec.count || 1} 次`, 'ach-codex-count'));
+        }
+      }
+      card.append(icon, info);
+      grid.append(card);
+    }
+    body.append(grid);
+  }
+}
+
+function openAchievementCodex(filterCat = 'all') {
+  renderAchievementCodex(filterCat);
+  const dlg = $('ach-dialog');
+  if (dlg && !dlg.open) dlg.showModal();
+}
 const cashServices = [
   {id:'cash-layout', label:'简历排版服务', cash:200, line:'重排简历版式，突出已经写好的经历', effect:'之后投递的简历初筛 +1。'},
   {id:'cash-portfolio', label:'项目与奖项包装', cash:300, line:'整理已有项目成果和获奖说明', effect:'对口流程中，展示准备过的材料多得 1 分；也可仅展示已整理项目，得 3 分。'},
@@ -2548,6 +2901,7 @@ function scoutJob(job, returnToBoard) {
     addEnergy(-1);
     state.scouted.add(job.id);
     analytics.action(state.day, 'scout_job', job.id);
+    if (state.scouted.size >= 3) unlockAchievement('scout_3');
   }
   state.shopTarget = job.id;
   const owned = ownedMaterials();
@@ -2769,6 +3123,7 @@ function collapsePhoneCall(offer, isTimeout = false) {
   deal.collapsed = true;
   offer.status = 'withdrawn';
   analytics.action(state.day, 'negotiation_collapsed', offer.id);
+  unlockAchievement('walk_away_cool');
   deal.log.push(
     { who:'hr', text: isTimeout
       ? '「同学，咱们都聊这么久了你还在犹豫，后面还有好几位候选人等着呢，我看这次先算了吧。」'
@@ -2946,6 +3301,9 @@ function renderPhoneNegotiation(offer) {
       if ((job.id === 'haijing' || job.rarePay) && targetTop && deal.pay >= targetTop && (!job.rarePay || state.profile.school[2] === 'elite')) {
         offer.ending = 'top';
       }
+      if (offer.negotiationGain > 0) unlockAchievement('coffee_money');
+      if (deal.trueLimit > deal.tension && deal.trueLimit - deal.tension <= 8) unlockAchievement('razor_edge');
+      if (deal.pay >= deal.cap && deal.cap > deal.floor) unlockAchievement('budget_ceiling');
       closePhoneStage();
       note('电话谈薪已落定',`${job.name}确认 ${offer.pay}，你可以去决定是否签约。`);
       saveGame();
@@ -2985,6 +3343,7 @@ function playBargain(offer, card) {
 
   if (card === 'check_terms') {
     offer.checked = true;
+    offer.checkedInPhone = true;
     deal.tension = clamp(deal.tension + 5, 6, 100);
     deal.log.push(
       { who:'me', text:'「签之前我想当面确认一句：刚才说的这个薪资构成和转正安排，都会白纸黑字写进书面合同吗？」' },
@@ -3034,6 +3393,7 @@ function playBargain(offer, card) {
     collapsePhoneCall(offer, false);
     return;
   }
+  if (card === 'rival') unlockAchievement('leverage_play');
 
   deal.pay = Number(Math.min(deal.cap, deal.pay + bump).toFixed(1));
   const atTop = deal.pay >= deal.cap;
@@ -3110,6 +3470,7 @@ function newState() {
     scouted:new Set(), shopTarget:null, event:null, previousEvent:null, referralDay:null, referralCards:0, headhunterCards:0, appliedBoost:null,
     purchased: [], shopOpen: false, newMaterial: null,
     applications: [], interviews: 0, offers: [], selected: null, urgent: null, activeTask: null, sentToday: false, overnight:false,
+    runAchievements: [],
     notice: ['入场广播', '请提前准备好简历，队伍往前走。']
   };
 }
@@ -4051,6 +4412,7 @@ function buy(item) {
   state.upgradedToday = true;
   state.purchased.push(item.id);
   analytics.action(state.day, 'background_upgrade', item.id);
+  if (state.purchased.filter(id => !id.startsWith('cash-')).length >= 3) unlockAchievement('upgrade_3');
   if (item.id === 'core-intern') state.practiceTrack = practiceTrack();
   if (item.id === 'alumni') state.referralCards++;
   if (item.id === 'headhunter') state.headhunterCards = (state.headhunterCards || 0)+1;
@@ -4381,6 +4743,7 @@ function submitBatch(entries, applyMode = 'normal', autoRoute = '') {
       if (wildcard) application.routeSteps = ['破格特招技术面'];
       else if (growth) { application.routeSteps = ['业务总监面','HR 终面']; application.fit += 3; }
       else { state.referralCards--; shortcutUsed = true; }
+      if (wildcard || growth) unlockAchievement('fast_track');
       invite(application);
       application.reason = wildcard ? '破格特招' : growth ? '超级运营直面' : '内推通过';
       continue;
@@ -4392,6 +4755,7 @@ function submitBatch(entries, applyMode = 'normal', autoRoute = '') {
     }
   }
   const names = entries.map(e => e.job.name).join('、');
+  unlockAchievement('first_apply');
   const modeDesc = isFocused
     ? `认真精投了 ${names}（消耗 ${focusedApplyCost} 行动点${shortcutUsed ? '，已自动使用直推/内推捷径' : ''}，初筛与面试好感已加成）`
     : `普通海投了 ${entries.length} 家（${names}）`;
@@ -5439,6 +5803,9 @@ function initInterviewBattle(application, job, stage) {
     moods,
     trumpUsed: false,
     lastDelta: 0,
+    greatCount: 0,
+    dippedLow: false,
+    hadGood: false,
     proved: false,
     checked: false,
     finished: false,
@@ -6421,6 +6788,10 @@ function playInterviewCard(choiceType) {
   };
   const crossedPass = prevSat < battle.target && battle.satisfaction >= battle.target;
   const outcomeTier = bad ? 'bad' : (comeback || choiceType === 'trump' || delta >= 20) ? 'great' : 'good';
+  if (!bad) battle.hadGood = true;
+  if (outcomeTier === 'great') battle.greatCount = (battle.greatCount || 0) + 1;
+  if ((bad && battle.satisfaction < 35) || (battle.round >= 1 && battle.satisfaction < 35)) battle.dippedLow = true;
+  if (choiceType === 'trump') unlockAchievement('trump_play');
   const outcomeBadge = bad ? '💢 效果不佳 · 踩雷扣分'
     : comeback ? '⚡ 力挽狂澜 · 逆风翻盘'
     : choiceType === 'trump' ? '★ 底牌镇场 · 强力加分'
@@ -6440,6 +6811,9 @@ function playInterviewCard(choiceType) {
   if (battle.satisfaction >= 100 || battle.round >= battle.totalRounds) {
     battle.finished = true;
     const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
+    if (battle.satisfaction >= 100 || (passed && (battle.greatCount || 0) >= battle.totalRounds)) {
+      unlockAchievement('interview_perfect');
+    }
     nextBeats.push({
       speaker: bossSpeaker,
       kind: 'boss',
@@ -6657,6 +7031,8 @@ function finishInterviewBattle() {
   const battle = state.activeTask.battle;
   const job = jobBy(application.id);
   const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
+  if (passed && battle.dippedLow) unlockAchievement('interview_comeback');
+  if (passed && ['naiwa', 'jianguo'].includes(battle.charId) && battle.hadGood) unlockAchievement('meme_vibe');
   const points = !passed ? 1
     : battle.satisfaction >= battle.target + 14 ? 4
     : battle.satisfaction >= battle.target + 5 ? 3 : 2;
@@ -6749,6 +7125,7 @@ function finishTask(points, proved = false, checked = false, explicitPassed = nu
     finishTaskDay('已完成当前环节',`${job.name}的${stage}已完成，下一轮会通过邮件通知。`);
     return;
   }
+  if (rounds >= 3) unlockAchievement('three_round_clear');
   const higher = job.extraPay || higherPay[job.id];
   const high = higher && application.proved && application.performance >= rounds*2+1 && strength >= job.bar+1
     && (!job.rarePay || state.profile.school[2] === 'elite');
@@ -6779,7 +7156,8 @@ function publishVerdict(application) {
     analytics.offer('offer_received', state.day, application.id);
     const days = urgencyByCompany[application.id];
     state.offers.push({id:application.id, status:'open', checked:application.checked, pay:result.pay, ending:result.ending, enhanced:result.enhanced,
-      deadline:days ? Math.min(totalDays,state.day+days) : null});
+      receivedDay:state.day, deadline:days ? Math.min(totalDays,state.day+days) : null});
+    if (state.offers.length >= 3) unlockAchievement('offer_harvester');
   }
   else application.reason = '终面后未获录用';
 }
@@ -6822,13 +7200,16 @@ function decide(offer, accept, payment) {
       else if (payment === 'energy' && state.points >= breachEnergy) addEnergy(-breachEnergy);
       else return;
       old.status = 'replaced';
+      unlockAchievement('renege_upgrade');
     }
     offer.status = 'accepted';
     state.selected = offer.id;
     analytics.offer('offer_accepted', state.day, offer.id);
+    if (offer.receivedDay === totalDays) unlockAchievement('day10_buzzer');
   } else {
     offer.status = 'declined';
     analytics.action(state.day, 'offer_declined', offer.id);
+    if (offer.checkedInPhone && ['intern', 'bait'].includes(job.end)) unlockAchievement('anti_pie');
   }
   note('Offer 已答复', accept ? `你接受了${job.name}的录用通知。` : `你谢绝了${job.name}的录用通知。`);
   closeDialog();
@@ -6842,6 +7223,22 @@ function finish() {
   const job = jobBy(state.selected);
   const count = state.offers.length;
   const chosen = state.offers.find(offer => offer.id === state.selected);
+
+  // Evaluate end-of-run achievements before rendering ending showcase
+  if (state.offers.some(o => o.checkedInPhone && ['intern', 'bait'].includes(jobBy(o.id).end) && state.selected !== o.id)) {
+    unlockAchievement('anti_pie');
+  }
+  if (['大专', '二本'].includes(state.profile?.school?.[0]) && chosen && ['strong', 'top'].includes(chosen.ending)) {
+    unlockAchievement('underdog_win');
+  }
+  if (chosen && chosen.ending === 'top') unlockAchievement('grand_result');
+  if (state.applications.length === 1 && chosen && ['steady', 'strong', 'top'].includes(chosen.ending)) {
+    unlockAchievement('one_shot');
+  }
+  if (chosen && chosen.receivedDay === totalDays) unlockAchievement('day10_buzzer');
+  if (chosen && ['intern', 'bait'].includes(chosen.ending)) unlockAchievement('first_lesson');
+  if (!chosen && count > 0) unlockAchievement('high_standards');
+  if (!chosen && count === 0 && state.applications.length === 0) unlockAchievement('resume_108');
   const result = chosen && job.rarePay && chosen.ending === 'top'
     ? ['大结果', `你签下${job.name}的 ${chosen.pay} 正式 Offer，薪酬按书面安排发放。`, '招聘方把你讲清的评估过程和现场演示写进了录用纪要。']
     : chosen ? outcomes[chosen.ending] : count
@@ -6887,6 +7284,39 @@ function finish() {
     for (const application of pending) list.append(node('li', `${jobBy(application.id).name} · ${applicationLabel(application)}`));
     ending.append(node('h3', '秋招结束时仍在推进'), list);
   }
+  const achBox = node('section', '', 'end-ach-box');
+  const runAchList = (state.runAchievements || []).filter(entry => achievementById.has(entry.id));
+  const achHead = node('div', '', 'end-ach-head');
+  achHead.append(node('h3', `🏆 本局解锁成就（${runAchList.length}）`));
+  const achMeta = node('div', '', 'end-ach-meta');
+  achMeta.append(
+    node('span', `成就图鉴：${countUnlockedAchievements()} / ${achievements.length}`),
+    button('查看全部图鉴', () => openAchievementCodex('all'), 'secondary')
+  );
+  achHead.append(achMeta);
+  achBox.append(achHead);
+  if (runAchList.length) {
+    const grid = node('div', '', 'end-ach-grid');
+    for (const entry of runAchList) {
+      const item = achievementById.get(entry.id);
+      const theme = achRarities[item.rarity] || achRarities.common;
+      const card = node('div', '', 'end-ach-card');
+      setAchThemeVars(card, item.rarity);
+      const icon = node('div', item.icon, 'end-ach-icon');
+      const info = node('div', '', 'end-ach-info');
+      const top = node('div', '', 'end-ach-top');
+      top.append(node('strong', item.name), node('span', theme.label, 'ach-rarity'));
+      if (entry.isNew) top.append(node('span', 'NEW!', 'ach-new-badge'));
+      info.append(top, node('div', item.sub, 'end-ach-sub'));
+      card.append(icon, info);
+      grid.append(card);
+    }
+    achBox.append(grid);
+  } else {
+    achBox.append(node('p', '本局暂未解锁新成就。试试深挖公司、在面试打出底牌、或在电话谈薪里压线拉扯，解锁隐藏彩蛋！', 'end-ach-empty'));
+  }
+  ending.append(achBox);
+
   const actions = node('div', '', 'ending-actions');
   actions.append(button('再开一局', reset, 'primary'), button('极速重开', () => { reset(); startGame(true); }, 'secondary'));
   ending.append(actions);
@@ -6898,6 +7328,7 @@ function finish() {
     ending_code:chosen ? chosen.ending : count ? 'unsigned' : 'no_offer',
     offers_received_count:count,
     offers_accepted_count:state.offers.filter(offer => ['accepted','replaced'].includes(offer.status)).length,
+    achievements:runAchList.map(entry => entry.id),
     ...(chosen ? {job_id:chosen.id} : {})
   });
 }
@@ -7016,6 +7447,7 @@ function restoreGame() {
     }
     next.scouted = new Set(next.scouted);
     next.headhunterCards = next.headhunterCards || 0;
+    next.runAchievements = Array.isArray(next.runAchievements) ? next.runAchievements : [];
     state = next;
     return true;
   } catch { return false; }
@@ -7048,12 +7480,15 @@ $('consent-accept').onclick = () => applyPrivacyChoice('accepted');
 $('consent-decline').onclick = () => applyPrivacyChoice('declined');
 $('privacy-close').onclick = () => { if (analytics.getConsent() && privacyDialog.open) privacyDialog.close(); };
 $('privacy-toggle').onclick = () => openPrivacyDialog(false);
+$('ach-toggle').onclick = () => openAchievementCodex('all');
+$('ach-dialog-close').onclick = () => { if ($('ach-dialog').open) $('ach-dialog').close(); };
 privacyDialog.addEventListener('cancel', event => { if (!analytics.getConsent()) event.preventDefault(); });
 
 state = newState();
 const continued = restoreGame();
 render();
 updatePrivacyButton();
+updateAchDockButton();
 if (isDesignerMode) {
   $('designer-fab').hidden = false;
   $('privacy-toggle').textContent = '策划模式 · 统计已隔离';
@@ -7350,7 +7785,7 @@ if (isDesignerMode) {
     showDayInterruption();
   }
 
-  function launchEndingTest(code) {
+  function launchEndingTest(code, extraAchIds = []) {
     buildDesignerState({ day: totalDays, points: 2, dailyRoute: 'recruit', phase: 'review' });
     state.interviews = code === 'no_offer' ? 1 : 4;
     const jobMap = { top: 'haijing', strong: 'yunqi', steady: 'moshi', intern: 'lingquan', bait: 'mingtu', unsigned: 'tang' };
@@ -7369,6 +7804,7 @@ if (isDesignerMode) {
     } else {
       state.applications.push({ id: 'moshi', status: 'silent', sent: 1, due: 3, index: 0, fit: 2, block: '', focused: false, material: '', performance: 0, proved: false, checked: false });
     }
+    for (const aid of extraAchIds) unlockAchievement(aid, { silent: true, previewOnly: true });
     designerDialog.close();
     finish();
   }
@@ -7383,7 +7819,8 @@ if (isDesignerMode) {
       ['scout_shop', '🔍 深挖 & 提升站'],
       ['hall', '📋 大厅 & 投递'],
       ['intro', '🎬 开局 & 序章'],
-      ['endings', '🏆 全部结局']
+      ['endings', '🏆 全部结局'],
+      ['achievements', '🎖️ 成就系统测试']
     ];
     const tabBar = node('div', '', 'designer-tabs');
     for (const [id, label] of tabs) {
@@ -7684,6 +8121,48 @@ if (isDesignerMode) {
         cards.append(card);
       }
       designerBody.append(cards);
+    } else if (dCfg.tab === 'achievements') {
+      const ruleBox = node('div', '', 'd-rule-box');
+      ruleBox.append(
+        node('strong', `🎖️ 24 项成就全覆盖 · 策划模式严格存档隔离`),
+        node('div', '在试玩台内触发的任何成就弹窗或结算预览，都不会写入你的正式玩家成就图鉴存档（qiuzhao-achievements-v1）。'),
+        node('div', '同时达成多个成就时会自动排队逐条滑入（每条 3.5 秒），浮于面试/手机谈薪/弹窗之上且不拦截点击。')
+      );
+      designerBody.append(ruleBox);
+
+      const quickBar = node('div', '', 'd-actions');
+      quickBar.append(
+        button('🔔 模拟连弹 2 个成就（测排队）', () => {
+          unlockAchievement('razor_edge', { forceToast: true, previewOnly: true });
+          unlockAchievement('budget_ceiling', { forceToast: true, previewOnly: true });
+        }, 'primary'),
+        button('🏆 预览带 4 枚徽章的大结果结算页', () => {
+          launchEndingTest('top', ['first_apply', 'interview_perfect', 'razor_edge', 'budget_ceiling']);
+        }, 'secondary'),
+        button('📖 打开成就图鉴（24 项）', () => {
+          designerDialog.close();
+          openAchievementCodex('all');
+        }, 'secondary')
+      );
+      designerBody.append(quickBar);
+
+      for (const [catKey, catLabel] of achCategories) {
+        const list = achievements.filter(item => item.cat === catKey);
+        designerBody.append(node('div', `${catLabel}（${list.length} 项）`, 'd-section-title'));
+        const grid = node('div', '', 'd-card-grid');
+        for (const item of list) {
+          const theme = achRarities[item.rarity] || achRarities.common;
+          const card = node('div', '', 'd-card');
+          card.append(
+            node('strong', `${item.icon} ${item.name} · [${theme.label}]`),
+            node('small', `条件：${item.desc}`),
+            node('small', item.sub),
+            button('🔔 触发弹窗预览', () => unlockAchievement(item.id, { forceToast: true, previewOnly: true }), 'secondary')
+          );
+          grid.append(card);
+        }
+        designerBody.append(grid);
+      }
     }
   }
 

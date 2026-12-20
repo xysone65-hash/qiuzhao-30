@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc7">' in html_text, "Missing gameplay-rc7 meta"
+    assert '<meta name="game-build" content="gameplay-rc8">' in html_text, "Missing gameplay-rc8 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -114,7 +114,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page served at /
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc7" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc8" in body, "Static index.html failed"
 
             # 2. Health endpoint
             status, body = http_req(f"{base}/analytics/health")

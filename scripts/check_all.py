@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc12">' in html_text, "Missing gameplay-rc12 meta"
+    assert '<meta name="game-build" content="gameplay-rc13">' in html_text, "Missing gameplay-rc13 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -87,8 +87,8 @@ def check_gameplay_html() -> None:
     assert "function paintInterviewScene(" in html_text and "function renderVnStage(" in html_text, "Missing pixel portrait or VN stage renderer"
     assert "function vnAdvanceBeat(" in html_text and "function getBestTrumpCard(" in html_text, "Missing VN beat advancer or single trump card"
 
-    # 11. RC12: 8 interviewers, 5 scenes incl. video_call, gallery screening, scarce mianjing risk hints, zero spoiler labels
-    for cid in ["tech_bro", "hr_sister", "veteran", "art_lead", "yellow_dino", "interview_king", "cat_boss", "pixel_ai"]:
+    # 11. RC12/RC13: 8 interviewers (incl. naiwa & jianguo), 5 scenes incl. video_call, gallery screening, scarce mianjing risk hints
+    for cid in ["tech_bro", "hr_sister", "veteran", "art_lead", "naiwa", "jianguo", "cat_boss", "pixel_ai"]:
         assert f"id:'{cid}'" in html_text, f"Missing interviewer character {cid}"
     for bid in ["office_sun", "video_call", "glass_cbd", "cafe_chat", "night_overtime"]:
         assert f"id:'{bid}'" in html_text, f"Missing interview background {bid}"
@@ -134,7 +134,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc12" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc13" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

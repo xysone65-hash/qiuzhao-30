@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc12">
+<meta name="game-build" content="gameplay-rc13">
 <style>
 :root {
   --ink: #262c22;
@@ -2217,8 +2217,8 @@ const interviewerCast = [
   {id:'hr_sister', group:'classic', name:'干练女主管', tag:'经典', desc:'齐肩短发+浅色西装，笑里藏刀压迫感拉满'},
   {id:'veteran', group:'classic', name:'严肃老专家', tag:'经典', desc:'银鬓立领夹克+金丝眼镜，专抠底层硬原理'},
   {id:'art_lead', group:'classic', name:'卷发创意总监', tag:'经典', desc:'蓬松卷发+焦糖开衫，聊脑洞和审美取舍'},
-  {id:'yellow_dino', group:'funny', name:'呆萌黄胖龙', tag:'搞笑热梗', desc:'圆滚滚明黄小胖龙套着紧绷领带，反差萌笑死'},
-  {id:'interview_king', group:'funny', name:'墨镜面霸大佬', tag:'搞笑热梗', desc:'大背头+墨镜+金链保温杯，气场两米八专考灵魂题'},
+  {id:'naiwa', group:'funny', name:'奶蛙考官', tag:'搞笑热梗', desc:'梨形大肚明黄胖子，叉腰指人狂笑，笑声魔性'},
+  {id:'jianguo', group:'funny', name:'紫薯建国', tag:'搞笑热梗', desc:'紫脸搓衣板下巴配军绿翻领衬衫，全家福大叔气场'},
   {id:'cat_boss', group:'funny', name:'招财橘猫总监', tag:'搞笑热梗', desc:'戴歪领带的胖橘猫，生气飞机耳、开心冒小鱼干'},
   {id:'pixel_ai', group:'funny', name:'赛博屏AI考官', tag:'搞笑热梗', desc:'复古CRT显示器脑袋，绿字颜文字实时变脸'}
 ];
@@ -4904,145 +4904,212 @@ function paintInterviewScene(targetCanvas, opts = {}) {
       }
     };
 
-    if (charId === 'yellow_dino') {
-      // 呆萌黄胖龙: Chubby bright yellow dino squeezing into a tight red office tie!
+    if (charId === 'naiwa') {
+      // 奶蛙考官: Iconic pear-shaped bright-yellow chubby meme, left hand akimbo, right dark hand pointing sideways!
       const y = leanY;
-      // Chubby body & big cream belly
-      box('#d6a81c', cx - 64, 122 + y, 128, 72);
-      box('#f7cf3a', cx - 58, 120 + y, 116, 72);
-      box('#fff1a6', cx - 34, 134 + y, 68, 56);
-      // Belly horizontal stripe accents
-      box('#ebd67d', cx - 28, 152 + y, 56, 3);
-      box('#ebd67d', cx - 30, 168 + y, 60, 3);
-      // Hilariously tight collar + red office necktie!
-      box('#ffffff', cx - 28, 118 + y, 56, 10);
-      box('#c73b2f', cx - 6, 124 + y, 12, 10);
-      box('#d94538', cx - 9, 134 + y, 18, 30);
-      box('#c73b2f', cx - 6, 164 + y, 12, 7);
-      // Tiny stubby dino arms resting up
-      box('#f7cf3a', cx - 68, 148 + y, 18, 22);
-      box('#f7cf3a', cx + 50, 148 + y, 18, 22);
-      box('#fff4cc', cx - 66, 166 + y, 5, 5);
-      box('#fff4cc', cx + 61, 166 + y, 5, 5);
-      // Round big yellow head & snout cheeks
-      box('#e5b822', cx - 42, 46 + y, 84, 74);
-      box('#f9d648', cx - 38, 44 + y, 76, 72);
-      box('#f9d648', cx - 46, 76 + y, 92, 34); // chubby cheeks!
-      // Cute tiny orange dino crest / ears on top
-      box('#f08a24', cx - 6, 32 + y, 12, 14);
-      box('#f08a24', cx - 22, 38 + y, 10, 10);
-      box('#f08a24', cx + 12, 38 + y, 10, 10);
-      // Rosy blush spots
-      box('#f48b78', cx - 38, 90 + y, 11, 6);
-      box('#f48b78', cx + 27, 90 + y, 11, 6);
-      // Dino expressions
-      const ey = 74 + y;
-      if (expr === 'happy') {
-        box('#2b2116', cx - 26, ey + 2, 16, 4);
-        box('#2b2116', cx - 23, ey - 1, 10, 3);
-        box('#2b2116', cx + 10, ey + 2, 16, 4);
-        box('#2b2116', cx + 13, ey - 1, 10, 3);
-        box('#a83b2d', cx - 14, ey + 20, 28, 11);
-        box('#f2857a', cx - 8, ey + 25, 16, 6);
-        box('#fff9e6', cx - 11, ey + 20, 5, 4);
-        box('#fff9e6', cx + 6, ey + 20, 5, 4);
-      } else if (expr === 'impressed') {
-        box('#241d15', cx - 25, ey - 4, 14, 14);
-        box('#ffffff', cx - 23, ey - 2, 5, 5);
-        box('#fff59e', cx - 16, ey + 4, 3, 3);
-        box('#241d15', cx + 11, ey - 4, 14, 14);
-        box('#ffffff', cx + 13, ey - 2, 5, 5);
-        box('#fff59e', cx + 20, ey + 4, 3, 3);
-        box('#a83b2d', cx - 10, ey + 19, 20, 14);
-        box('#f2857a', cx - 6, ey + 25, 12, 6);
+      // Left arm akimbo (叉腰)
+      box('#d8ae3e', cx - 88, 108 + y, 36, 18);
+      box('#efd060', cx - 84, 106 + y, 32, 16);
+      box('#d8ae3e', cx - 94, 120 + y, 18, 28);
+      box('#efd060', cx - 90, 120 + y, 14, 24);
+      box('#efd060', cx - 84, 140 + y, 26, 14);
+      // Right arm extended sideways pointing! (droops slightly when tired/displeased)
+      const ptY = (expr === 'tired' || expr === 'displeased') ? 10 : 0;
+      box('#d8ae3e', cx + 52, 114 + y + ptY, 36, 16);
+      box('#efd060', cx + 50, 111 + y + ptY, 36, 15);
+      box('#efd060', cx + 80, 102 + y + ptY, 22, 16);
+      // Dark charcoal pointing hand (☞)
+      box('#302a24', cx + 98, 96 + y + ptY, 16, 18);
+      box('#4c433a', cx + 100, 98 + y + ptY, 12, 14);
+      box('#2c2620', cx + 108, 103 + y + ptY, 5, 2);
+      box('#2c2620', cx + 108, 108 + y + ptY, 5, 2);
+      // Extended pointing index finger!
+      box('#302a24', cx + 112, 95 + y + ptY, 22, 8);
+      box('#544a40', cx + 112, 96 + y + ptY, 20, 5);
+      box('#6e6256', cx + 114, 96 + y + ptY, 14, 2);
+
+      // Smooth seamless pear/teardrop yellow body silhouette (no neck, no hair, no spikes!)
+      const layers = [
+        [36, 30], [42, 44], [50, 54], [64, 66], [78, 84],
+        [94, 104], [110, 120], [136, 128], [166, 118]
+      ];
+      for (let i = 0; i < layers.length; i++) {
+        const [ly, lw] = layers[i];
+        const lh = (i + 1 < layers.length ? layers[i + 1][0] - ly : 26) + 2;
+        box('#d4a93b', cx - lw / 2 - 2, ly + y, lw + 4, lh);
+        box('#efd060', cx - lw / 2, ly + y, lw, lh);
+      }
+      // Top dome warm highlight
+      box('#fae58e', cx - 14, 40 + y, 24, 10);
+      box('#fae58e', cx - 22, 50 + y, 16, 14);
+      // Big pale cream oval belly patch!
+      for (const [by, bw, bh, bc] of [
+        [110, 52, 10, '#f5e8ca'], [120, 70, 14, '#f7edd5'],
+        [134, 80, 26, '#f9f1de'], [160, 68, 14, '#f7edd5'], [174, 48, 10, '#f5e8ca']
+      ]) box(bc, cx - bw / 2, by + y, bw, bh);
+      // Left dark hand tucked onto hip
+      box('#302a24', cx - 68, 140 + y, 15, 14);
+      box('#4c433a', cx - 66, 142 + y, 11, 10);
+
+      // Iconic high-set meme expressions!
+      const ey = 54 + y;
+      if (expr === 'happy' || expr === 'impressed') {
+        // Exact roaring pointing-laugh face: upturned crescent eyes + HUGE open mouth + white teeth!
+        box('#1c1611', cx - 22, ey + 2, 14, 3);
+        box('#1c1611', cx - 19, ey - 1, 9, 3);
+        box('#1c1611', cx + 8, ey + 2, 14, 3);
+        box('#1c1611', cx + 10, ey - 1, 9, 3);
+        // Giant open laughing mouth
+        box('#361414', cx - 15, ey + 10, 30, 20);
+        box('#361414', cx - 11, ey + 28, 22, 6);
+        box('#ffffff', cx - 13, ey + 11, 26, 4); // bright upper teeth
+        box('#9e4047', cx - 8, ey + 22, 16, 6); // tongue
+        box('#f2efe6', cx - 9, ey + 28, 18, 3); // lower teeth
+        if (expr === 'impressed') {
+          for (const [sx, sy] of [[cx - 34, ey - 6], [cx + 34, ey - 4], [cx + 126, 84 + y]]) {
+            box('#fff59d', sx, sy - 4, 2, 10);
+            box('#fff59d', sx - 4, sy, 10, 2);
+          }
+        }
       } else if (expr === 'pressure') {
-        box('#8a5210', cx - 28, ey - 7, 18, 4);
-        box('#8a5210', cx - 12, ey - 4, 6, 3);
-        box('#8a5210', cx + 10, ey - 7, 18, 4);
-        box('#8a5210', cx + 6, ey - 4, 6, 3);
-        box('#241d15', cx - 24, ey + 1, 12, 7);
-        box('#241d15', cx + 12, ey + 1, 12, 7);
-        box('#6e3a1f', cx - 12, ey + 23, 24, 4);
+        // Slanted angry accusing eyes + bared-teeth shout
+        box('#1c1611', cx - 22, ey - 2, 15, 4);
+        box('#1c1611', cx - 10, ey + 1, 6, 3);
+        box('#1c1611', cx + 7, ey - 2, 15, 4);
+        box('#1c1611', cx + 4, ey + 1, 6, 3);
+        box('#1c1611', cx - 18, ey + 4, 9, 5);
+        box('#1c1611', cx + 9, ey + 4, 9, 5);
+        box('#361414', cx - 14, ey + 15, 28, 12);
+        box('#ffffff', cx - 12, ey + 16, 24, 4);
+        box('#ffffff', cx - 12, ey + 22, 24, 4);
       } else if (expr === 'displeased') {
-        box('#2c221444', cx - 38, 44 + y, 76, 26);
-        box('#241d15', cx - 24, ey + 2, 14, 4);
-        box('#241d15', cx + 10, ey + 2, 14, 4);
-        box('#6e3a1f', cx - 10, ey + 24, 20, 3);
-        box('#7ec8e3', cx + 38, ey - 8, 5, 12);
+        box('#2b201244', cx - 28, 36 + y, 56, 26);
+        box('#1c1611', cx - 17, ey + 3, 7, 6);
+        box('#1c1611', cx + 10, ey + 3, 7, 6);
+        box('#5e3820', cx - 10, ey + 19, 20, 3);
+        box('#7ec8e3', cx + 26, ey - 4, 5, 11);
       } else if (expr === 'tired') {
-        box('#c9923a', cx - 25, ey + 7, 14, 4);
-        box('#c9923a', cx + 11, ey + 7, 14, 4);
-        box('#241d15', cx - 24, ey + 3, 14, 4);
-        box('#241d15', cx + 10, ey + 3, 14, 4);
-        box('#804724', cx - 7, ey + 23, 14, 4);
+        box('#c49830', cx - 20, ey + 7, 13, 3);
+        box('#c49830', cx + 7, ey + 7, 13, 3);
+        box('#1c1611', cx - 20, ey + 4, 13, 3);
+        box('#1c1611', cx + 7, ey + 4, 13, 3);
+        box('#5e3820', cx - 7, ey + 18, 14, 4);
       } else {
-        // detail: cute nerdy glasses perched on yellow dino!
-        box('#241d15', cx - 23, ey, 11, 10);
-        box('#ffffff', cx - 21, ey + 2, 3, 3);
-        box('#241d15', cx + 12, ey, 11, 10);
-        box('#ffffff', cx + 14, ey + 2, 3, 3);
-        box('#6e3a1f', cx - 9, ey + 22, 18, 4);
-        ctx.strokeStyle = '#2d241c';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(cx - 28, ey - 3, 20, 15);
-        ctx.strokeRect(cx + 8, ey - 3, 20, 15);
-        box('#2d241c', cx - 8, ey + 3, 16, 2);
+        // detail: Iconic smug squinting laugh so 奶蛙 is immediately recognizable!
+        box('#1c1611', cx - 21, ey + 2, 14, 3);
+        box('#1c1611', cx - 18, ey, 8, 2);
+        box('#1c1611', cx + 7, ey + 2, 14, 3);
+        box('#1c1611', cx + 10, ey, 8, 2);
+        box('#361414', cx - 14, ey + 11, 28, 15);
+        box('#ffffff', cx - 12, ey + 12, 24, 4);
+        box('#9e4047', cx - 7, ey + 20, 14, 5);
+        box('#f2efe6', cx - 8, ey + 24, 16, 2);
       }
-    } else if (charId === 'interview_king') {
-      // 墨镜面霸大佬: Slick pompadour + pitch-black shades + black trench + gold chain!
+    } else if (charId === 'jianguo') {
+      // 紫薯建国: Bald muscular purple ribbed-chin uncle in earthy olive-green dad shirt!
       const y = leanY;
-      // Wide dramatic black trench coat & popped collar
-      box('#14161a', cx - 64, 124 + y, 128, 70);
-      box('#22262e', cx - 58, 122 + y, 116, 70);
-      box('#14161a', cx - 26, 114 + y, 14, 34); // popped collar left
-      box('#14161a', cx + 12, 114 + y, 14, 34); // popped collar right
-      box('#2d3138', cx - 14, 124 + y, 28, 56); // black turtleneck
-      // Chunky gold chain!
-      box('#e5b93d', cx - 16, 138 + y, 32, 5);
-      box('#f7da6e', cx - 12, 143 + y, 24, 5);
-      box('#e5b93d', cx - 6, 148 + y, 12, 5);
-      // Neck & chiseled head
-      box('#c7936e', cx - 12, 110 + y, 24, 18);
-      box('#dea780', cx - 32, 52 + y, 64, 62);
-      box('#ce9670', cx - 30, 100 + y, 60, 14);
-      box('#d39c76', cx - 38, 76 + y, 6, 16);
-      box('#d39c76', cx + 32, 76 + y, 6, 16);
-      // Glossy slicked-back pompadour hair
-      box('#15171c', cx - 38, 34 + y, 76, 26);
-      box('#15171c', cx - 32, 26 + y, 56, 12);
-      box('#4c5463', cx - 24, 32 + y, 36, 4); // hair shine
-      box('#15171c', cx - 38, 50 + y, 8, 24);
-      box('#15171c', cx + 30, 50 + y, 8, 24);
-      const ey = 76 + y;
-      // Signature sunglasses (slightly lowered on impressed!)
-      const shOff = expr === 'impressed' ? 7 : 0;
-      if (expr === 'impressed') {
-        box('#1f1d1b', cx - 20, ey - 3, 10, 8);
-        box('#ffffff', cx - 18, ey - 1, 4, 4);
-        box('#1f1d1b', cx + 10, ey - 3, 10, 8);
-        box('#ffffff', cx + 12, ey - 1, 4, 4);
+      // Broad muscular shoulders in olive-green collared button-up shirt
+      box('#3e3f23', cx - 68, 122 + y, 136, 72);
+      box('#575833', cx - 64, 120 + y, 128, 72);
+      box('#6a6b41', cx - 58, 122 + y, 42, 10);
+      box('#6a6b41', cx + 16, 122 + y, 42, 10);
+      // Button placket & buttons
+      box('#454627', cx - 3, 128 + y, 6, 62);
+      for (const by of [136, 152, 168]) box('#262717', cx - 1, by + y, 3, 3);
+      // Chest pocket & pen
+      box('#474829', cx + 22, 146 + y, 22, 22);
+      box('#5f6039', cx + 24, 148 + y, 18, 18);
+      box('#c7d1db', cx + 36, 140 + y, 3, 10);
+      // Turned-down dad shirt collar
+      box('#3d3e22', cx - 26, 116 + y, 52, 14);
+      box('#67683e', cx - 24, 118 + y, 20, 14);
+      box('#67683e', cx + 4, 118 + y, 20, 14);
+      box('#5a466b', cx - 6, 120 + y, 12, 10); // purple collar V-opening
+      // Thick muscular purple neck
+      box('#6e5782', cx - 16, 104 + y, 32, 20);
+      box('#856c99', cx - 12, 104 + y, 24, 18);
+
+      // Bald iconic purple head & heavy square jaw
+      box('#775f8a', cx - 24, 34 + y, 48, 8);
+      box('#8f75a3', cx - 32, 42 + y, 64, 20);
+      box('#8f75a3', cx - 35, 60 + y, 70, 34);
+      box('#7d6491', cx - 31, 90 + y, 62, 22);
+      box('#725a85', cx - 23, 110 + y, 46, 8);
+      // Shiny bald crown highlight!
+      box('#b59dc9', cx - 16, 38 + y, 28, 7);
+      box('#cab4dc', cx - 10, 40 + y, 14, 4);
+      // Purple ears
+      box('#7c638f', cx - 41, 70 + y, 7, 17);
+      box('#7c638f', cx + 34, 70 + y, 7, 17);
+      // Heavy brow ridge & cheekbone contour
+      box('#68507a', cx - 31, 61 + y, 62, 6);
+      box('#775e8a', cx - 8, 69 + y, 16, 16); // broad titan nose bridge
+      box('#624b73', cx - 10, 81 + y, 20, 5); // wide nostrils shadow
+
+      // THE ICONIC VERTICAL RIBBED CHIN GROOVES (紫薯搓衣板下巴!)
+      for (let gx = -20; gx <= 18; gx += 6) {
+        box('#4f3b5e', cx + gx, 96 + y, 2, 18);
+        box('#a28ab5', cx + gx + 2, 97 + y, 3, 15);
       }
-      box('#0c0e12', cx - 31, ey - 2 + shOff, 27, 13);
-      box('#0c0e12', cx + 4, ey - 2 + shOff, 27, 13);
-      box('#e5b93d', cx - 4, ey + 2 + shOff, 8, 3); // gold nose bridge
-      // Glint on sunglasses
-      const glint = expr === 'pressure' ? '#ff7c66cc' : '#ffffffaa';
-      box(glint, cx - 26, ey + shOff, 5, 9);
-      box(glint, cx + 9, ey + shOff, 5, 9);
-      // Brows & mouth
-      if (expr === 'pressure' || expr === 'displeased') {
-        box('#15171c', cx - 28, ey - 9, 20, 4);
-        box('#15171c', cx + 8, ey - 9, 20, 4);
-        box('#5e3529', cx - 12, ey + 24, 24, 3);
-      } else if (expr === 'happy' || expr === 'impressed') {
-        box('#693a2e', cx - 10, ey + 21, 22, 4);
-        box('#ffffff', cx - 6, ey + 22, 14, 2);
-        box('#693a2e', cx + 10, ey + 19, 5, 3); // confident smirk!
+
+      // Expressions
+      const ey = 69 + y;
+      if (expr === 'happy') {
+        box('#1f1826', cx - 22, ey + 2, 12, 3);
+        box('#1f1826', cx - 19, ey, 7, 2);
+        box('#1f1826', cx + 10, ey + 2, 12, 3);
+        box('#1f1826', cx + 12, ey, 7, 2);
+        box('#4d385c', cx - 12, ey + 21, 24, 3);
+        box('#4d385c', cx - 14, ey + 19, 4, 3);
+        box('#4d385c', cx + 10, ey + 19, 4, 3);
+      } else if (expr === 'impressed') {
+        box('#1f1826', cx - 22, ey - 1, 11, 8);
+        box('#f5edff', cx - 20, ey + 1, 4, 4);
+        box('#1f1826', cx + 11, ey - 1, 11, 8);
+        box('#f5edff', cx + 13, ey + 1, 4, 4);
+        box('#4d385c', cx - 13, ey + 20, 26, 6);
+        box('#f7f2fc', cx - 11, ey + 21, 22, 3);
+      } else if (expr === 'pressure') {
+        box('#4a3759', cx - 26, ey - 6, 20, 5);
+        box('#4a3759', cx + 6, ey - 6, 20, 5);
+        box('#1f1826', cx - 20, ey + 1, 10, 6);
+        box('#ffdf78', cx - 17, ey + 2, 4, 3); // intense glint
+        box('#1f1826', cx + 10, ey + 1, 10, 6);
+        box('#ffdf78', cx + 13, ey + 2, 4, 3);
+        box('#4d385c', cx - 13, ey + 22, 26, 3);
+      } else if (expr === 'displeased') {
+        box('#24182e66', cx - 34, 42 + y, 68, 28);
+        box('#1f1826', cx - 20, ey + 2, 11, 4);
+        box('#1f1826', cx + 9, ey + 2, 11, 4);
+        box('#4d385c', cx - 12, ey + 23, 24, 3);
+        box('#4d385c', cx - 14, ey + 25, 4, 3);
+        box('#4d385c', cx + 10, ey + 25, 4, 3);
       } else if (expr === 'tired') {
-        box('#7c4c3e', cx - 8, ey + 23, 16, 3);
+        box('#5b466b', cx - 22, ey + 6, 13, 4);
+        box('#5b466b', cx + 9, ey + 6, 13, 4);
+        box('#1f1826', cx - 21, ey + 3, 12, 3);
+        box('#1f1826', cx + 9, ey + 3, 12, 3);
+        box('#4d385c', cx - 9, ey + 22, 18, 3);
         box('#9bc0cc', cx + 38, ey - 6, 4, 10);
       } else {
-        box('#693a2e', cx - 10, ey + 22, 20, 3);
+        // detail: Iconic stoic deadpan family-portrait stare!
+        box('#1f1826', cx - 21, ey + 1, 10, 6);
+        box('#e9dff2', cx - 19, ey + 2, 3, 3);
+        box('#1f1826', cx + 11, ey + 1, 10, 6);
+        box('#e9dff2', cx + 13, ey + 2, 3, 3);
+        box('#4d385c', cx - 12, ey + 22, 24, 3);
+      }
+
+      // Raised purple finger-snap hand on pressure / impressed!
+      if (expr === 'pressure' || expr === 'impressed') {
+        box('#735b87', cx + 70, 124 + y, 22, 28);
+        box('#9479ab', cx + 72, 126 + y, 18, 24);
+        box('#9479ab', cx + 76, 116 + y, 7, 12); // thumb/finger snap pose
+        box('#9479ab', cx + 83, 118 + y, 6, 10);
+        // Golden snap sparks!
+        box('#ffe675', cx + 78, 104 + y, 3, 10);
+        box('#ffe675', cx + 70, 109 + y, 19, 3);
+        box('#ff8866', cx + 90, 106 + y, 4, 4);
       }
     } else if (charId === 'cat_boss') {
       // 招财橘猫总监: Chubby ginger tabby cat in a suit + crooked red tie!
@@ -5398,8 +5465,8 @@ function paintInterviewScene(targetCanvas, opts = {}) {
     box('#b8ae8e', 204, 222, 60, 3);
     box('#b8ae8e', 204, 230, 52, 3);
     box('#2e4a38', 296, 206, 6, 30);
-    // Right prop: Thermos for interview_king, latte for cafe, energy can for night, mug otherwise
-    if (charId === 'interview_king' && !hideChar) {
+    // Right prop: Thermos for jianguo, latte for cafe, energy can for night, mug otherwise
+    if (charId === 'jianguo' && !hideChar) {
       box('#9aa3ad', 370, 174, 20, 44);
       box('#cfd7e0', 373, 178, 5, 36);
       box('#2a2f36', 369, 170, 22, 6);
@@ -6114,7 +6181,7 @@ if (isDesignerMode) {
     charId: 'random',
     bgId: 'random',
     galleryExpr: 'detail',
-    galleryChar: 'yellow_dino',
+    galleryChar: 'naiwa',
     galleryBg: 'video_call',
     schoolIdx: 5, // 985
     majorIdx: 0,  // 计算机科学与技术

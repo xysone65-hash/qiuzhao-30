@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc10">
+<meta name="game-build" content="gameplay-rc11">
 <style>
 :root {
   --ink: #262c22;
@@ -501,7 +501,7 @@ dialog.arena-modal{width:min(760px,calc(100% - 28px))}
 .privacy-list{margin:8px 0 12px;padding-left:20px;font-size:15px;color:#3d4433}
 .privacy-list li{margin:4px 0}
 .privacy-state{margin:0 0 10px;padding:6px 9px;background:#ece5c5;border-left:3px solid #597246;font-size:14px;color:#314229}
-.designer-fab{position:fixed;z-index:900;top:12px;left:14px;padding:6px 12px;min-height:36px;border:2px solid #e8dbad;box-shadow:3px 3px #141d15;background:#6d3b1e;color:#fff4d8;font-size:14px}
+.designer-fab{padding:5px 10px;min-height:34px;border:2px solid #e8dbad;box-shadow:2px 2px #1c271e;background:#6d3b1e;color:#fff4d8;font-size:14px;white-space:nowrap}
 .designer-fab:hover{background:#844825}
 dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
 .designer-dialog .board-head{background:#344834;color:var(--cream)}
@@ -523,7 +523,55 @@ dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh
 .d-card{padding:8px 10px;border:1px solid #8f8865;background:#f6edd2;display:grid;gap:4px}
 .d-card strong{font-size:15px;font-weight:400}
 .d-card small{font-size:12px;color:#555a45;line-height:1.4}
-@media (max-width:640px){.d-grid,.d-card-grid{grid-template-columns:1fr}.arena-modal .card-hand{grid-template-columns:1fr}}
+.vn-stage{position:fixed;inset:0;z-index:500;background:#18211a;color:var(--cream);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.vn-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:10px clamp(12px,3vw,28px);background:#1f2a21;border-bottom:2px solid #4d5d46}
+.vn-top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vn-title{font-size:18px;color:var(--lime);font-weight:400;margin:0}
+.vn-act{padding:2px 8px;font-size:13px;background:#2e3e30;border:1px solid #708262;color:#e6e0c2}
+.vn-scout-pill{padding:2px 8px;font-size:12px;background:#2f4729;border:1px solid #88a962;color:#e3f1b5}
+.vn-meter-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:210px;max-width:360px}
+.vn-meter-label{font-size:13px;white-space:nowrap;color:#eae2c4}
+.vn-bar{position:relative;flex:1;height:14px;background:#354033;border:1px solid #96a47e;overflow:hidden}
+.vn-bar-fill{height:100%;background:#79aa57;transition:width .38s ease}
+.vn-bar-fill.pass{background:#a5d66b}
+.vn-bar-mark{position:absolute;top:0;bottom:0;width:2px;background:#fff4d8;z-index:2}
+.vn-delta{padding:1px 7px;font-size:13px;border:1px solid currentColor;white-space:nowrap;animation:vn-pop .32s ease-out}
+.vn-delta.good{color:#d9f29b;background:#2b4725}
+.vn-delta.bad{color:#ffc2b8;background:#5b231e}
+@keyframes vn-pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.vn-top-tools{display:flex;align-items:center;gap:8px}
+.vn-top-btn{padding:4px 10px;font-size:13px;border:1px solid #9a9474;background:#28352a;color:var(--cream)}
+.vn-top-btn:hover{background:#3a4b3c}
+.vn-scene{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#354638 0%,#18211a 78%);padding:10px 14px}
+.vn-frame{position:relative;width:min(100%,860px);height:100%;max-height:460px;display:grid;place-items:center}
+.vn-canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;border:3px solid #4b5a45;box-shadow:0 12px 38px #0a100ba8;background:#273329}
+.vn-choices{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(calc(100% - 20px),720px);display:grid;gap:7px;z-index:4;max-height:calc(100% - 16px);overflow-y:auto;padding:4px}
+.vn-choice{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 14px;border:2px solid #e8dbad;background:#1e2920eb;color:var(--cream);box-shadow:3px 3px #0e140f;font-size:15px;line-height:1.4;transition:background .12s,transform .1s}
+.vn-choice:hover:not(:disabled){background:#324831f5;border-color:var(--lime);transform:translateX(3px)}
+.vn-choice.is-trump{border-color:#efd07b;background:#352c18f0;color:#fff4d2}
+.vn-choice.is-trump:hover:not(:disabled){background:#4d3e1ef5;border-color:#ffe598}
+.vn-choice-main{min-width:0;flex:1}
+.vn-choice-tag{display:inline-block;margin-right:7px;padding:1px 6px;font-size:12px;border:1px solid currentColor;vertical-align:1px}
+.vn-choice-tag.t-steady{color:#bfe3a8;background:#263e27}
+.vn-choice-tag.t-bold{color:#ffcaa6;background:#4b2b1d}
+.vn-choice-tag.t-wild{color:#e7c0ff;background:#3c234b}
+.vn-choice-tag.t-trump{color:#ffe69b;background:#594010}
+.vn-choice-intel{flex-shrink:0;font-size:12px;padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
+.vn-choice-intel.good{color:#d3f09c;background:#274423}
+.vn-choice-intel.warn{color:#ffbcb2;background:#57231e}
+.vn-dialog-wrap{position:relative;padding:18px clamp(14px,4vw,44px) 16px;background:linear-gradient(180deg,#18211a 0%,#141c16 100%);border-top:2px solid #4d5d46}
+.vn-dialog-box{position:relative;max-width:860px;margin:0 auto;min-height:122px;padding:22px 18px 14px;background:#222d24f5;border:2px solid #e8dbad;box-shadow:5px 5px #0d130e;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.vn-dialog-box.is-me{border-color:var(--lime);background:#263626f5}
+.vn-dialog-box.is-narration{border-color:#b6b292;background:#1c241ef5}
+.vn-nameplate{position:absolute;top:-15px;left:14px;padding:3px 12px;font-size:15px;border:2px solid var(--ink);background:var(--lime);color:#20301b;box-shadow:2px 2px #101711}
+.vn-dialog-box.is-me .vn-nameplate{background:#fff4d8;color:var(--ink)}
+.vn-dialog-box.is-narration .vn-nameplate{background:#485346;color:#ece5c8;border-color:#b6b292}
+.vn-text{margin:0;font-size:17px;line-height:1.62;color:var(--cream);min-height:3.1em;white-space:pre-line}
+.vn-dialog-box.is-narration .vn-text{color:#dcd8be;font-style:italic}
+.vn-dialog-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#b8c79d}
+.vn-next-cue{color:var(--lime);animation:vn-blink 1.1s ease-in-out infinite}
+@keyframes vn-blink{0%,100%{opacity:1}50%{opacity:.45}}
+@media (max-width:640px){.d-grid,.d-card-grid{grid-template-columns:1fr}.arena-modal .card-hand{grid-template-columns:1fr}.vn-choice{flex-direction:column;gap:4px;padding:8px 11px;font-size:14px}.vn-text{font-size:15px}.vn-dialog-box{min-height:108px;padding:18px 13px 11px}}
 @media (max-width:480px){.apply-mode-bar,.day-choices{grid-template-columns:1fr}.tracker-table th:nth-child(2),.tracker-table td:nth-child(2){display:none}}
 </style>
 
@@ -1065,8 +1113,42 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </section>
   </section>
 </main>
-<button id="designer-fab" class="designer-fab" type="button" hidden="">🛠️ 策划试玩台</button>
+<section id="interview-stage" class="vn-stage" aria-label="面试剧情场景" hidden="">
+  <header class="vn-top">
+    <div class="vn-top-left">
+      <h2 id="vn-title" class="vn-title"></h2>
+      <span id="vn-act" class="vn-act">第 1 / 3 幕</span>
+      <span id="vn-scout" class="vn-scout-pill" hidden=""></span>
+    </div>
+    <div class="vn-meter-wrap">
+      <span id="vn-meter-label" class="vn-meter-label">满意度 40 / 70</span>
+      <div class="vn-bar"><div id="vn-bar-fill" class="vn-bar-fill"></div><span id="vn-bar-mark" class="vn-bar-mark"></span></div>
+      <span id="vn-delta" class="vn-delta" hidden=""></span>
+    </div>
+    <div class="vn-top-tools">
+      <button id="vn-designer-btn" type="button" class="vn-top-btn" hidden="">🛠️ 试玩台</button>
+      <button id="vn-quit" type="button" class="vn-top-btn">放弃面试</button>
+    </div>
+  </header>
+  <div class="vn-scene">
+    <div class="vn-frame">
+      <canvas id="vn-canvas" class="vn-canvas" width="480" height="260" aria-hidden="true"></canvas>
+      <div id="vn-choices" class="vn-choices" hidden=""></div>
+    </div>
+  </div>
+  <div class="vn-dialog-wrap">
+    <div id="vn-dialog-box" class="vn-dialog-box" role="button" tabindex="0" aria-label="推进对话">
+      <span id="vn-nameplate" class="vn-nameplate">面试官</span>
+      <p id="vn-text" class="vn-text"></p>
+      <div class="vn-dialog-foot">
+        <span id="vn-subhint">点击对话框推进剧情</span>
+        <span id="vn-next-cue" class="vn-next-cue">▼ 点击继续</span>
+      </div>
+    </div>
+  </div>
+</section>
 <div class="utility-dock">
+  <button id="designer-fab" class="designer-fab" type="button" hidden="">🛠️ 策划试玩台</button>
   <button id="privacy-toggle" class="privacy-toggle" type="button">隐私设置</button>
   <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">♪ 开启声音</button>
 </div>
@@ -4433,7 +4515,23 @@ function initInterviewBattle(application, job, stage) {
   const questions = buildInterviewQuestions(job, stage, relevantIntern, application.index);
   const moods = pickRoundMoods(style);
   const firstMood = interviewMoods[moods[0]];
+  const openingBeats = [
+    {
+      speaker: '旁白',
+      kind: 'narration',
+      expr: moods[0],
+      text: `你推开${job.name}面试间的玻璃门坐下。${firstMood.cue}${application.focused ? ' 对方瞥见你针对岗位精心改过的简历，态度明显温和了几分。' : ''}`
+    },
+    {
+      speaker: `${job.name} · 面试官`,
+      kind: 'boss',
+      expr: moods[0],
+      text: questions[0].q,
+      showChoices: true
+    }
+  ];
   return {
+    vn: true,
     round: 0,
     totalRounds: 3,
     target,
@@ -4444,15 +4542,10 @@ function initInterviewBattle(application, job, stage) {
     lastDelta: 0,
     proved: false,
     checked: false,
-    awaitingNext: false,
     finished: false,
     questions,
-    log: [{
-      who: 'boss',
-      role: `${job.name}面试官 · ${questions[0].roundTitle}`,
-      mood: `${firstMood.label} · ${firstMood.cue}`,
-      text: questions[0].q
-    }]
+    script: openingBeats,
+    cursor: 0
   };
 }
 
@@ -4500,10 +4593,208 @@ function resolveStyleRoll(choiceType, style, mood) {
   return { winChance:1, winDelta:7, loseDelta:0, noteType:'warn' };
 }
 
+let vnTypeTimer = null;
+let vnFullText = '';
+let vnCharIdx = 0;
+
+function closeVnStage() {
+  clearTimeout(vnTypeTimer);
+  vnTypeTimer = null;
+  $('interview-stage').hidden = true;
+}
+
+function paintInterviewScene(style, expr) {
+  const canvas = $('vn-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+  // Warm office room wall & lighting
+  box('#d7cfa9', 0, 0, 480, 178);
+  box('#c7be95', 0, 146, 480, 32);
+  box('#787255', 0, 176, 480, 3);
+
+  // Frosted window on left with afternoon sunbeams
+  box('#5b6754', 18, 18, 128, 118);
+  box('#dfebd2', 22, 22, 120, 110);
+  for (let y = 26; y < 130; y += 9) box('#c9d9bc', 22, y, 120, 3);
+  box('#f6f3d855', 22, 22, 120, 46);
+  box('#6d7962', 80, 22, 4, 110);
+  // Potted plant on windowsill
+  box('#8f5a3e', 34, 118, 22, 18);
+  box('#4a6e43', 31, 102, 28, 16);
+  box('#668c53', 36, 94, 18, 12);
+  box('#395636', 42, 106, 6, 12);
+
+  // Whiteboard on right with tiny org/chart scribbles
+  box('#707560', 332, 24, 128, 96);
+  box('#f5f2e1', 336, 28, 120, 88);
+  box('#8ba678', 346, 42, 34, 6);
+  box('#c97a5b', 346, 56, 56, 4);
+  box('#6c8499', 346, 68, 42, 4);
+  box('#9fb382', 402, 74, 10, 28);
+  box('#d49e6a', 416, 64, 10, 38);
+  box('#6b8868', 430, 52, 10, 50);
+  box('#585c4b', 336, 114, 120, 4);
+
+  // Atmospheric mood aura behind interviewer
+  if (expr === 'impressed') {
+    box('#e7f3a655', 165, 24, 150, 146);
+    for (const [sx, sy] of [[176,42],[302,38],[168,94],[312,86]]) {
+      box('#fff3a8', sx, sy-4, 2, 10);
+      box('#fff3a8', sx-4, sy, 10, 2);
+    }
+  } else if (expr === 'happy') {
+    box('#dcebb440', 175, 32, 130, 136);
+  } else if (expr === 'pressure' || expr === 'displeased') {
+    box('#281f2438', 0, 0, 480, 178);
+    if (expr === 'displeased') {
+      for (let i = 0; i < 6; i++) box('#2c334088', 194 + i * 16, 20, 6, 22);
+    }
+  } else if (expr === 'tired') {
+    box('#3d433828', 0, 0, 480, 178);
+  }
+
+  // Interviewer outfit palette by company style
+  const outfits = {
+    wolf: { coat:'#2d3238', shade:'#1e2226', shirt:'#e9e5d5', tie:'#a64a38', hair:'#23211e', glasses:false },
+    strict: { coat:'#2c3d36', shade:'#1f2c27', shirt:'#f5f1e4', tie:'#466957', hair:'#2b2722', glasses:true },
+    creative: { coat:'#8a563d', shade:'#673f2c', shirt:'#f7ecd2', tie:'#c9a857', hair:'#3e2e24', glasses:true },
+    pragmatic: { coat:'#485d50', shade:'#34453b', shirt:'#f3ebd4', tie:'#7b8d63', hair:'#2c2824', glasses:false }
+  };
+  const o = outfits[style] || outfits.pragmatic;
+  const cx = 240;
+  const leanY = expr === 'impressed' ? 4 : expr === 'detail' ? 2 : 0;
+
+  // Shoulders & torso
+  box(o.shade, cx - 56, 128 + leanY, 112, 62);
+  box(o.coat, cx - 52, 126 + leanY, 104, 62);
+  box(o.shirt, cx - 16, 126 + leanY, 32, 54);
+  box(o.tie, cx - 4, 134 + leanY, 8, 42);
+  // Collar lapels
+  box(o.shade, cx - 26, 126 + leanY, 12, 30);
+  box(o.shade, cx + 14, 126 + leanY, 12, 30);
+
+  // Neck & Head
+  box('#c79672', cx - 12, 112 + leanY, 24, 18);
+  box('#dfa982', cx - 32, 54 + leanY, 64, 64);
+  box('#cf9973', cx - 32, 102 + leanY, 64, 16);
+  // Ears
+  box('#d49e78', cx - 38, 76 + leanY, 6, 16);
+  box('#d49e78', cx + 32, 76 + leanY, 6, 16);
+
+  // Hair
+  box(o.hair, cx - 36, 40 + leanY, 72, 26);
+  box(o.hair, cx - 38, 52 + leanY, 8, 28);
+  box(o.hair, cx + 30, 52 + leanY, 8, 28);
+  box('#ffffff18', cx - 22, 46 + leanY, 36, 4);
+
+  // Facial Expressions
+  const ey = 78 + leanY;
+  if (expr === 'happy') {
+    // Curved smiling eyes
+    box('#26221e', cx - 22, ey + 2, 14, 3);
+    box('#26221e', cx - 20, ey, 10, 2);
+    box('#26221e', cx + 8, ey + 2, 14, 3);
+    box('#26221e', cx + 10, ey, 10, 2);
+    box('#c87664', cx - 26, ey + 10, 8, 4);
+    box('#c87664', cx + 18, ey + 10, 8, 4);
+    // Warm smile
+    box('#693d31', cx - 10, ey + 20, 20, 3);
+    box('#693d31', cx - 12, ey + 18, 4, 3);
+    box('#693d31', cx + 8, ey + 18, 4, 3);
+  } else if (expr === 'impressed') {
+    // Wide bright eyes with sparkle
+    box('#22201d', cx - 20, ey - 2, 10, 10);
+    box('#fffdf2', cx - 18, ey, 4, 4);
+    box('#22201d', cx + 10, ey - 2, 10, 10);
+    box('#fffdf2', cx + 12, ey, 4, 4);
+    // Raised eyebrows
+    box(o.hair, cx - 23, ey - 10, 14, 3);
+    box(o.hair, cx + 9, ey - 10, 14, 3);
+    // Grin
+    box('#693d31', cx - 12, ey + 19, 24, 7);
+    box('#fff7e6', cx - 10, ey + 20, 20, 3);
+  } else if (expr === 'pressure') {
+    // Stern V-brows & sharp eyes
+    box(o.hair, cx - 24, ey - 8, 16, 4);
+    box(o.hair, cx - 10, ey - 5, 6, 3);
+    box(o.hair, cx + 8, ey - 8, 16, 4);
+    box(o.hair, cx + 4, ey - 5, 6, 3);
+    box('#22201d', cx - 19, ey, 10, 6);
+    box('#22201d', cx + 9, ey, 10, 6);
+    box('#693d31', cx - 10, ey + 21, 20, 3);
+  } else if (expr === 'displeased') {
+    // Shadowed cold eyes & frown
+    box('#22201d55', cx - 32, 54 + leanY, 64, 24);
+    box(o.hair, cx - 24, ey - 6, 16, 4);
+    box(o.hair, cx + 8, ey - 6, 16, 4);
+    box('#22201d', cx - 18, ey + 1, 10, 5);
+    box('#22201d', cx + 8, ey + 1, 10, 5);
+    box('#693d31', cx - 10, ey + 23, 20, 3);
+    box('#693d31', cx - 12, ey + 25, 4, 3);
+    box('#693d31', cx + 8, ey + 25, 4, 3);
+  } else if (expr === 'tired') {
+    // Half-lidded sleepy eyes & dark circles
+    box('#b07e62', cx - 21, ey + 6, 14, 4);
+    box('#b07e62', cx + 7, ey + 6, 14, 4);
+    box('#22201d', cx - 20, ey + 2, 12, 4);
+    box('#22201d', cx + 8, ey + 2, 12, 4);
+    box(o.hair, cx - 22, ey - 6, 14, 3);
+    box(o.hair, cx + 8, ey - 6, 14, 3);
+    box('#7c4c3e', cx - 7, ey + 22, 14, 3);
+    // Sweat/sigh mark
+    box('#9bc0cc', cx + 38, ey - 10, 4, 10);
+  } else {
+    // detail / attentive
+    box(o.hair, cx - 22, ey - 7, 14, 3);
+    box(o.hair, cx + 8, ey - 7, 14, 3);
+    box('#22201d', cx - 18, ey, 9, 7);
+    box('#fffdf2', cx - 17, ey + 1, 2, 2);
+    box('#22201d', cx + 9, ey, 9, 7);
+    box('#fffdf2', cx + 10, ey + 1, 2, 2);
+    box('#6e4437', cx - 8, ey + 21, 16, 3);
+  }
+
+  // Glasses for strict / creative / detail
+  if (o.glasses || expr === 'detail') {
+    ctx.strokeStyle = '#252924';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 24, ey - 3, 18, 12);
+    ctx.strokeRect(cx + 6, ey - 3, 18, 12);
+    box('#252924', cx - 6, ey + 1, 12, 2);
+    if (expr === 'detail') box('#ffffffaa', cx - 21, ey - 1, 5, 3);
+  }
+
+  // Conference Desk Foreground
+  box('#5d4732', 0, 182, 480, 78);
+  box('#785d41', 0, 186, 480, 74);
+  box('#8d704f', 0, 186, 480, 5);
+  // Laptop on left of desk
+  box('#373d40', 46, 164, 78, 44);
+  box('#4f595e', 50, 168, 70, 36);
+  box('#2b3033', 38, 208, 94, 7);
+  // Resume & pen in center of desk
+  box('#f6ebc6', 194, 198, 92, 44);
+  box('#9e9474', 204, 206, 46, 3);
+  box('#b8ae8e', 204, 214, 68, 3);
+  box('#b8ae8e', 204, 222, 60, 3);
+  box('#b8ae8e', 204, 230, 52, 3);
+  box('#2e4a38', 296, 206, 6, 30);
+  // Coffee mug on right
+  box('#ede6cc', 368, 194, 24, 26);
+  box('#b8b094', 392, 200, 7, 14);
+  box('#4f3524', 371, 196, 18, 5);
+  if (expr !== 'tired') {
+    box('#ffffff55', 375, 182, 3, 9);
+    box('#ffffff44', 382, 178, 3, 11);
+  }
+}
+
 function playInterviewCard(choiceType) {
   if (!state.activeTask?.battle) return;
   const battle = state.activeTask.battle;
-  if (battle.finished || battle.awaitingNext) return;
+  if (battle.finished) return;
   const { application } = state.activeTask;
   const job = jobBy(application.id);
   const q = battle.questions[battle.round];
@@ -4512,7 +4803,6 @@ function playInterviewCard(choiceType) {
 
   analytics.action(state.day, 'interview_card_' + choiceType, application.id);
 
-  let myRole = '';
   let mySay = '';
   let reply = '';
   let delta = 0;
@@ -4524,14 +4814,11 @@ function playInterviewCard(choiceType) {
     battle.trumpUsed = true;
     battle.proved = true;
     if (trump.kind === 'coach') state.coachSpent = true;
-    myRole = `你 · 拍出底牌（${trump.title.replace(/^底牌 · /, '')}）`;
     mySay = trump.say;
     delta = trump.bonus + (packaged ? 3 : 0);
     reply = trump.reply;
   } else {
     const opt = q[choiceType];
-    const typeNames = { steady:'稳健型', bold:'激进型', wild:'整活型' };
-    myRole = `你 · ${typeNames[choiceType]}（${opt.title}）`;
     mySay = opt.say;
     if (opt.checksTerms) battle.checked = true;
     const roll = resolveStyleRoll(choiceType, battle.style, mood);
@@ -4540,7 +4827,7 @@ function playInterviewCard(choiceType) {
     bad = delta < 0;
     reply = won ? opt.win : opt.lose;
     if (opt.checksTerms && ['intern','bait'].includes(job.end)) {
-      reply += '（对方眼神略微闪烁，似乎不太愿意把口头承诺写进正式合同——你暗自记下了！）';
+      reply += '（对方眼神略微闪烁，似乎不太愿意把口头承诺写进正式合同——你暗自记下了。）';
     }
   }
 
@@ -4548,40 +4835,210 @@ function playInterviewCard(choiceType) {
   if (battle.lastDelta < 0 && delta >= 15) {
     delta += 5;
     comeback = true;
+    reply += '「刚才那轮还有点担心你，这一句直接把场子拉回来了！」';
   }
 
   battle.satisfaction = clamp(battle.satisfaction + delta, 0, 100);
   battle.lastDelta = delta;
-  battle.log.push({ who:'me', role:myRole, text:mySay });
-  battle.log.push({ who:'react', role:'面试官反应', text:reply, delta, bad, comeback });
+
+  const reactExpr = bad ? 'displeased' : (delta >= 22 || choiceType === 'trump') ? 'impressed' : 'happy';
+  const nextBeats = [
+    { speaker: '你', kind: 'me', expr: mood, text: mySay },
+    { speaker: `${job.name} · 面试官`, kind: 'boss', expr: reactExpr, text: reply, delta, comeback }
+  ];
 
   battle.round++;
   if (battle.satisfaction >= 100 || battle.round >= battle.totalRounds) {
     battle.finished = true;
-    battle.awaitingNext = false;
+    const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
+    nextBeats.push({
+      speaker: `${job.name} · 面试官`,
+      kind: 'boss',
+      expr: passed ? (battle.satisfaction >= battle.target + 14 ? 'impressed' : 'happy') : 'displeased',
+      text: passed
+        ? (battle.satisfaction >= battle.target + 14
+          ? '「今天聊完很有收获！我会给你强推评价，后续流程通知请留意邮箱。」'
+          : '「整体表现达到了我们的岗位要求，下一环节通知会发到你的邮箱。」')
+        : '「时间差不多了，今天先聊到这里，你先回去等后续通知吧。」（本轮最终满意度未达及格线）',
+      isVerdict: true,
+      passed
+    });
   } else {
-    battle.awaitingNext = true;
+    const nextQ = battle.questions[battle.round];
+    const nextMoodKey = battle.moods[battle.round];
+    const nextMood = interviewMoods[nextMoodKey];
+    const bridge = choiceType === 'trump'
+      ? '面试官合上你刚才展示的实绩材料，神色明显多了几分重视，顺势切入下一幕考验。'
+      : comeback
+      ? '刚才还略显僵硬的气氛一下子活络起来，面试官微微颔首，推进到下一轮。'
+      : bad
+      ? '会议室里的空气短暂凝固了两秒，面试官语气转冷，决定借下一题再观察你一次。'
+      : delta >= 20
+      ? '会议室气氛明显热络起来，面试官换了个更放松的坐姿，翻开下一页笔记。'
+      : '面试官在简历旁记了两笔，抬头切入了下一阶段的提问。';
+    nextBeats.push(
+      { speaker: '旁白', kind: 'narration', expr: nextMoodKey, text: `${bridge}\n${nextMood.cue}` },
+      { speaker: `${job.name} · 面试官`, kind: 'boss', expr: nextMoodKey, text: nextQ.q, showChoices: true }
+    );
   }
+
+  battle.script = nextBeats;
+  battle.cursor = 0;
   saveGame();
-  taskDialog();
+  renderVnStage();
 }
 
-function advanceInterviewRound() {
-  if (!state.activeTask?.battle) return;
+function vnAdvanceBeat() {
+  if (!state.activeTask?.battle?.vn) return;
   const battle = state.activeTask.battle;
-  if (!battle.awaitingNext || battle.finished) return;
-  const job = jobBy(state.activeTask.application.id);
-  const nextQ = battle.questions[battle.round];
-  const nextMood = interviewMoods[battle.moods[battle.round]];
-  battle.awaitingNext = false;
-  battle.log.push({
-    who:'boss',
-    role:`${job.name}面试官 · ${nextQ.roundTitle}`,
-    mood:`${nextMood.label} · ${nextMood.cue}`,
-    text:nextQ.q
-  });
-  saveGame();
-  taskDialog();
+  const beat = battle.script[battle.cursor];
+  if (!beat) return;
+
+  // First click completes typewriter if still typing
+  if (vnCharIdx < vnFullText.length) {
+    clearTimeout(vnTypeTimer);
+    vnTypeTimer = null;
+    vnCharIdx = vnFullText.length;
+    $('vn-text').textContent = vnFullText;
+    updateVnBeatControls(beat);
+    return;
+  }
+
+  if (beat.isVerdict) {
+    closeVnStage();
+    finishInterviewBattle();
+    return;
+  }
+  if (beat.showChoices) return;
+
+  if (battle.cursor + 1 < battle.script.length) {
+    battle.cursor++;
+    saveGame();
+    renderVnStage();
+  }
+}
+
+function updateVnBeatControls(beat) {
+  const choicesEl = $('vn-choices');
+  const cueEl = $('vn-next-cue');
+  const subEl = $('vn-subhint');
+  if (beat.showChoices) {
+    choicesEl.hidden = false;
+    cueEl.textContent = '请在上方选择你的回应';
+    subEl.textContent = '不同公司的面试官偏好各不相同';
+  } else if (beat.isVerdict) {
+    choicesEl.hidden = true;
+    cueEl.textContent = beat.passed ? '▼ 收下通过反馈，走出面试间' : '▼ 礼貌道别，离开面试间';
+    subEl.textContent = beat.passed ? '本轮面试已通过！点击对话框继续' : '本轮面试未通过，点击对话框返回大厅';
+  } else {
+    choicesEl.hidden = true;
+    cueEl.textContent = '▼ 点击继续';
+    subEl.textContent = '点击对话框推进剧情';
+  }
+}
+
+function renderVnStage() {
+  if (!state.activeTask?.battle?.vn) return;
+  const { application } = state.activeTask;
+  const battle = state.activeTask.battle;
+  const job = jobBy(application.id);
+  const stage = stageOf(application);
+  const beat = battle.script[battle.cursor] || battle.script[battle.script.length - 1];
+  const scouted = state.scouted.has(job.id);
+  const styleMeta = interviewStyleMeta[battle.style || styleOfJob(job)];
+
+  closeDialog();
+  $('interview-stage').hidden = false;
+  $('vn-title').textContent = `${job.name} · ${stage}`;
+  $('vn-act').textContent = beat.isVerdict ? '面试尾声' : `第 ${Math.min(battle.round + 1, battle.totalRounds)} / ${battle.totalRounds} 幕`;
+  $('vn-designer-btn').hidden = !isDesignerMode;
+  $('vn-quit').hidden = !!beat.isVerdict;
+
+  const scoutEl = $('vn-scout');
+  if (scouted) {
+    scoutEl.hidden = false;
+    scoutEl.textContent = `💡 情报 · ${styleMeta.label}`;
+    scoutEl.title = styleMeta.scoutNote;
+  } else {
+    scoutEl.hidden = true;
+  }
+
+  const passedNow = battle.satisfaction >= battle.target;
+  $('vn-meter-label').textContent = `满意度 ${battle.satisfaction} / 及格 ${battle.target}`;
+  const fill = $('vn-bar-fill');
+  fill.style.width = `${battle.satisfaction}%`;
+  fill.classList.toggle('pass', passedNow);
+  $('vn-bar-mark').style.left = `${battle.target}%`;
+
+  const deltaEl = $('vn-delta');
+  if (typeof beat.delta === 'number') {
+    const sign = beat.delta >= 0 ? `+${beat.delta}` : `${beat.delta}`;
+    deltaEl.hidden = false;
+    deltaEl.className = `vn-delta ${beat.delta >= 0 ? 'good' : 'bad'}`;
+    deltaEl.textContent = `${sign}${beat.comeback ? ' 力挽狂澜' : ''}`;
+  } else {
+    deltaEl.hidden = true;
+  }
+
+  paintInterviewScene(battle.style || styleOfJob(job), beat.expr || 'detail');
+
+  // Build choice overlay when this beat asks for a decision
+  const choicesEl = $('vn-choices');
+  choicesEl.replaceChildren();
+  choicesEl.hidden = true;
+  if (beat.showChoices) {
+    const q = battle.questions[battle.round];
+    const mood = battle.moods[battle.round];
+    for (const [type, label, tagCls] of [
+      ['steady', '稳健', 't-steady'],
+      ['bold', '激进', 't-bold'],
+      ['wild', '整活', 't-wild']
+    ]) {
+      const opt = q[type];
+      const roll = resolveStyleRoll(type, battle.style, mood);
+      const btn = button('', () => playInterviewCard(type), 'vn-choice');
+      const main = node('span', '', 'vn-choice-main');
+      main.append(node('span', label, `vn-choice-tag ${tagCls}`), document.createTextNode(opt.title));
+      btn.append(main);
+      if (scouted && roll.noteType === 'good') {
+        btn.append(node('span', '情报：他吃这套', 'vn-choice-intel good'));
+      } else if (scouted && roll.noteType === 'warn') {
+        btn.append(node('span', '情报：慎选/易扣分', 'vn-choice-intel warn'));
+      }
+      choicesEl.append(btn);
+    }
+    const trump = !battle.trumpUsed ? getBestTrumpCard(application, job) : null;
+    if (trump) {
+      const btn = button('', () => playInterviewCard('trump'), 'vn-choice is-trump');
+      const main = node('span', '', 'vn-choice-main');
+      main.append(node('span', '★ 底牌 · 限1次', 'vn-choice-tag t-trump'), document.createTextNode(trump.title.replace(/^底牌 · /, '')));
+      btn.append(main, node('span', `稳加 +${trump.bonus}`, 'vn-choice-intel good'));
+      choicesEl.append(btn);
+    }
+  }
+
+  // Update dialogue box style & nameplate
+  const box = $('vn-dialog-box');
+  box.className = `vn-dialog-box${beat.kind === 'me' ? ' is-me' : beat.kind === 'narration' ? ' is-narration' : ''}`;
+  $('vn-nameplate').textContent = beat.speaker;
+
+  // Typewriter playback
+  clearTimeout(vnTypeTimer);
+  vnFullText = beat.text;
+  vnCharIdx = reducedMotion() ? vnFullText.length : 0;
+  function tick() {
+    $('vn-text').textContent = vnFullText.slice(0, vnCharIdx);
+    if (vnCharIdx < vnFullText.length) {
+      $('vn-next-cue').textContent = '… 点击补全';
+      $('vn-subhint').textContent = '点击对话框快速显示整句';
+      vnTypeTimer = setTimeout(() => { vnCharIdx++; tick(); }, 18);
+    } else {
+      vnTypeTimer = null;
+      updateVnBeatControls(beat);
+    }
+  }
+  tick();
+  box.focus({ preventScroll: true });
 }
 
 function finishInterviewBattle() {
@@ -4608,6 +5065,7 @@ function taskDialog() {
   const assessment = ['线上测评','提交作品','编辑作业','业务笔试'].includes(stage);
 
   if (assessment) {
+    closeVnStage();
     const assignment = {
       线上测评:'剩余一道情境题：上线前发现异常，团队只剩一小时，你先做什么？',
       提交作品:'招聘方只收一份作品，会看你怎么把需求做成最后的成果。',
@@ -4630,142 +5088,12 @@ function taskDialog() {
     return;
   }
 
-  // Visual-Novel / Dialogue-Style 3+1 Interview Mind-Game
-  if (!state.activeTask.battle || !Array.isArray(state.activeTask.battle.log)) {
+  // Fullscreen Visual Novel / Story Dialogue Interview Stage
+  if (!state.activeTask.battle || !state.activeTask.battle.vn) {
     state.activeTask.battle = initInterviewBattle(application, job, stage);
     saveGame();
   }
-  const battle = state.activeTask.battle;
-  const passedNow = battle.satisfaction >= battle.target;
-  const scouted = state.scouted.has(job.id);
-  const styleMeta = interviewStyleMeta[battle.style || styleOfJob(job)];
-
-  const hud = node('div','','arena-hud');
-  const row = node('div','','hud-row');
-  const roundDisp = battle.finished ? '面谈结束' : `第 ${Math.min(battle.round + 1, battle.totalRounds)} / ${battle.totalRounds} 轮`;
-  row.append(
-    node('strong', `面试官满意度 ${battle.satisfaction} / 100（及格线 ${battle.target}）`),
-    node('span', roundDisp)
-  );
-  const bar = node('div','','hud-bar');
-  const fill = node('div','',`hud-fill${passedNow ? ' pass' : ''}`);
-  fill.style.width = `${battle.satisfaction}%`;
-  const mark = node('span','','hud-mark');
-  mark.style.left = `${battle.target}%`;
-  bar.append(fill, mark);
-  hud.append(row, bar);
-
-  const nodes = [hud];
-  if (scouted) {
-    nodes.push(node('div', `💡 深挖情报生效（${styleMeta.label}）：${styleMeta.scoutNote}`, 'scout-intel-bar'));
-  } else {
-    nodes.push(node('p', '未深挖该公司偏好：仔细观察面试官每轮微表情来判断出招（部分公司讨厌过于保守或过于油滑）。', 'hint'));
-  }
-  if (kind === 'urgent') nodes.push(node('p',`${job.name}专场进行中，今日投递和沉淀均已锁定。`,'hint'));
-
-  // Dialogue log stage
-  const stageBox = node('div','','dialogue-stage');
-  for (const entry of battle.log) {
-    if (entry.who === 'boss') {
-      const m = node('div','','chat-msg from-boss');
-      m.append(node('span', entry.role, 'chat-role'));
-      if (entry.mood) m.append(node('span', entry.mood, 'chat-mood'));
-      m.append(node('span', entry.text));
-      stageBox.append(m);
-    } else if (entry.who === 'me') {
-      const m = node('div','','chat-msg from-me');
-      m.append(node('span', entry.role, 'chat-role'), node('span', entry.text));
-      stageBox.append(m);
-    } else {
-      const m = node('div','',`chat-msg from-react${entry.bad ? ' is-bad' : ''}`);
-      const sign = entry.delta >= 0 ? `+${entry.delta}` : `${entry.delta}`;
-      const badgeText = `满意度 ${sign}${entry.comeback ? ' · 力挽狂澜 +5' : ''}`;
-      const header = node('span', `${entry.role} `, 'chat-role');
-      header.append(node('span', badgeText, 'chat-delta'));
-      m.append(header, node('span', entry.text));
-      stageBox.append(m);
-    }
-  }
-  nodes.push(stageBox);
-
-  if (battle.finished) {
-    const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
-    const verdict = node('div','',`chat-msg from-boss`);
-    verdict.style.maxWidth = '100%';
-    verdict.append(
-      node('span', passed ? '面试官合上笔记本 · 本轮通过！' : '面试官礼貌送客 · 本轮未通过', 'chat-role'),
-      node('span', passed
-        ? (battle.satisfaction >= battle.target + 14
-          ? '「聊完很有收获，我会给强推评价，后续流程请留意邮箱！」'
-          : '「整体达到岗位预期了，下一环节通知会发到你的邮箱。」')
-        : '「今天先聊到这里，你先回去等通知吧。」（最终满意度未达及格线）')
-    );
-    stageBox.append(verdict);
-    const footer = node('div','','arena-footer');
-    footer.append(button(passed ? '收下通过反馈' : '离开面试间', finishInterviewBattle, 'primary'));
-    nodes.push(footer);
-  } else if (battle.awaitingNext) {
-    const footer = node('div','','arena-footer');
-    footer.append(
-      button(`继续第 ${battle.round + 1} 轮对话 →`, advanceInterviewRound, 'primary'),
-      button('中途放弃面试', () => finishTask(0, false, false, false), 'secondary')
-    );
-    nodes.push(footer);
-  } else {
-    const q = battle.questions[battle.round];
-    const mood = battle.moods[battle.round];
-    const hand = node('div','','card-hand');
-    const baseDefs = [
-      ['steady', '🛡️ 稳健型', 'tag-safe', ''],
-      ['bold', '🔥 激进型', 'tag-risk', 'card-risk'],
-      ['wild', '🤪 整活型', 'tag-wild', '']
-    ];
-    for (const [type, tagText, tagClass, cardClass] of baseDefs) {
-      const opt = q[type];
-      const roll = resolveStyleRoll(type, battle.style, mood);
-      const btn = button('', () => playInterviewCard(type), `play-card ${cardClass}`);
-      const head = node('div','','play-card-head');
-      head.append(node('strong', opt.title), node('span', tagText, `card-tag ${tagClass}`));
-      let hintNode;
-      if (scouted && roll.noteType === 'good') {
-        hintNode = node('small', '💡 情报提示：契合该公司/考官本轮偏好', 'card-hint-good');
-      } else if (scouted && roll.noteType === 'warn') {
-        hintNode = node('small', '⚠️ 情报警告：本公司或本轮易反感，可能扣分', 'card-hint-warn');
-      } else {
-        hintNode = node('small', type === 'steady' ? '稳妥应答（但部分狼性/脑洞公司可能嫌保守）'
-          : type === 'bold' ? '正面破局 · 高回报但有被反问风险'
-          : '反套路破冰 · 押中大涨，严肃场合易翻车');
-      }
-      btn.append(head, node('p', opt.say), hintNode);
-      hand.append(btn);
-    }
-
-    const trump = !battle.trumpUsed ? getBestTrumpCard(application, job) : null;
-    if (trump) {
-      const btn = button('', () => playInterviewCard('trump'), 'play-card card-trump');
-      const head = node('div','','play-card-head');
-      head.append(node('strong', trump.title), node('span', '🃏 全场限1次', 'card-tag tag-trump'));
-      btn.append(head, node('p', trump.say), node('small', `无视考官情绪稳加 +${trump.bonus} · 强力证明实力（整场只能用 1 次！）`, 'card-hint-good'));
-      hand.append(btn);
-    } else if (battle.trumpUsed) {
-      const spent = button('', () => {}, 'play-card');
-      spent.disabled = true;
-      const head = node('div','','play-card-head');
-      head.append(node('strong', '底牌已打完'), node('span', '已使用', 'card-tag tag-info'));
-      spent.append(head, node('p', '本场面试的唯一底牌机会已经用过，接下来靠临场博弈！'));
-      hand.append(spent);
-    }
-
-    const footer = node('div','','arena-footer');
-    footer.append(button('中途放弃本场面试', () => finishTask(0, false, false, false), 'secondary'));
-    nodes.push(hand, footer);
-  }
-
-  $('modal-close').hidden = true;
-  openDialog(`${job.name} · ${stage}`, ...nodes);
-  $('modal').classList.add('arena-modal');
-  stageBox.scrollTop = stageBox.scrollHeight;
-  $('modal-body').querySelector('.arena-footer button, .play-card:not(:disabled)')?.focus({preventScroll:true});
+  renderVnStage();
 }
 
 function finishTask(points, proved = false, checked = false, explicitPassed = null) {
@@ -4826,6 +5154,7 @@ function finishTask(points, proved = false, checked = false, explicitPassed = nu
 }
 
 function finishTaskDay(speaker,line) {
+  closeVnStage();
   closeDialog();
   resolveAction(speaker,line);
 }
@@ -4966,6 +5295,7 @@ function finish() {
 function reset() {
   clearGameSave();
   stopPrologue();
+  closeVnStage();
   analytics.reset();
   closeDialog();
   clearTimeout(sceneTimer);
@@ -5030,6 +5360,11 @@ $('recruit-phone').onclick = openRecruitPhone;
 $('finish').onclick = finish;
 $('restart').onclick = () => openDialog('重新开始？', node('p', '这一局会结束，从体育馆门口重新排队。'), button('重新开始', reset, 'primary'), button('极速重开', () => { reset(); startGame(true); }, 'secondary'));
 $('modal-close').onclick = closeDialog;
+$('vn-dialog-box').onclick = vnAdvanceBeat;
+$('vn-dialog-box').addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); vnAdvanceBeat(); }
+});
+$('vn-quit').onclick = () => finishTask(0, false, false, false);
 $('modal').addEventListener('cancel', event => { if ($('modal-close').hidden) event.preventDefault(); });
 $('modal').addEventListener('close', () => {
   if ($('modal').open) return;
@@ -5176,6 +5511,7 @@ if (isDesignerMode) {
   }
 
   function buildDesignerState({ day = dCfg.day, points = dCfg.points, dailyRoute = null, phase = 'play' } = {}) {
+    closeVnStage();
     closeDialog();
     stopPrologue();
     clearTimeout(sceneTimer);
@@ -5264,7 +5600,7 @@ if (isDesignerMode) {
     const styleMeta = interviewStyleMeta[styleOfJob(job)];
     const modeInfo = isAssess
       ? '本环节为【笔试/测评题】（单轮决策提交）'
-      : `本环节为【对话式 3+1 面试博弈】（系统设定及格线：${targetSat} / 100，难度 bar=${job.bar}）`;
+      : `本环节为【AVG 对话剧情式 3 幕面试演出】（系统设定及格线：${targetSat} / 100，难度 bar=${job.bar}）`;
     return {
       suggestedDay,
       lines: [
@@ -5631,6 +5967,7 @@ if (isDesignerMode) {
   }
 
   $('designer-fab').onclick = openDesignerWorkbench;
+  $('vn-designer-btn').onclick = openDesignerWorkbench;
   $('designer-close').onclick = () => { if (designerDialog.open) designerDialog.close(); };
   const modalTools = document.querySelector('#modal .modal-tools');
   if (modalTools) {

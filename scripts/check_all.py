@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc10">' in html_text, "Missing gameplay-rc10 meta"
+    assert '<meta name="game-build" content="gameplay-rc11">' in html_text, "Missing gameplay-rc11 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -83,8 +83,9 @@ def check_gameplay_html() -> None:
     assert "station-entry.is-muted" in html_text and "有效 Offer" in html_text, "Missing muted upgrade style or active offer count"
     assert "const isDesignerMode =" in html_text and 'id="designer-dialog"' in html_text, "Missing designer sandbox mode"
     assert (ROOT / "designer.html").is_file(), "Missing designer.html redirect entry"
-    assert "const companyInterviewStyle =" in html_text and "dialogue-stage" in html_text, "Missing dialogue interview & company style system"
-    assert "function advanceInterviewRound(" in html_text and "function getBestTrumpCard(" in html_text, "Missing dialogue round advance or single trump card"
+    assert "const companyInterviewStyle =" in html_text and 'id="interview-stage"' in html_text, "Missing VN interview stage & company style system"
+    assert "function paintInterviewScene(" in html_text and "function renderVnStage(" in html_text, "Missing pixel portrait or VN stage renderer"
+    assert "function vnAdvanceBeat(" in html_text and "function getBestTrumpCard(" in html_text, "Missing VN beat advancer or single trump card"
 
     print("[PASS] Gameplay HTML static & logic checks passed.")
 
@@ -124,7 +125,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc10" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc11" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

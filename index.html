@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc11">
+<meta name="game-build" content="gameplay-rc12">
 <style>
 :root {
   --ink: #262c22;
@@ -559,6 +559,16 @@ dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh
 .vn-choice-intel{flex-shrink:0;font-size:12px;padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
 .vn-choice-intel.good{color:#d3f09c;background:#274423}
 .vn-choice-intel.warn{color:#ffbcb2;background:#57231e}
+.vn-mianjing{display:block;margin-top:4px;padding:3px 7px;font-size:12px;color:#ffd3a8;background:#442718;border-left:3px solid #e08d45;line-height:1.35}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.gallery-card{padding:6px;border:2px solid #8f8865;background:#f7efd4;display:grid;gap:4px;text-align:center}
+.gallery-card.is-picked{border-color:#2f5c2d;background:#e4f0c4;box-shadow:2px 2px #365232}
+.gallery-card canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:1px solid #6b6a52;background:#222c24}
+.gallery-card strong{font-size:13px;font-weight:400;line-height:1.2}
+.gallery-card small{font-size:11px;color:#5a5e48;line-height:1.25}
+.gallery-card label{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;cursor:pointer}
+.gallery-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:13px}
+@media (max-width:680px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vn-dialog-wrap{position:relative;padding:18px clamp(14px,4vw,44px) 16px;background:linear-gradient(180deg,#18211a 0%,#141c16 100%);border-top:2px solid #4d5d46}
 .vn-dialog-box{position:relative;max-width:860px;margin:0 auto;min-height:122px;padding:22px 18px 14px;background:#222d24f5;border:2px solid #e8dbad;box-shadow:5px 5px #0d130e;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .vn-dialog-box.is-me{border-color:var(--lime);background:#263626f5}
@@ -2168,27 +2178,70 @@ const companyInterviewStyle = {
 };
 const interviewStyleMeta = {
   wolf:{
-    label:'狼性激进派',
-    scoutNote:'面试官偏好【激进有主见】，雷区：过于保守的【稳健型】容易被嫌没冲劲反而扣分！',
-    prefer:'bold', avoid:'steady'
+    label:'节奏强硬',
+    scoutNote:'往届面经反映这家偏好有主见的候选人，答得太保守容易被嫌没冲劲。',
+    mianjing:{
+      steady:'往届面经提醒：有人在这家答得太保守，被追问「是不是没主见」，最后反而扣分。',
+      wild:'往届面经提醒：这家面试节奏很紧，如果抖机灵没接住，容易被嫌不够专业。'
+    }
   },
   strict:{
-    label:'严谨规范派',
-    scoutNote:'面试官偏好【稳健严谨】，雷区：跳脱油滑的【整活型】极易被判不靠谱重扣！',
-    prefer:'steady', avoid:'wild'
+    label:'严谨规范',
+    scoutNote:'往届面经反映这家非常看重逻辑与细节，随意整活容易被判不靠谱。',
+    mianjing:{
+      wild:'往届面经提醒：之前有同学在这抖机灵整活，面试官当场冷脸觉得不够严谨。',
+      bold:'往届面经提醒：这家偏保守规范，太强硬地质疑方案容易被顺着追问到卡壳。'
+    }
   },
   creative:{
-    label:'脑洞网感派',
-    scoutNote:'面试官吃【整活型】的脑洞与反套路，雷区：死板背模板的【稳健型】容易显无聊甚至微扣！',
-    prefer:'wild', avoid:'steady'
+    label:'看重网感',
+    scoutNote:'往届面经反映这家很吃脑洞和新鲜视角，四平八稳的模板话术容易失分。',
+    mianjing:{
+      steady:'往届面经提醒：这家最怕教科书式套话，回答太四平八稳反而容易被减分。'
+    }
   },
   pragmatic:{
-    label:'务实均衡派',
-    scoutNote:'无极端偏好，主要看每轮面试官的当下微表情（抠细节打稳健、施压打激进、疲惫打整活）。',
-    prefer:null, avoid:null
+    label:'务实落地',
+    scoutNote:'往届面经反映这家风格因人而异，建议临场多看面试官的微表情来应变。',
+    mianjing:{
+      steady:'往届面经提醒：面到后面考官很疲惫时，照本宣科很容易听不进去。',
+      wild:'往届面经提醒：考官抠细节时千万别乱开玩笑，容易直接踩雷扣分。',
+      bold:'往届面经提醒：如果没十足把握就硬刚方案，被反问两句容易当场露馅。'
+    }
   }
 };
 function styleOfJob(job) { return companyInterviewStyle[job.id] || 'pragmatic'; }
+
+const interviewerCast = [
+  {id:'tech_bro', group:'classic', name:'格子衫技术官', tag:'经典', desc:'蓝黑格子衫+黑框眼镜，连面六人靠咖啡续命'},
+  {id:'hr_sister', group:'classic', name:'干练女主管', tag:'经典', desc:'齐肩短发+浅色西装，笑里藏刀压迫感拉满'},
+  {id:'veteran', group:'classic', name:'严肃老专家', tag:'经典', desc:'银鬓立领夹克+金丝眼镜，专抠底层硬原理'},
+  {id:'art_lead', group:'classic', name:'卷发创意总监', tag:'经典', desc:'蓬松卷发+焦糖开衫，聊脑洞和审美取舍'},
+  {id:'yellow_dino', group:'funny', name:'呆萌黄胖龙', tag:'搞笑热梗', desc:'圆滚滚明黄小胖龙套着紧绷领带，反差萌笑死'},
+  {id:'interview_king', group:'funny', name:'墨镜面霸大佬', tag:'搞笑热梗', desc:'大背头+墨镜+金链保温杯，气场两米八专考灵魂题'},
+  {id:'cat_boss', group:'funny', name:'招财橘猫总监', tag:'搞笑热梗', desc:'戴歪领带的胖橘猫，生气飞机耳、开心冒小鱼干'},
+  {id:'pixel_ai', group:'funny', name:'赛博屏AI考官', tag:'搞笑热梗', desc:'复古CRT显示器脑袋，绿字颜文字实时变脸'}
+];
+const interviewBackgrounds = [
+  {id:'office_sun', name:'午后百叶窗会议室', tag:'线下经典', desc:'暖阳百叶窗+白板图表+盆栽木桌'},
+  {id:'video_call', name:'网上面试 · 视频连线屏', tag:'线上连线', desc:'高清视频会议窗口+右上角本人画中画+REC录屏'},
+  {id:'glass_cbd', name:'高楼落地窗 CBD', tag:'大厂总部', desc:'38层夕阳天际线+玻璃幕墙，大厂压迫感'},
+  {id:'cafe_chat', name:'楼下咖啡馆约聊', tag:'轻松面谈', desc:'暖黄吊灯+红砖墙+拿铁杯，创业/总监约聊感'},
+  {id:'night_overtime', name:'深夜加班工位', tag:'秋招名场面', desc:'窗外夜幕霓虹+双屏显示器，晚九点业务加面'}
+];
+let enabledInterviewers = new Set(interviewerCast.map(c => c.id));
+let enabledBackgrounds = new Set(interviewBackgrounds.map(b => b.id));
+function pickRandomInterviewer() {
+  const pool = interviewerCast.filter(c => enabledInterviewers.has(c.id));
+  return (pool.length ? choose(pool) : interviewerCast[0]).id;
+}
+function pickRandomBackground(stage) {
+  const pool = interviewBackgrounds.filter(b => enabledBackgrounds.has(b.id));
+  if (!pool.length) return 'office_sun';
+  // Online/regular interviews have higher chance of video_call; walk-in/site prefers offline rooms
+  if (!stage.includes('现场') && enabledBackgrounds.has('video_call') && Math.random() < .42) return 'video_call';
+  return choose(pool).id;
+}
 const secretGates = {
   lingquan:['completed'], beihe:['manufacturing'], tang:['people'], zhang:['portfolio'], moshi:['tech'],
   yunqi:['985','brand'], haijing:['brand'], mingtu:['completed'], wutong:['tech'],
@@ -2365,8 +2418,7 @@ function scoutJob(job, returnToBoard) {
     li.append(node('span',req.label), node('span',statusText[req.status],'req-badge'));
     reqList.append(li);
   }
-  const styleMeta = interviewStyleMeta[styleOfJob(job)];
-  const focusNotes = [`流程：${stepsFor(job).join(' → ')}`, `考察重点：${job.hint}`, `面试官风格（${styleMeta.label}）：${styleMeta.scoutNote}`];
+  const focusNotes = [`流程：${stepsFor(job).join(' → ')}`, `考察重点：${job.hint}`, '已收集往届面经：面试遇到高危踩雷选项时可能会浮现前辈避坑提示'];
   if (job.rarePay) focusNotes.push('顶薪档还需清北档及面试高阶成果证明');
   if (urgentHiring.has(job.id)) focusNotes.push('今日急招：有创业公司全栈实战或猎头直推可跳过部分流程，硬门槛仍生效');
   const focusBox = node('div','','interview-focus');
@@ -4501,6 +4553,10 @@ function initInterviewBattle(application, job, stage) {
   const relevantIntern = candidateInternships().some(item => item[1] >= 2 && tracksMatch(job.track, item[2]));
   const technical = ['技术','算法'].includes(job.track);
   const style = styleOfJob(job);
+  const charId = application.testCharId || pickRandomInterviewer();
+  const bgId = application.testBgId || pickRandomBackground(stage);
+  const charMeta = interviewerCast.find(c => c.id === charId) || interviewerCast[0];
+  const bossSpeaker = `${job.name} · ${charMeta.name}`;
   const target = job.id === 'lingquan' ? 54 : clamp(58 + job.bar * 2, 60, 84);
   const startSat = clamp(
     24
@@ -4515,15 +4571,30 @@ function initInterviewBattle(application, job, stage) {
   const questions = buildInterviewQuestions(job, stage, relevantIntern, application.index);
   const moods = pickRoundMoods(style);
   const firstMood = interviewMoods[moods[0]];
+  const styleMeta = interviewStyleMeta[style] || interviewStyleMeta.pragmatic;
+  const eligibleMianjingRounds = [0, 1, 2].filter(r => ['steady','bold','wild'].some(t =>
+    resolveStyleRoll(t, style, moods[r]).noteType === 'warn' && styleMeta.mianjing?.[t]
+  ));
+  const mianjingRound = !eligibleMianjingRounds.length ? -1
+    : application.testPreviewMianjing ? eligibleMianjingRounds[0]
+    : choose(eligibleMianjingRounds);
+
+  const openLines = {
+    video_call: `你点开${job.name}发来的视频会议链接，摄像头指示灯亮起。屏幕对面出现了一位「${charMeta.name}」。`,
+    glass_cbd: `你穿过 38 层落地窗长廊走进玻璃会议室，对面坐着${job.name}的「${charMeta.name}」。`,
+    cafe_chat: `你走进公司楼下的咖啡馆坐下，对面端着拿铁的是${job.name}的「${charMeta.name}」。`,
+    night_overtime: `晚上九点办公区灯火稀疏，${job.name}的「${charMeta.name}」刚从工位赶来加面。`,
+    office_sun: `你推开${job.name}面试间的玻璃门坐下，对面是今天的考官「${charMeta.name}」。`
+  };
   const openingBeats = [
     {
       speaker: '旁白',
       kind: 'narration',
       expr: moods[0],
-      text: `你推开${job.name}面试间的玻璃门坐下。${firstMood.cue}${application.focused ? ' 对方瞥见你针对岗位精心改过的简历，态度明显温和了几分。' : ''}`
+      text: `${openLines[bgId] || openLines.office_sun}${firstMood.cue}${application.focused ? ' 对方瞥见你针对岗位精心改过的简历，态度明显温和了几分。' : ''}`
     },
     {
-      speaker: `${job.name} · 面试官`,
+      speaker: bossSpeaker,
       kind: 'boss',
       expr: moods[0],
       text: questions[0].q,
@@ -4537,6 +4608,9 @@ function initInterviewBattle(application, job, stage) {
     target,
     satisfaction: startSat,
     style,
+    charId,
+    bgId,
+    mianjingRound,
     moods,
     trumpUsed: false,
     lastDelta: 0,
@@ -4603,192 +4677,747 @@ function closeVnStage() {
   $('interview-stage').hidden = true;
 }
 
-function paintInterviewScene(style, expr) {
-  const canvas = $('vn-canvas');
+function paintInterviewScene(targetCanvas, opts = {}) {
+  const canvas = targetCanvas || $('vn-canvas');
   if (!canvas) return;
+  const { bgId = 'office_sun', charId = 'tech_bro', expr = 'detail', hideChar = false } = opts;
   const ctx = canvas.getContext('2d');
+  ctx.save();
+  if (canvas.width !== 480 || canvas.height !== 260) {
+    ctx.scale(canvas.width / 480, canvas.height / 260);
+  }
   const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
-  // Warm office room wall & lighting
-  box('#d7cfa9', 0, 0, 480, 178);
-  box('#c7be95', 0, 146, 480, 32);
-  box('#787255', 0, 176, 480, 3);
-
-  // Frosted window on left with afternoon sunbeams
-  box('#5b6754', 18, 18, 128, 118);
-  box('#dfebd2', 22, 22, 120, 110);
-  for (let y = 26; y < 130; y += 9) box('#c9d9bc', 22, y, 120, 3);
-  box('#f6f3d855', 22, 22, 120, 46);
-  box('#6d7962', 80, 22, 4, 110);
-  // Potted plant on windowsill
-  box('#8f5a3e', 34, 118, 22, 18);
-  box('#4a6e43', 31, 102, 28, 16);
-  box('#668c53', 36, 94, 18, 12);
-  box('#395636', 42, 106, 6, 12);
-
-  // Whiteboard on right with tiny org/chart scribbles
-  box('#707560', 332, 24, 128, 96);
-  box('#f5f2e1', 336, 28, 120, 88);
-  box('#8ba678', 346, 42, 34, 6);
-  box('#c97a5b', 346, 56, 56, 4);
-  box('#6c8499', 346, 68, 42, 4);
-  box('#9fb382', 402, 74, 10, 28);
-  box('#d49e6a', 416, 64, 10, 38);
-  box('#6b8868', 430, 52, 10, 50);
-  box('#585c4b', 336, 114, 120, 4);
-
-  // Atmospheric mood aura behind interviewer
-  if (expr === 'impressed') {
-    box('#e7f3a655', 165, 24, 150, 146);
-    for (const [sx, sy] of [[176,42],[302,38],[168,94],[312,86]]) {
-      box('#fff3a8', sx, sy-4, 2, 10);
-      box('#fff3a8', sx-4, sy, 10, 2);
+  // === 1. SCENE BACKGROUND ===
+  if (bgId === 'video_call') {
+    // Webcam room interior (soft neutral home-office wall)
+    box('#141a20', 0, 0, 480, 260);
+    box('#cdd4ce', 12, 26, 456, 188);
+    box('#b7c0b9', 12, 166, 456, 48);
+    // Bookshelf on left (webcam depth)
+    box('#6a5340', 24, 42, 92, 134);
+    box('#4f3c2d', 30, 48, 80, 36);
+    box('#4f3c2d', 30, 90, 80, 36);
+    box('#4f3c2d', 30, 132, 80, 38);
+    for (const [bx, by, bw, bh, bc] of [
+      [34,56,10,28,'#4f7d78'],[46,52,12,32,'#c76b50'],[60,58,9,26,'#d4b259'],[72,54,14,30,'#546b8c'],[90,60,12,24,'#7a9165'],
+      [36,96,12,30,'#8d5b6f'],[50,100,10,26,'#527a61'],[64,94,14,32,'#c98c4d'],[82,98,20,28,'#e0d7be'],
+      [34,138,18,32,'#496075'],[56,142,14,28,'#9d634d'],[78,148,22,22,'#5f8254']
+    ]) box(bc, bx, by, bw, bh);
+    // Framed art & warm lamp on right behind interviewer
+    box('#5b6463', 324, 96, 62, 54);
+    box('#e7e3d4', 328, 100, 54, 46);
+    box('#6d8c78', 334, 118, 22, 22);
+    box('#d28b5d', 352, 110, 22, 28);
+    // Subtle webcam glass desk edge
+    box('#38444d', 12, 198, 456, 16);
+    box('#4e5d68', 12, 198, 456, 3);
+  } else if (bgId === 'glass_cbd') {
+    // 38F CBD sunset skyline behind floor-to-ceiling glass
+    box('#283a56', 0, 0, 480, 52);
+    box('#525978', 0, 52, 480, 38);
+    box('#a86862', 0, 90, 480, 38);
+    box('#df9f65', 0, 128, 480, 38);
+    box('#f3c984', 0, 166, 480, 24);
+    // Distant skyscrapers
+    const towers = [
+      [10,64,38,124,'#222c40'],[52,44,44,144,'#1b2436'],[102,78,34,110,'#273349'],
+      [142,56,42,132,'#1e293d'],[306,48,46,140,'#1b2538'],[358,72,38,116,'#263247'],
+      [402,36,44,152,'#182030'],[448,82,32,106,'#243045']
+    ];
+    for (const [tx, ty, tw, th, tc] of towers) {
+      box(tc, tx, ty, tw, th);
+      for (let wy = ty + 8; wy < 176; wy += 12) {
+        for (let wx = tx + 6; wx < tx + tw - 8; wx += 10) {
+          if ((wx + wy) % 3 !== 0) box('#f7dc96aa', wx, wy, 5, 5);
+        }
+      }
     }
-  } else if (expr === 'happy') {
-    box('#dcebb440', 175, 32, 130, 136);
-  } else if (expr === 'pressure' || expr === 'displeased') {
-    box('#281f2438', 0, 0, 480, 178);
-    if (expr === 'displeased') {
-      for (let i = 0; i < 6; i++) box('#2c334088', 194 + i * 16, 20, 6, 22);
+    // Glass curtain mullions & reflections
+    for (const mx of [0, 118, 238, 358, 472]) box('#1a222b', mx, 0, 8, 190);
+    box('#1a222b', 0, 0, 480, 12);
+    box('#ffffff14', 24, 14, 24, 164);
+    box('#ffffff10', 376, 14, 20, 164);
+  } else if (bgId === 'cafe_chat') {
+    // Cozy warm brick cafe wall
+    box('#6b4132', 0, 0, 480, 184);
+    for (let by = 6; by < 180; by += 14) {
+      const off = (by / 14) % 2 ? 14 : 0;
+      for (let bx = -10 + off; bx < 480; bx += 30) {
+        box('#7f4e3c', bx, by, 26, 10);
+        if ((bx + by) % 5 === 0) box('#8e5a46', bx, by, 26, 10);
+      }
     }
-  } else if (expr === 'tired') {
-    box('#3d433828', 0, 0, 480, 178);
-  }
-
-  // Interviewer outfit palette by company style
-  const outfits = {
-    wolf: { coat:'#2d3238', shade:'#1e2226', shirt:'#e9e5d5', tie:'#a64a38', hair:'#23211e', glasses:false },
-    strict: { coat:'#2c3d36', shade:'#1f2c27', shirt:'#f5f1e4', tie:'#466957', hair:'#2b2722', glasses:true },
-    creative: { coat:'#8a563d', shade:'#673f2c', shirt:'#f7ecd2', tie:'#c9a857', hair:'#3e2e24', glasses:true },
-    pragmatic: { coat:'#485d50', shade:'#34453b', shirt:'#f3ebd4', tie:'#7b8d63', hair:'#2c2824', glasses:false }
-  };
-  const o = outfits[style] || outfits.pragmatic;
-  const cx = 240;
-  const leanY = expr === 'impressed' ? 4 : expr === 'detail' ? 2 : 0;
-
-  // Shoulders & torso
-  box(o.shade, cx - 56, 128 + leanY, 112, 62);
-  box(o.coat, cx - 52, 126 + leanY, 104, 62);
-  box(o.shirt, cx - 16, 126 + leanY, 32, 54);
-  box(o.tie, cx - 4, 134 + leanY, 8, 42);
-  // Collar lapels
-  box(o.shade, cx - 26, 126 + leanY, 12, 30);
-  box(o.shade, cx + 14, 126 + leanY, 12, 30);
-
-  // Neck & Head
-  box('#c79672', cx - 12, 112 + leanY, 24, 18);
-  box('#dfa982', cx - 32, 54 + leanY, 64, 64);
-  box('#cf9973', cx - 32, 102 + leanY, 64, 16);
-  // Ears
-  box('#d49e78', cx - 38, 76 + leanY, 6, 16);
-  box('#d49e78', cx + 32, 76 + leanY, 6, 16);
-
-  // Hair
-  box(o.hair, cx - 36, 40 + leanY, 72, 26);
-  box(o.hair, cx - 38, 52 + leanY, 8, 28);
-  box(o.hair, cx + 30, 52 + leanY, 8, 28);
-  box('#ffffff18', cx - 22, 46 + leanY, 36, 4);
-
-  // Facial Expressions
-  const ey = 78 + leanY;
-  if (expr === 'happy') {
-    // Curved smiling eyes
-    box('#26221e', cx - 22, ey + 2, 14, 3);
-    box('#26221e', cx - 20, ey, 10, 2);
-    box('#26221e', cx + 8, ey + 2, 14, 3);
-    box('#26221e', cx + 10, ey, 10, 2);
-    box('#c87664', cx - 26, ey + 10, 8, 4);
-    box('#c87664', cx + 18, ey + 10, 8, 4);
-    // Warm smile
-    box('#693d31', cx - 10, ey + 20, 20, 3);
-    box('#693d31', cx - 12, ey + 18, 4, 3);
-    box('#693d31', cx + 8, ey + 18, 4, 3);
-  } else if (expr === 'impressed') {
-    // Wide bright eyes with sparkle
-    box('#22201d', cx - 20, ey - 2, 10, 10);
-    box('#fffdf2', cx - 18, ey, 4, 4);
-    box('#22201d', cx + 10, ey - 2, 10, 10);
-    box('#fffdf2', cx + 12, ey, 4, 4);
-    // Raised eyebrows
-    box(o.hair, cx - 23, ey - 10, 14, 3);
-    box(o.hair, cx + 9, ey - 10, 14, 3);
-    // Grin
-    box('#693d31', cx - 12, ey + 19, 24, 7);
-    box('#fff7e6', cx - 10, ey + 20, 20, 3);
-  } else if (expr === 'pressure') {
-    // Stern V-brows & sharp eyes
-    box(o.hair, cx - 24, ey - 8, 16, 4);
-    box(o.hair, cx - 10, ey - 5, 6, 3);
-    box(o.hair, cx + 8, ey - 8, 16, 4);
-    box(o.hair, cx + 4, ey - 5, 6, 3);
-    box('#22201d', cx - 19, ey, 10, 6);
-    box('#22201d', cx + 9, ey, 10, 6);
-    box('#693d31', cx - 10, ey + 21, 20, 3);
-  } else if (expr === 'displeased') {
-    // Shadowed cold eyes & frown
-    box('#22201d55', cx - 32, 54 + leanY, 64, 24);
-    box(o.hair, cx - 24, ey - 6, 16, 4);
-    box(o.hair, cx + 8, ey - 6, 16, 4);
-    box('#22201d', cx - 18, ey + 1, 10, 5);
-    box('#22201d', cx + 8, ey + 1, 10, 5);
-    box('#693d31', cx - 10, ey + 23, 20, 3);
-    box('#693d31', cx - 12, ey + 25, 4, 3);
-    box('#693d31', cx + 8, ey + 25, 4, 3);
-  } else if (expr === 'tired') {
-    // Half-lidded sleepy eyes & dark circles
-    box('#b07e62', cx - 21, ey + 6, 14, 4);
-    box('#b07e62', cx + 7, ey + 6, 14, 4);
-    box('#22201d', cx - 20, ey + 2, 12, 4);
-    box('#22201d', cx + 8, ey + 2, 12, 4);
-    box(o.hair, cx - 22, ey - 6, 14, 3);
-    box(o.hair, cx + 8, ey - 6, 14, 3);
-    box('#7c4c3e', cx - 7, ey + 22, 14, 3);
-    // Sweat/sigh mark
-    box('#9bc0cc', cx + 38, ey - 10, 4, 10);
+    // Hanging warm pendant lights + glow pools
+    for (const lx of [92, 388]) {
+      box('#2a221d', lx, 0, 3, 44);
+      box('#3a2e25', lx - 18, 42, 39, 14);
+      box('#ffe7a8', lx - 12, 54, 27, 6);
+      box('#ffdf8a28', lx - 56, 58, 116, 116);
+    }
+    // Left chalkboard menu
+    box('#4b3022', 20, 72, 114, 94);
+    box('#262e29', 26, 78, 102, 82);
+    box('#f3ebd2', 36, 90, 48, 4);
+    box('#d6b97a', 36, 102, 74, 3);
+    box('#d6b97a', 36, 114, 62, 3);
+    box('#9ec48e', 36, 126, 56, 3);
+    box('#d6b97a', 36, 138, 70, 3);
+    // Hanging cafe greenery on right
+    box('#3a613a', 342, 68, 118, 22);
+    box('#507f48', 356, 86, 20, 34);
+    box('#446e3f', 392, 86, 18, 48);
+    box('#5c8c50', 426, 86, 20, 28);
+  } else if (bgId === 'night_overtime') {
+    // Late night office cubicle & neon skyline
+    box('#1d2433', 0, 0, 480, 184);
+    // Wide night window
+    box('#0d1320', 22, 16, 436, 132);
+    box('#162238', 26, 20, 428, 124);
+    // Distant night skyline + neon accents
+    for (const [tx, ty, tw, th] of [[34,62,40,82],[80,44,48,100],[136,72,38,72],[312,50,48,94],[366,38,44,106],[416,66,34,78]]) {
+      box('#0b101b', tx, ty, tw, th);
+      for (let wy = ty + 8; wy < 140; wy += 10) {
+        for (let wx = tx + 6; wx < tx + tw - 6; wx += 10) {
+          if ((wx * 3 + wy) % 4 === 0) box('#f2d07288', wx, wy, 4, 4);
+        }
+      }
+    }
+    // Neon signage glow outside
+    box('#e25478', 88, 54, 28, 8);
+    box('#46d6c6', 374, 48, 28, 8);
+    box('#354156', 22, 148, 436, 6);
+    // Cubicle side panels & sticky notes
+    box('#2d3748', 0, 122, 118, 66);
+    box('#2d3748', 362, 122, 118, 66);
+    box('#f3dc6b', 16, 134, 16, 14);
+    box('#ff9f8e', 38, 138, 16, 14);
+    box('#8ce3b4', 396, 134, 16, 14);
   } else {
-    // detail / attentive
-    box(o.hair, cx - 22, ey - 7, 14, 3);
-    box(o.hair, cx + 8, ey - 7, 14, 3);
-    box('#22201d', cx - 18, ey, 9, 7);
-    box('#fffdf2', cx - 17, ey + 1, 2, 2);
-    box('#22201d', cx + 9, ey, 9, 7);
-    box('#fffdf2', cx + 10, ey + 1, 2, 2);
-    box('#6e4437', cx - 8, ey + 21, 16, 3);
+    // office_sun: Warm afternoon office room
+    box('#d7cfa9', 0, 0, 480, 178);
+    box('#c7be95', 0, 146, 480, 32);
+    box('#787255', 0, 176, 480, 3);
+    // Frosted window on left with afternoon sunbeams
+    box('#5b6754', 18, 18, 128, 118);
+    box('#dfebd2', 22, 22, 120, 110);
+    for (let y = 26; y < 130; y += 9) box('#c9d9bc', 22, y, 120, 3);
+    box('#f6f3d855', 22, 22, 120, 46);
+    box('#6d7962', 80, 22, 4, 110);
+    // Potted plant on windowsill
+    box('#8f5a3e', 34, 118, 22, 18);
+    box('#4a6e43', 31, 102, 28, 16);
+    box('#668c53', 36, 94, 18, 12);
+    box('#395636', 42, 106, 6, 12);
+    // Whiteboard on right with tiny org/chart scribbles
+    box('#707560', 332, 24, 128, 96);
+    box('#f5f2e1', 336, 28, 120, 88);
+    box('#8ba678', 346, 42, 34, 6);
+    box('#c97a5b', 346, 56, 56, 4);
+    box('#6c8499', 346, 68, 42, 4);
+    box('#9fb382', 402, 74, 10, 28);
+    box('#d49e6a', 416, 64, 10, 38);
+    box('#6b8868', 430, 52, 10, 50);
+    box('#585c4b', 336, 114, 120, 4);
   }
 
-  // Glasses for strict / creative / detail
-  if (o.glasses || expr === 'detail') {
-    ctx.strokeStyle = '#252924';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(cx - 24, ey - 3, 18, 12);
-    ctx.strokeRect(cx + 6, ey - 3, 18, 12);
-    box('#252924', cx - 6, ey + 1, 12, 2);
-    if (expr === 'detail') box('#ffffffaa', cx - 21, ey - 1, 5, 3);
+  // Atmospheric mood aura behind interviewer (only when character is shown)
+  if (!hideChar) {
+    if (expr === 'impressed') {
+      box('#e7f3a655', 160, 28, 160, 152);
+      for (const [sx, sy] of [[170,46],[308,42],[162,98],[318,90]]) {
+        box('#fff3a8', sx, sy - 4, 2, 10);
+        box('#fff3a8', sx - 4, sy, 10, 2);
+      }
+    } else if (expr === 'happy') {
+      box('#dcebb438', 172, 36, 136, 140);
+    } else if (expr === 'pressure' || expr === 'displeased') {
+      box('#2218203c', bgId === 'video_call' ? 12 : 0, bgId === 'video_call' ? 26 : 0, bgId === 'video_call' ? 456 : 480, 186);
+      if (expr === 'displeased') {
+        for (let i = 0; i < 6; i++) box('#222a3899', 194 + i * 16, 28, 6, 22);
+      }
+    } else if (expr === 'tired') {
+      box('#3238322a', bgId === 'video_call' ? 12 : 0, bgId === 'video_call' ? 26 : 0, bgId === 'video_call' ? 456 : 480, 186);
+    }
   }
 
-  // Conference Desk Foreground
-  box('#5d4732', 0, 182, 480, 78);
-  box('#785d41', 0, 186, 480, 74);
-  box('#8d704f', 0, 186, 480, 5);
-  // Laptop on left of desk
-  box('#373d40', 46, 164, 78, 44);
-  box('#4f595e', 50, 168, 70, 36);
-  box('#2b3033', 38, 208, 94, 7);
-  // Resume & pen in center of desk
-  box('#f6ebc6', 194, 198, 92, 44);
-  box('#9e9474', 204, 206, 46, 3);
-  box('#b8ae8e', 204, 214, 68, 3);
-  box('#b8ae8e', 204, 222, 60, 3);
-  box('#b8ae8e', 204, 230, 52, 3);
-  box('#2e4a38', 296, 206, 6, 30);
-  // Coffee mug on right
-  box('#ede6cc', 368, 194, 24, 26);
-  box('#b8b094', 392, 200, 7, 14);
-  box('#4f3524', 371, 196, 18, 5);
-  if (expr !== 'tired') {
-    box('#ffffff55', 375, 182, 3, 9);
-    box('#ffffff44', 382, 178, 3, 11);
+  // === 2. CHARACTER SPRITE (8 DISTINCT PIXEL INTERVIEWERS) ===
+  if (!hideChar) {
+    const cx = 240;
+    const baseY = bgId === 'video_call' ? 10 : 0;
+    const leanY = baseY + (expr === 'impressed' ? 4 : expr === 'detail' ? 2 : 0);
+
+    const drawHumanFace = (ey, hairColor, skinBase, skinShade, blush = '#c87664') => {
+      if (expr === 'happy') {
+        box('#26221e', cx - 22, ey + 2, 14, 3);
+        box('#26221e', cx - 20, ey, 10, 2);
+        box('#26221e', cx + 8, ey + 2, 14, 3);
+        box('#26221e', cx + 10, ey, 10, 2);
+        box(blush, cx - 26, ey + 10, 8, 4);
+        box(blush, cx + 18, ey + 10, 8, 4);
+        box('#693d31', cx - 10, ey + 20, 20, 3);
+        box('#693d31', cx - 12, ey + 18, 4, 3);
+        box('#693d31', cx + 8, ey + 18, 4, 3);
+      } else if (expr === 'impressed') {
+        box('#22201d', cx - 20, ey - 2, 10, 10);
+        box('#fffdf2', cx - 18, ey, 4, 4);
+        box('#22201d', cx + 10, ey - 2, 10, 10);
+        box('#fffdf2', cx + 12, ey, 4, 4);
+        box(hairColor, cx - 23, ey - 10, 14, 3);
+        box(hairColor, cx + 9, ey - 10, 14, 3);
+        box('#693d31', cx - 12, ey + 19, 24, 7);
+        box('#fff7e6', cx - 10, ey + 20, 20, 3);
+      } else if (expr === 'pressure') {
+        box(hairColor, cx - 24, ey - 8, 16, 4);
+        box(hairColor, cx - 10, ey - 5, 6, 3);
+        box(hairColor, cx + 8, ey - 8, 16, 4);
+        box(hairColor, cx + 4, ey - 5, 6, 3);
+        box('#22201d', cx - 19, ey, 10, 6);
+        box('#22201d', cx + 9, ey, 10, 6);
+        box('#693d31', cx - 10, ey + 21, 20, 3);
+      } else if (expr === 'displeased') {
+        box('#22201d55', cx - 32, ey - 24, 64, 24);
+        box(hairColor, cx - 24, ey - 6, 16, 4);
+        box(hairColor, cx + 8, ey - 6, 16, 4);
+        box('#22201d', cx - 18, ey + 1, 10, 5);
+        box('#22201d', cx + 8, ey + 1, 10, 5);
+        box('#693d31', cx - 10, ey + 23, 20, 3);
+        box('#693d31', cx - 12, ey + 25, 4, 3);
+        box('#693d31', cx + 8, ey + 25, 4, 3);
+      } else if (expr === 'tired') {
+        box('#a87962', cx - 21, ey + 6, 14, 4);
+        box('#a87962', cx + 7, ey + 6, 14, 4);
+        box('#22201d', cx - 20, ey + 2, 12, 4);
+        box('#22201d', cx + 8, ey + 2, 12, 4);
+        box(hairColor, cx - 22, ey - 6, 14, 3);
+        box(hairColor, cx + 8, ey - 6, 14, 3);
+        box('#7c4c3e', cx - 7, ey + 22, 14, 3);
+        box('#9bc0cc', cx + 38, ey - 10, 4, 10);
+      } else {
+        box(hairColor, cx - 22, ey - 7, 14, 3);
+        box(hairColor, cx + 8, ey - 7, 14, 3);
+        box('#22201d', cx - 18, ey, 9, 7);
+        box('#fffdf2', cx - 17, ey + 1, 2, 2);
+        box('#22201d', cx + 9, ey, 9, 7);
+        box('#fffdf2', cx + 10, ey + 1, 2, 2);
+        box('#6e4437', cx - 8, ey + 21, 16, 3);
+      }
+    };
+
+    if (charId === 'yellow_dino') {
+      // 呆萌黄胖龙: Chubby bright yellow dino squeezing into a tight red office tie!
+      const y = leanY;
+      // Chubby body & big cream belly
+      box('#d6a81c', cx - 64, 122 + y, 128, 72);
+      box('#f7cf3a', cx - 58, 120 + y, 116, 72);
+      box('#fff1a6', cx - 34, 134 + y, 68, 56);
+      // Belly horizontal stripe accents
+      box('#ebd67d', cx - 28, 152 + y, 56, 3);
+      box('#ebd67d', cx - 30, 168 + y, 60, 3);
+      // Hilariously tight collar + red office necktie!
+      box('#ffffff', cx - 28, 118 + y, 56, 10);
+      box('#c73b2f', cx - 6, 124 + y, 12, 10);
+      box('#d94538', cx - 9, 134 + y, 18, 30);
+      box('#c73b2f', cx - 6, 164 + y, 12, 7);
+      // Tiny stubby dino arms resting up
+      box('#f7cf3a', cx - 68, 148 + y, 18, 22);
+      box('#f7cf3a', cx + 50, 148 + y, 18, 22);
+      box('#fff4cc', cx - 66, 166 + y, 5, 5);
+      box('#fff4cc', cx + 61, 166 + y, 5, 5);
+      // Round big yellow head & snout cheeks
+      box('#e5b822', cx - 42, 46 + y, 84, 74);
+      box('#f9d648', cx - 38, 44 + y, 76, 72);
+      box('#f9d648', cx - 46, 76 + y, 92, 34); // chubby cheeks!
+      // Cute tiny orange dino crest / ears on top
+      box('#f08a24', cx - 6, 32 + y, 12, 14);
+      box('#f08a24', cx - 22, 38 + y, 10, 10);
+      box('#f08a24', cx + 12, 38 + y, 10, 10);
+      // Rosy blush spots
+      box('#f48b78', cx - 38, 90 + y, 11, 6);
+      box('#f48b78', cx + 27, 90 + y, 11, 6);
+      // Dino expressions
+      const ey = 74 + y;
+      if (expr === 'happy') {
+        box('#2b2116', cx - 26, ey + 2, 16, 4);
+        box('#2b2116', cx - 23, ey - 1, 10, 3);
+        box('#2b2116', cx + 10, ey + 2, 16, 4);
+        box('#2b2116', cx + 13, ey - 1, 10, 3);
+        box('#a83b2d', cx - 14, ey + 20, 28, 11);
+        box('#f2857a', cx - 8, ey + 25, 16, 6);
+        box('#fff9e6', cx - 11, ey + 20, 5, 4);
+        box('#fff9e6', cx + 6, ey + 20, 5, 4);
+      } else if (expr === 'impressed') {
+        box('#241d15', cx - 25, ey - 4, 14, 14);
+        box('#ffffff', cx - 23, ey - 2, 5, 5);
+        box('#fff59e', cx - 16, ey + 4, 3, 3);
+        box('#241d15', cx + 11, ey - 4, 14, 14);
+        box('#ffffff', cx + 13, ey - 2, 5, 5);
+        box('#fff59e', cx + 20, ey + 4, 3, 3);
+        box('#a83b2d', cx - 10, ey + 19, 20, 14);
+        box('#f2857a', cx - 6, ey + 25, 12, 6);
+      } else if (expr === 'pressure') {
+        box('#8a5210', cx - 28, ey - 7, 18, 4);
+        box('#8a5210', cx - 12, ey - 4, 6, 3);
+        box('#8a5210', cx + 10, ey - 7, 18, 4);
+        box('#8a5210', cx + 6, ey - 4, 6, 3);
+        box('#241d15', cx - 24, ey + 1, 12, 7);
+        box('#241d15', cx + 12, ey + 1, 12, 7);
+        box('#6e3a1f', cx - 12, ey + 23, 24, 4);
+      } else if (expr === 'displeased') {
+        box('#2c221444', cx - 38, 44 + y, 76, 26);
+        box('#241d15', cx - 24, ey + 2, 14, 4);
+        box('#241d15', cx + 10, ey + 2, 14, 4);
+        box('#6e3a1f', cx - 10, ey + 24, 20, 3);
+        box('#7ec8e3', cx + 38, ey - 8, 5, 12);
+      } else if (expr === 'tired') {
+        box('#c9923a', cx - 25, ey + 7, 14, 4);
+        box('#c9923a', cx + 11, ey + 7, 14, 4);
+        box('#241d15', cx - 24, ey + 3, 14, 4);
+        box('#241d15', cx + 10, ey + 3, 14, 4);
+        box('#804724', cx - 7, ey + 23, 14, 4);
+      } else {
+        // detail: cute nerdy glasses perched on yellow dino!
+        box('#241d15', cx - 23, ey, 11, 10);
+        box('#ffffff', cx - 21, ey + 2, 3, 3);
+        box('#241d15', cx + 12, ey, 11, 10);
+        box('#ffffff', cx + 14, ey + 2, 3, 3);
+        box('#6e3a1f', cx - 9, ey + 22, 18, 4);
+        ctx.strokeStyle = '#2d241c';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 28, ey - 3, 20, 15);
+        ctx.strokeRect(cx + 8, ey - 3, 20, 15);
+        box('#2d241c', cx - 8, ey + 3, 16, 2);
+      }
+    } else if (charId === 'interview_king') {
+      // 墨镜面霸大佬: Slick pompadour + pitch-black shades + black trench + gold chain!
+      const y = leanY;
+      // Wide dramatic black trench coat & popped collar
+      box('#14161a', cx - 64, 124 + y, 128, 70);
+      box('#22262e', cx - 58, 122 + y, 116, 70);
+      box('#14161a', cx - 26, 114 + y, 14, 34); // popped collar left
+      box('#14161a', cx + 12, 114 + y, 14, 34); // popped collar right
+      box('#2d3138', cx - 14, 124 + y, 28, 56); // black turtleneck
+      // Chunky gold chain!
+      box('#e5b93d', cx - 16, 138 + y, 32, 5);
+      box('#f7da6e', cx - 12, 143 + y, 24, 5);
+      box('#e5b93d', cx - 6, 148 + y, 12, 5);
+      // Neck & chiseled head
+      box('#c7936e', cx - 12, 110 + y, 24, 18);
+      box('#dea780', cx - 32, 52 + y, 64, 62);
+      box('#ce9670', cx - 30, 100 + y, 60, 14);
+      box('#d39c76', cx - 38, 76 + y, 6, 16);
+      box('#d39c76', cx + 32, 76 + y, 6, 16);
+      // Glossy slicked-back pompadour hair
+      box('#15171c', cx - 38, 34 + y, 76, 26);
+      box('#15171c', cx - 32, 26 + y, 56, 12);
+      box('#4c5463', cx - 24, 32 + y, 36, 4); // hair shine
+      box('#15171c', cx - 38, 50 + y, 8, 24);
+      box('#15171c', cx + 30, 50 + y, 8, 24);
+      const ey = 76 + y;
+      // Signature sunglasses (slightly lowered on impressed!)
+      const shOff = expr === 'impressed' ? 7 : 0;
+      if (expr === 'impressed') {
+        box('#1f1d1b', cx - 20, ey - 3, 10, 8);
+        box('#ffffff', cx - 18, ey - 1, 4, 4);
+        box('#1f1d1b', cx + 10, ey - 3, 10, 8);
+        box('#ffffff', cx + 12, ey - 1, 4, 4);
+      }
+      box('#0c0e12', cx - 31, ey - 2 + shOff, 27, 13);
+      box('#0c0e12', cx + 4, ey - 2 + shOff, 27, 13);
+      box('#e5b93d', cx - 4, ey + 2 + shOff, 8, 3); // gold nose bridge
+      // Glint on sunglasses
+      const glint = expr === 'pressure' ? '#ff7c66cc' : '#ffffffaa';
+      box(glint, cx - 26, ey + shOff, 5, 9);
+      box(glint, cx + 9, ey + shOff, 5, 9);
+      // Brows & mouth
+      if (expr === 'pressure' || expr === 'displeased') {
+        box('#15171c', cx - 28, ey - 9, 20, 4);
+        box('#15171c', cx + 8, ey - 9, 20, 4);
+        box('#5e3529', cx - 12, ey + 24, 24, 3);
+      } else if (expr === 'happy' || expr === 'impressed') {
+        box('#693a2e', cx - 10, ey + 21, 22, 4);
+        box('#ffffff', cx - 6, ey + 22, 14, 2);
+        box('#693a2e', cx + 10, ey + 19, 5, 3); // confident smirk!
+      } else if (expr === 'tired') {
+        box('#7c4c3e', cx - 8, ey + 23, 16, 3);
+        box('#9bc0cc', cx + 38, ey - 6, 4, 10);
+      } else {
+        box('#693a2e', cx - 10, ey + 22, 20, 3);
+      }
+    } else if (charId === 'cat_boss') {
+      // 招财橘猫总监: Chubby ginger tabby cat in a suit + crooked red tie!
+      const y = leanY;
+      // Suit & crooked tie
+      box('#2c3340', cx - 56, 126 + y, 112, 66);
+      box('#3a4454', cx - 52, 124 + y, 104, 66);
+      box('#f8f3e3', cx - 18, 124 + y, 36, 52);
+      // Crooked red tie
+      box('#c74238', cx - 3, 130 + y, 10, 10);
+      box('#d94d42', cx, 140 + y, 10, 16);
+      box('#d94d42', cx + 4, 156 + y, 10, 16);
+      // Cat ears (airplane ears when pressure or displeased!)
+      const airplane = expr === 'pressure' || expr === 'displeased';
+      if (airplane) {
+        box('#de8735', cx - 56, 56 + y, 22, 12);
+        box('#f4b49c', cx - 50, 60 + y, 12, 6);
+        box('#de8735', cx + 34, 56 + y, 22, 12);
+        box('#f4b49c', cx + 38, 60 + y, 12, 6);
+      } else {
+        box('#de8735', cx - 38, 34 + y, 20, 24);
+        box('#f4b49c', cx - 33, 40 + y, 10, 14);
+        box('#de8735', cx + 18, 34 + y, 20, 24);
+        box('#f4b49c', cx + 23, 40 + y, 10, 14);
+      }
+      // Chubby round cat head
+      box('#e5913c', cx - 40, 52 + y, 80, 72);
+      box('#f0a24f', cx - 44, 68 + y, 88, 48);
+      // Forehead tabby stripes
+      box('#b8651e', cx - 14, 52 + y, 5, 14);
+      box('#b8651e', cx - 3, 52 + y, 6, 16);
+      box('#b8651e', cx + 9, 52 + y, 5, 14);
+      // Cream muzzle & cheeks
+      box('#fcebd0', cx - 22, 86 + y, 44, 28);
+      box('#ea858c', cx - 5, 89 + y, 10, 6); // pink nose
+      // Whiskers
+      box('#6b4728', cx - 52, 92 + y, 16, 2);
+      box('#6b4728', cx - 50, 99 + y, 14, 2);
+      box('#6b4728', cx + 36, 92 + y, 16, 2);
+      box('#6b4728', cx + 36, 99 + y, 14, 2);
+      const ey = 74 + y;
+      if (expr === 'happy') {
+        box('#2a1e16', cx - 24, ey + 2, 14, 4);
+        box('#2a1e16', cx - 21, ey - 1, 8, 3);
+        box('#2a1e16', cx + 10, ey + 2, 14, 4);
+        box('#2a1e16', cx + 13, ey - 1, 8, 3);
+        // :3 cat smile
+        box('#6e442b', cx - 10, ey + 24, 9, 3);
+        box('#6e442b', cx + 1, ey + 24, 9, 3);
+        box('#6e442b', cx - 2, ey + 20, 4, 5);
+        // Tiny pixel dried fish icon floating!
+        box('#8ab4c9', cx + 48, ey - 12, 18, 8);
+        box('#6a93a8', cx + 66, ey - 14, 6, 12);
+        box('#ffffff', cx + 52, ey - 10, 3, 3);
+      } else if (expr === 'impressed') {
+        // Huge dilated boba eyes!
+        box('#1c1714', cx - 25, ey - 4, 15, 15);
+        box('#ffffff', cx - 23, ey - 2, 5, 5);
+        box('#ffffff', cx - 14, ey + 5, 3, 3);
+        box('#1c1714', cx + 10, ey - 4, 15, 15);
+        box('#ffffff', cx + 12, ey - 2, 5, 5);
+        box('#ffffff', cx + 21, ey + 5, 3, 3);
+        box('#c95e68', cx - 7, ey + 22, 14, 9);
+      } else if (expr === 'pressure' || expr === 'displeased') {
+        box('#f5d76e', cx - 24, ey, 14, 8);
+        box('#1c1714', cx - 19, ey, 4, 8);
+        box('#f5d76e', cx + 10, ey, 14, 8);
+        box('#1c1714', cx + 15, ey, 4, 8);
+        box('#b8651e', cx - 26, ey - 4, 16, 4);
+        box('#b8651e', cx + 10, ey - 4, 16, 4);
+        box('#6e442b', cx - 9, ey + 25, 18, 3);
+      } else if (expr === 'tired') {
+        box('#2a1e16', cx - 24, ey + 3, 14, 4);
+        box('#2a1e16', cx + 10, ey + 3, 14, 4);
+        box('#6e442b', cx - 6, ey + 24, 12, 3);
+      } else {
+        // detail: half-rim glasses + perked eyes
+        box('#241d15', cx - 22, ey, 11, 10);
+        box('#ffffff', cx - 20, ey + 2, 3, 3);
+        box('#241d15', cx + 11, ey, 11, 10);
+        box('#ffffff', cx + 13, ey + 2, 3, 3);
+        box('#6e442b', cx - 8, ey + 23, 16, 3);
+        ctx.strokeStyle = '#363b42';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 26, ey + 1, 18, 11);
+        ctx.strokeRect(cx + 8, ey + 1, 18, 11);
+        box('#363b42', cx - 8, ey + 3, 16, 2);
+      }
+    } else if (charId === 'pixel_ai') {
+      // 赛博屏AI考官: Retro CRT monitor head with expressive neon phosphor kaomoji!
+      const y = leanY;
+      // Sleek tech suit & glowing cyan tie
+      box('#202630', cx - 56, 128 + y, 112, 64);
+      box('#2f3745', cx - 52, 126 + y, 104, 64);
+      box('#e8edf2', cx - 16, 126 + y, 32, 52);
+      box('#39d0c8', cx - 4, 134 + y, 8, 40);
+      // Neck cable stand
+      box('#5a6066', cx - 14, 114 + y, 28, 16);
+      // Antenna & LED on top of CRT
+      box('#6e7378', cx - 2, 26 + y, 4, 16);
+      box(expr === 'displeased' || expr === 'pressure' ? '#ff4d4d' : '#4df28e', cx - 5, 22 + y, 10, 6);
+      // Retro CRT shell
+      box('#8c8878', cx - 46, 40 + y, 92, 78);
+      box('#cbc6b4', cx - 44, 42 + y, 88, 72);
+      box('#363d3a', cx - 36, 50 + y, 72, 54);
+      // Phosphor screen
+      const scrBg = expr === 'displeased' ? '#2c1216' : expr === 'pressure' ? '#291c12' : '#10241b';
+      const fg = expr === 'displeased' ? '#ff5f6d' : expr === 'pressure' ? '#ffb347' : expr === 'impressed' ? '#e8ff6b' : '#4dff9b';
+      box(scrBg, cx - 32, 54 + y, 64, 46);
+      // CRT scanlines
+      for (let sy = 56 + y; sy < 98 + y; sy += 4) box('#00000033', cx - 32, sy, 64, 1);
+      // LED power dot on bezel
+      box(fg, cx + 28, 107 + y, 6, 4);
+      // Pixel face on CRT screen
+      const ey = 68 + y;
+      if (expr === 'happy') {
+        // ^ _ ^
+        box(fg, cx - 22, ey + 4, 14, 3);
+        box(fg, cx - 19, ey + 1, 8, 3);
+        box(fg, cx + 8, ey + 4, 14, 3);
+        box(fg, cx + 11, ey + 1, 8, 3);
+        box(fg, cx - 8, ey + 18, 16, 3);
+        box(fg, cx - 11, ey + 15, 4, 3);
+        box(fg, cx + 7, ey + 15, 4, 3);
+      } else if (expr === 'impressed') {
+        // ★ _ ★
+        for (const ox of [cx - 16, cx + 16]) {
+          box(fg, ox - 2, ey - 3, 4, 14);
+          box(fg, ox - 7, ey + 2, 14, 4);
+        }
+        box(fg, cx - 10, ey + 17, 20, 7);
+        box(scrBg, cx - 6, ey + 19, 12, 3);
+      } else if (expr === 'pressure') {
+        // > _ < stern angle
+        box(fg, cx - 23, ey, 14, 3);
+        box(fg, cx - 15, ey + 3, 8, 3);
+        box(fg, cx + 9, ey, 14, 3);
+        box(fg, cx + 7, ey + 3, 8, 3);
+        box(fg, cx - 12, ey + 18, 24, 3);
+        box(fg, cx + 24, ey - 8, 4, 10);
+        box(fg, cx + 24, ey + 5, 4, 4);
+      } else if (expr === 'displeased') {
+        // X _ X error glitch
+        for (const ox of [cx - 16, cx + 14]) {
+          box(fg, ox - 5, ey, 4, 4); box(fg, ox + 3, ey, 4, 4);
+          box(fg, ox - 1, ey + 4, 4, 4);
+          box(fg, ox - 5, ey + 8, 4, 4); box(fg, ox + 3, ey + 8, 4, 4);
+        }
+        box(fg, cx - 14, ey + 19, 28, 3);
+      } else if (expr === 'tired') {
+        // - _ - + low battery
+        box(fg, cx - 22, ey + 4, 14, 3);
+        box(fg, cx + 8, ey + 4, 14, 3);
+        box(fg, cx - 6, ey + 18, 12, 3);
+        box('#ffb347', cx + 16, ey - 10, 12, 6);
+        box('#ffb347', cx + 28, ey - 8, 2, 3);
+      } else {
+        // o _ o scanning
+        box(fg, cx - 20, ey, 10, 10);
+        box(scrBg, cx - 17, ey + 3, 4, 4);
+        box(fg, cx + 10, ey, 10, 10);
+        box(scrBg, cx + 13, ey + 3, 4, 4);
+        box(fg, cx - 8, ey + 18, 16, 3);
+      }
+    } else if (charId === 'hr_sister') {
+      // 干练女主管: Sleek bob hair + cream blazer + dusty-rose blouse + pearl earrings
+      const y = leanY;
+      // Back bob hair
+      box('#2f221c', cx - 42, 46 + y, 84, 72);
+      // Cream tailored blazer & blouse
+      box('#c7beaa', cx - 52, 126 + y, 104, 64);
+      box('#ece5d3', cx - 48, 124 + y, 96, 64);
+      box('#d68b86', cx - 16, 124 + y, 32, 54);
+      box('#c7beaa', cx - 24, 124 + y, 10, 32);
+      box('#c7beaa', cx + 14, 124 + y, 10, 32);
+      // Neck & delicate face
+      box('#d4a182', cx - 10, 112 + y, 20, 18);
+      box('#ecc0a2', cx - 30, 54 + y, 60, 62);
+      box('#deb091', cx - 30, 102 + y, 60, 14);
+      // Pearl earrings
+      box('#fffdf5', cx - 34, 92 + y, 5, 5);
+      box('#fffdf5', cx + 29, 92 + y, 5, 5);
+      // Sleek bangs & bob sides
+      box('#2f221c', cx - 36, 40 + y, 72, 22);
+      box('#2f221c', cx - 38, 52 + y, 10, 58);
+      box('#2f221c', cx + 28, 52 + y, 10, 58);
+      box('#2f221c', cx - 30, 54 + y, 24, 10);
+      box('#ffffff18', cx - 18, 46 + y, 34, 4);
+      drawHumanFace(78 + y, '#2f221c', '#ecc0a2', '#deb091', '#d9857d');
+    } else if (charId === 'veteran') {
+      // 严肃老专家: Silver-temple hair + gold-rim glasses + dark mandarin jacket
+      const y = leanY;
+      box('#23292d', cx - 58, 126 + y, 116, 64);
+      box('#323a40', cx - 54, 124 + y, 108, 64);
+      box('#dce7ef', cx - 14, 124 + y, 28, 52);
+      box('#1c2226', cx - 20, 120 + y, 40, 10); // mandarin collar
+      box('#c69572', cx - 12, 110 + y, 24, 16);
+      box('#dda781', cx - 32, 54 + y, 64, 62);
+      box('#cc946e', cx - 32, 100 + y, 64, 16);
+      box('#d39c76', cx - 38, 76 + y, 6, 16);
+      box('#d39c76', cx + 32, 76 + y, 6, 16);
+      // Salt-and-pepper hair
+      box('#3a3d42', cx - 36, 40 + y, 72, 22);
+      box('#b5bcc4', cx - 38, 54 + y, 8, 22); // silver temples
+      box('#b5bcc4', cx + 30, 54 + y, 8, 22);
+      box('#8f969e', cx - 24, 44 + y, 44, 5);
+      drawHumanFace(78 + y, '#4a4e54', '#dda781', '#cc946e');
+      // Subtle trimmed mustache
+      box('#5a5e63', cx - 11, 95 + y, 22, 3);
+      // Thin gold-rimmed glasses
+      ctx.strokeStyle = '#c9a64b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - 24, 75 + y, 18, 12);
+      ctx.strokeRect(cx + 6, 75 + y, 18, 12);
+      box('#c9a64b', cx - 6, 79 + y, 12, 2);
+    } else if (charId === 'art_lead') {
+      // 卷发创意总监: Fluffy curly chestnut hair + caramel knit cardigan + round glasses
+      const y = leanY;
+      // Fluffy curly hair back
+      box('#4e3224', cx - 44, 34 + y, 88, 66);
+      box('#5e3d2c', cx - 48, 48 + y, 96, 44);
+      // Caramel cardigan over striped tee
+      box('#8c5132', cx - 56, 126 + y, 112, 64);
+      box('#ab6540', cx - 52, 124 + y, 104, 64);
+      box('#f4ebd3', cx - 18, 124 + y, 36, 56);
+      for (let sy = 132 + y; sy < 176 + y; sy += 9) box('#3d4e59', cx - 18, sy, 36, 3);
+      // Neck & head
+      box('#c99774', cx - 11, 112 + y, 22, 16);
+      box('#e4b08b', cx - 31, 56 + y, 62, 60);
+      box('#d39c77', cx - 31, 102 + y, 62, 14);
+      // Fluffy front curls
+      for (const [hx, hy, hw, hh] of [[-36,36,24,22],[-14,32,28,22],[12,36,24,22],[-38,52,12,26],[26,52,12,26]]) {
+        box('#4e3224', cx + hx, hy + y, hw, hh);
+      }
+      box('#7a533e', cx - 22, 42 + y, 14, 5);
+      box('#7a533e', cx + 6, 40 + y, 14, 5);
+      drawHumanFace(78 + y, '#4e3224', '#e4b08b', '#d39c77');
+      // Round artistic glasses
+      ctx.strokeStyle = '#3d281c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - 24, 74 + y, 18, 14);
+      ctx.strokeRect(cx + 6, 74 + y, 18, 14);
+      box('#3d281c', cx - 6, 79 + y, 12, 2);
+    } else {
+      // tech_bro: 格子衫技术官 (plaid flannel + black-rim glasses + badge lanyard)
+      const y = leanY;
+      box('#26384d', cx - 56, 126 + y, 112, 64);
+      box('#365270', cx - 52, 124 + y, 104, 64);
+      // Pixel plaid grid!
+      for (let px = cx - 50; px < cx + 50; px += 12) box('#1e2c3d', px, 124 + y, 4, 64);
+      for (let py = 132 + y; py < 186 + y; py += 12) box('#1e2c3d', cx - 52, py, 104, 4);
+      for (let px = cx - 44; px < cx + 50; px += 12) box('#7fa3bd55', px, 124 + y, 2, 64);
+      // White tee & lanyard
+      box('#f4f2e8', cx - 14, 124 + y, 28, 52);
+      box('#4c9c6b', cx - 18, 124 + y, 4, 44);
+      box('#4c9c6b', cx + 14, 124 + y, 4, 44);
+      box('#f2efe2', cx - 12, 162 + y, 24, 14);
+      // Neck & head
+      box('#c79672', cx - 12, 112 + y, 24, 16);
+      box('#dfa982', cx - 32, 54 + y, 64, 62);
+      box('#cf9973', cx - 32, 102 + y, 64, 14);
+      box('#d49e78', cx - 38, 76 + y, 6, 16);
+      box('#d49e78', cx + 32, 76 + y, 6, 16);
+      // Messy tech hair + cowlick
+      box('#212224', cx - 36, 40 + y, 72, 24);
+      box('#212224', cx - 6, 32 + y, 10, 10);
+      box('#212224', cx - 38, 52 + y, 8, 26);
+      box('#212224', cx + 30, 52 + y, 8, 26);
+      box('#ffffff18', cx - 22, 46 + y, 34, 4);
+      drawHumanFace(78 + y, '#212224', '#dfa982', '#cf9973');
+      // Black-framed coder glasses
+      ctx.strokeStyle = '#1f2326';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - 24, 75 + y, 18, 12);
+      ctx.strokeRect(cx + 6, 75 + y, 18, 12);
+      box('#1f2326', cx - 6, 79 + y, 12, 2);
+      if (expr === 'detail') box('#ffffffaa', cx - 21, 77 + y, 5, 3);
+    }
   }
+
+  // === 3. FOREGROUND / OVERLAY ===
+  if (bgId === 'video_call') {
+    // Subtle webcam scanlines
+    for (let sy = 26; sy < 214; sy += 4) box('#ffffff06', 12, sy, 456, 1);
+    // Top-right PiP self-view webcam
+    box('#384652', 368, 34, 92, 62);
+    box('#26323d', 371, 37, 86, 56);
+    // Player tiny silhouette inside PiP
+    box('#4e6478', 402, 71, 24, 22);
+    box('#d6a887', 408, 55, 12, 14);
+    box('#25292e', 406, 51, 16, 8);
+    box('#46d67a', 376, 83, 6, 6); // active mic dot
+    box('#ffffffcc', 385, 84, 16, 4);
+    // Top video-meeting window chrome
+    box('#181f26', 0, 0, 480, 26);
+    box('#2c3642', 0, 24, 480, 2);
+    // REC red dot + status bars
+    box('#e84848', 14, 9, 8, 8);
+    box('#f2e9d8', 26, 10, 22, 6);
+    // Green signal bars
+    box('#46d67a', 60, 14, 3, 4);
+    box('#46d67a', 65, 11, 3, 7);
+    box('#46d67a', 70, 8, 3, 10);
+    // Window title bar center pill
+    box('#27313d', 174, 6, 132, 14);
+    box('#9eb0bf', 192, 11, 96, 4);
+    // Right window dots
+    box('#5b6978', 432, 10, 8, 6);
+    box('#5b6978', 444, 10, 8, 6);
+    box('#c94a4a', 456, 10, 10, 6);
+    // Side bezels
+    box('#181f26', 0, 26, 12, 188);
+    box('#181f26', 468, 26, 12, 188);
+    // Bottom video-call control dock
+    box('#151b22', 0, 214, 480, 46);
+    box('#2c3642', 0, 214, 480, 2);
+    // Mic / Cam / Share / Chat / Hang-up pixel controls
+    for (const [bx, bg, ic] of [
+      [142, '#2a3832', '#64e393'],
+      [184, '#2a3832', '#64e393'],
+      [226, '#273545', '#73c2ff'],
+      [268, '#2d343d', '#d8dee6']
+    ]) {
+      box(bg, bx, 224, 30, 24);
+      box(ic, bx + 10, 231, 10, 10);
+    }
+    box('#c93b3b', 310, 224, 46, 24);
+    box('#fff2f2', 322, 234, 22, 4);
+  } else {
+    // Desk colors tailored per offline background
+    const desk = bgId === 'glass_cbd' ? { edge:'#262d38', top:'#353f4d', hi:'#4a5668' }
+      : bgId === 'cafe_chat' ? { edge:'#4a2e1d', top:'#663f28', hi:'#7d4f33' }
+      : bgId === 'night_overtime' ? { edge:'#1e2530', top:'#2b3442', hi:'#3d495c' }
+      : { edge:'#5d4732', top:'#785d41', hi:'#8d704f' };
+    box(desk.edge, 0, 182, 480, 78);
+    box(desk.top, 0, 186, 480, 74);
+    box(desk.hi, 0, 186, 480, 5);
+    // Left prop: Laptop (or open notebook in cafe)
+    if (bgId === 'cafe_chat') {
+      box('#e8ddc0', 48, 194, 68, 38);
+      box('#b5a98b', 81, 194, 3, 38);
+      box('#8c7f65', 56, 202, 20, 3);
+      box('#8c7f65', 56, 210, 18, 3);
+    } else {
+      box('#373d40', 46, 164, 78, 44);
+      box(bgId === 'night_overtime' ? '#49739c' : '#4f595e', 50, 168, 70, 36);
+      box('#2b3033', 38, 208, 94, 7);
+    }
+    // Resume & pen in center of desk
+    box('#f6ebc6', 194, 198, 92, 44);
+    box('#9e9474', 204, 206, 46, 3);
+    box('#b8ae8e', 204, 214, 68, 3);
+    box('#b8ae8e', 204, 222, 60, 3);
+    box('#b8ae8e', 204, 230, 52, 3);
+    box('#2e4a38', 296, 206, 6, 30);
+    // Right prop: Thermos for interview_king, latte for cafe, energy can for night, mug otherwise
+    if (charId === 'interview_king' && !hideChar) {
+      box('#9aa3ad', 370, 174, 20, 44);
+      box('#cfd7e0', 373, 178, 5, 36);
+      box('#2a2f36', 369, 170, 22, 6);
+    } else if (bgId === 'night_overtime') {
+      box('#3a82c4', 374, 190, 16, 28);
+      box('#e84a4a', 374, 198, 16, 8);
+      box('#cfd7e0', 375, 188, 14, 3);
+    } else {
+      box('#ede6cc', 368, 194, 24, 26);
+      box('#b8b094', 392, 200, 7, 14);
+      box(bgId === 'cafe_chat' ? '#a67449' : '#4f3524', 371, 196, 18, 5);
+      if (expr !== 'tired') {
+        box('#ffffff55', 375, 182, 3, 9);
+        box('#ffffff44', 382, 178, 3, 11);
+      }
+    }
+  }
+  ctx.restore();
 }
 
 function playInterviewCard(choiceType) {
@@ -4797,6 +5426,8 @@ function playInterviewCard(choiceType) {
   if (battle.finished) return;
   const { application } = state.activeTask;
   const job = jobBy(application.id);
+  const charMeta = interviewerCast.find(c => c.id === battle.charId) || interviewerCast[0];
+  const bossSpeaker = `${job.name} · ${charMeta.name}`;
   const q = battle.questions[battle.round];
   const mood = battle.moods[battle.round];
   const packaged = state.purchased.includes('cash-portfolio') && groupMatches(job, 'project');
@@ -4844,7 +5475,7 @@ function playInterviewCard(choiceType) {
   const reactExpr = bad ? 'displeased' : (delta >= 22 || choiceType === 'trump') ? 'impressed' : 'happy';
   const nextBeats = [
     { speaker: '你', kind: 'me', expr: mood, text: mySay },
-    { speaker: `${job.name} · 面试官`, kind: 'boss', expr: reactExpr, text: reply, delta, comeback }
+    { speaker: bossSpeaker, kind: 'boss', expr: reactExpr, text: reply, delta, comeback }
   ];
 
   battle.round++;
@@ -4852,7 +5483,7 @@ function playInterviewCard(choiceType) {
     battle.finished = true;
     const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
     nextBeats.push({
-      speaker: `${job.name} · 面试官`,
+      speaker: bossSpeaker,
       kind: 'boss',
       expr: passed ? (battle.satisfaction >= battle.target + 14 ? 'impressed' : 'happy') : 'displeased',
       text: passed
@@ -4867,18 +5498,19 @@ function playInterviewCard(choiceType) {
     const nextQ = battle.questions[battle.round];
     const nextMoodKey = battle.moods[battle.round];
     const nextMood = interviewMoods[nextMoodKey];
+    const roomWord = battle.bgId === 'video_call' ? '视频连线' : battle.bgId === 'cafe_chat' ? '咖啡桌前' : '面试间里';
     const bridge = choiceType === 'trump'
-      ? '面试官合上你刚才展示的实绩材料，神色明显多了几分重视，顺势切入下一幕考验。'
+      ? '对方认真看完你展示的实绩材料，神色明显多了几分重视，顺势切入下一幕考验。'
       : comeback
-      ? '刚才还略显僵硬的气氛一下子活络起来，面试官微微颔首，推进到下一轮。'
+      ? '刚才还略显僵硬的气氛一下子活络起来，对方微微颔首，推进到下一轮。'
       : bad
-      ? '会议室里的空气短暂凝固了两秒，面试官语气转冷，决定借下一题再观察你一次。'
+      ? `${roomWord}的空气短暂凝固了两秒，对方语气转冷，决定借下一题再观察你一次。`
       : delta >= 20
-      ? '会议室气氛明显热络起来，面试官换了个更放松的坐姿，翻开下一页笔记。'
-      : '面试官在简历旁记了两笔，抬头切入了下一阶段的提问。';
+      ? `${roomWord}气氛明显热络起来，对方换了个更放松的姿态，翻开下一页笔记。`
+      : '对方在简历旁记了两笔，抬头切入了下一阶段的提问。';
     nextBeats.push(
       { speaker: '旁白', kind: 'narration', expr: nextMoodKey, text: `${bridge}\n${nextMood.cue}` },
-      { speaker: `${job.name} · 面试官`, kind: 'boss', expr: nextMoodKey, text: nextQ.q, showChoices: true }
+      { speaker: bossSpeaker, kind: 'boss', expr: nextMoodKey, text: nextQ.q, showChoices: true }
     );
   }
 
@@ -4925,10 +5557,10 @@ function updateVnBeatControls(beat) {
   if (beat.showChoices) {
     choicesEl.hidden = false;
     cueEl.textContent = '请在上方选择你的回应';
-    subEl.textContent = '不同公司的面试官偏好各不相同';
+    subEl.textContent = '留心面试官的神情变化，深挖过的公司偶尔会触发往届面经提醒';
   } else if (beat.isVerdict) {
     choicesEl.hidden = true;
-    cueEl.textContent = beat.passed ? '▼ 收下通过反馈，走出面试间' : '▼ 礼貌道别，离开面试间';
+    cueEl.textContent = beat.passed ? '▼ 收下通过反馈，结束本轮面试' : '▼ 礼貌道别，结束本轮面试';
     subEl.textContent = beat.passed ? '本轮面试已通过！点击对话框继续' : '本轮面试未通过，点击对话框返回大厅';
   } else {
     choicesEl.hidden = true;
@@ -4945,23 +5577,17 @@ function renderVnStage() {
   const stage = stageOf(application);
   const beat = battle.script[battle.cursor] || battle.script[battle.script.length - 1];
   const scouted = state.scouted.has(job.id);
-  const styleMeta = interviewStyleMeta[battle.style || styleOfJob(job)];
+  const styleMeta = interviewStyleMeta[battle.style || styleOfJob(job)] || interviewStyleMeta.pragmatic;
+  const bgMeta = interviewBackgrounds.find(b => b.id === battle.bgId) || interviewBackgrounds[0];
 
   closeDialog();
   $('interview-stage').hidden = false;
-  $('vn-title').textContent = `${job.name} · ${stage}`;
+  $('vn-title').textContent = `${job.name} · ${stage}（${bgMeta.tag}）`;
   $('vn-act').textContent = beat.isVerdict ? '面试尾声' : `第 ${Math.min(battle.round + 1, battle.totalRounds)} / ${battle.totalRounds} 幕`;
   $('vn-designer-btn').hidden = !isDesignerMode;
   $('vn-quit').hidden = !!beat.isVerdict;
-
-  const scoutEl = $('vn-scout');
-  if (scouted) {
-    scoutEl.hidden = false;
-    scoutEl.textContent = `💡 情报 · ${styleMeta.label}`;
-    scoutEl.title = styleMeta.scoutNote;
-  } else {
-    scoutEl.hidden = true;
-  }
+  // Never spoil company personality labels directly; scouting only surfaces rare mianjing risk notes on risky choices
+  $('vn-scout').hidden = true;
 
   const passedNow = battle.satisfaction >= battle.target;
   $('vn-meter-label').textContent = `满意度 ${battle.satisfaction} / 及格 ${battle.target}`;
@@ -4980,7 +5606,11 @@ function renderVnStage() {
     deltaEl.hidden = true;
   }
 
-  paintInterviewScene(battle.style || styleOfJob(job), beat.expr || 'detail');
+  paintInterviewScene($('vn-canvas'), {
+    bgId: battle.bgId || 'office_sun',
+    charId: battle.charId || 'tech_bro',
+    expr: beat.expr || 'detail'
+  });
 
   // Build choice overlay when this beat asks for a decision
   const choicesEl = $('vn-choices');
@@ -4989,6 +5619,7 @@ function renderVnStage() {
   if (beat.showChoices) {
     const q = battle.questions[battle.round];
     const mood = battle.moods[battle.round];
+    let mianjingAttached = false;
     for (const [type, label, tagCls] of [
       ['steady', '稳健', 't-steady'],
       ['bold', '激进', 't-bold'],
@@ -4999,12 +5630,12 @@ function renderVnStage() {
       const btn = button('', () => playInterviewCard(type), 'vn-choice');
       const main = node('span', '', 'vn-choice-main');
       main.append(node('span', label, `vn-choice-tag ${tagCls}`), document.createTextNode(opt.title));
-      btn.append(main);
-      if (scouted && roll.noteType === 'good') {
-        btn.append(node('span', '情报：他吃这套', 'vn-choice-intel good'));
-      } else if (scouted && roll.noteType === 'warn') {
-        btn.append(node('span', '情报：慎选/易扣分', 'vn-choice-intel warn'));
+      // Scarce realistic risk note: only if player scouted this company AND this is the designated mianjing round
+      if (scouted && !mianjingAttached && battle.round === battle.mianjingRound && roll.noteType === 'warn' && styleMeta.mianjing?.[type]) {
+        main.append(node('span', `📌 ${styleMeta.mianjing[type]}`, 'vn-mianjing'));
+        mianjingAttached = true;
       }
+      btn.append(main);
       choicesEl.append(btn);
     }
     const trump = !battle.trumpUsed ? getBestTrumpCard(application, job) : null;
@@ -5480,6 +6111,11 @@ if (isDesignerMode) {
     tab: 'interview',
     jobId: 'haijing',
     stageKey: 'normal:1',
+    charId: 'random',
+    bgId: 'random',
+    galleryExpr: 'detail',
+    galleryChar: 'yellow_dino',
+    galleryBg: 'video_call',
     schoolIdx: 5, // 985
     majorIdx: 0,  // 计算机科学与技术
     expIdx: 5,    // 软件开发实习 · 3 个月
@@ -5597,7 +6233,6 @@ if (isDesignerMode) {
     const targetSat = job.id === 'lingquan' ? 54 : clamp(58 + job.bar * 2, 60, 84);
     const floorText = job.floor ? ['不限', '本科起', '一本层次起'][job.floor] : '学历不限';
     const gates = (secretGates[job.id] || ['completed']).map(g => gateNames[g]).join('、');
-    const styleMeta = interviewStyleMeta[styleOfJob(job)];
     const modeInfo = isAssess
       ? '本环节为【笔试/测评题】（单轮决策提交）'
       : `本环节为【AVG 对话剧情式 3 幕面试演出】（系统设定及格线：${targetSat} / 100，难度 bar=${job.bar}）`;
@@ -5606,7 +6241,7 @@ if (isDesignerMode) {
       lines: [
         triggerDesc,
         `${modeInfo} · 薪资 ${salaryRange(job)}`,
-        `隐性面试官风格（${styleMeta.label}）：${styleMeta.scoutNote}`,
+        '深挖面经机制：花行动点深挖后不会直白剧透风格，而是在某轮遇到高危踩雷选项时，偶发 1 条「往届面经风险提示」。',
         `设定门槛：${floorText} · 隐藏条件：${gates}`
       ]
     };
@@ -5638,9 +6273,10 @@ if (isDesignerMode) {
     container.append(box);
   }
 
-  function launchInterviewTest(job, st, suggestedDay) {
+  function launchInterviewTest(job, st, suggestedDay, opts = {}) {
     buildDesignerState({ day: suggestedDay, points: dCfg.points, dailyRoute: 'recruit', phase: 'play' });
-    if (dCfg.scouted) state.scouted.add(job.id);
+    const useScout = opts.scouted !== undefined ? opts.scouted : dCfg.scouted;
+    if (useScout) state.scouted.add(job.id);
     if (st.key === 'special:tech') {
       state.talent = 'tech';
       for (const id of ['field-project', 'open-source', 'project-demo']) {
@@ -5653,6 +6289,8 @@ if (isDesignerMode) {
     }
     const items = ownedMaterials();
     const matchedMat = items.filter(it => materialMatches(job, it)).sort((a, b) => b.value - a.value)[0];
+    const pickedChar = opts.charId !== undefined ? opts.charId : dCfg.charId;
+    const pickedBg = opts.bgId !== undefined ? opts.bgId : dCfg.bgId;
     const app = {
       id: job.id, status: 'ready', sent: Math.max(1, suggestedDay - 1), due: suggestedDay,
       expiry: Math.min(totalDays, suggestedDay + 1), arrived: suggestedDay, unread: false,
@@ -5660,7 +6298,10 @@ if (isDesignerMode) {
       fit: fit(job, items) + (dCfg.focused ? 4 : 0),
       block: '', focused: dCfg.focused, material: dCfg.focused && matchedMat ? matchedMat.id : '',
       performance: st.index * 2, proved: false, checked: false,
-      urgent: st.kind === 'urgent', walkIn: false
+      urgent: st.kind === 'urgent', walkIn: false,
+      testCharId: pickedChar && pickedChar !== 'random' ? pickedChar : '',
+      testBgId: pickedBg && pickedBg !== 'random' ? pickedBg : '',
+      testPreviewMianjing: !!useScout
     };
     state.applications.push(app);
     if (st.kind === 'urgent') state.urgent = app;
@@ -5754,6 +6395,7 @@ if (isDesignerMode) {
     designerBody.replaceChildren();
     const tabs = [
       ['interview', '🃏 面试 & 测评'],
+      ['gallery', '🎨 形象 & 场景筛选'],
       ['negotiation', '💰 Offer 谈薪'],
       ['events', '⚡ 突发事件'],
       ['scout_shop', '🔍 深挖 & 提升站'],
@@ -5779,9 +6421,13 @@ if (isDesignerMode) {
       const rule = describeInterviewRule(currentJob, curStage);
 
       const topGrid = node('div', '', 'd-grid');
+      const charOpts = [['random', `随机抽取（已勾选 ${enabledInterviewers.size} 位）`], ...interviewerCast.map(c => [c.id, `${c.name}（${c.tag}）`])];
+      const bgOpts = [['random', `随机抽取（已勾选 ${enabledBackgrounds.size} 种）`], ...interviewBackgrounds.map(b => [b.id, `${b.name}（${b.tag}）`])];
       topGrid.append(
         makeField('1. 选择目标公司与岗位', makeSelect(jobOptions, currentJob.id, v => { dCfg.jobId = v; dCfg.stageKey = 'normal:0'; renderDesigner(); })),
-        makeField('2. 选择具体面试 / 测评环节', makeSelect(stageList.map(s => [s.key, s.label]), curStage.key, v => { dCfg.stageKey = v; renderDesigner(); }))
+        makeField('2. 选择具体面试 / 测评环节', makeSelect(stageList.map(s => [s.key, s.label]), curStage.key, v => { dCfg.stageKey = v; renderDesigner(); })),
+        makeField('面试官形象（可在「🎨 形象 & 场景筛选」预览）', makeSelect(charOpts, dCfg.charId, v => { dCfg.charId = v; })),
+        makeField('面试场景背景（含网上面试视频连线屏）', makeSelect(bgOpts, dCfg.bgId, v => { dCfg.bgId = v; }))
       );
       designerBody.append(topGrid);
 
@@ -5802,13 +6448,106 @@ if (isDesignerMode) {
       };
       flags.append(
         mkCheck('按「认真精投」入场（初始好感 +10）', dCfg.focused, v => { dCfg.focused = v; }),
-        mkCheck('提前「深挖情报」（面试中显示本公司偏好与雷区警告！）', dCfg.scouted, v => { dCfg.scouted = v; })
+        mkCheck('提前「深挖情报」（遇到高危选项时偶发 1 条往届面经风险提示）', dCfg.scouted, v => { dCfg.scouted = v; })
       );
       designerBody.append(flags);
       renderMaterialChecks(designerBody);
 
       const actions = node('div', '', 'd-actions');
-      actions.append(button(`▶ 立即进入【${currentJob.name} · ${curStage.stageName}】`, () => launchInterviewTest(currentJob, curStage, rule.suggestedDay), 'primary'));
+      actions.append(
+        button(`▶ 立即进入【${currentJob.name} · ${curStage.stageName}】`, () => launchInterviewTest(currentJob, curStage, rule.suggestedDay), 'primary'),
+        button('🎨 去预览 & 筛选 8 位面试官 / 5 种场景', () => { dCfg.tab = 'gallery'; renderDesigner(); }, 'secondary')
+      );
+      designerBody.append(actions);
+    } else if (dCfg.tab === 'gallery') {
+      const exprToolbar = node('div', '', 'gallery-toolbar');
+      exprToolbar.append(node('strong', '实时表情预览：'));
+      for (const [ex, exLabel] of [
+        ['detail', '审视'], ['pressure', '施压'], ['tired', '疲惫'],
+        ['happy', '微笑'], ['impressed', '眼前一亮'], ['displeased', '冷脸']
+      ]) {
+        const b = button(exLabel, () => { dCfg.galleryExpr = ex; renderDesigner(); }, dCfg.galleryExpr === ex ? 'primary' : 'secondary');
+        b.style.padding = '3px 9px'; b.style.fontSize = '12px';
+        exprToolbar.append(b);
+      }
+      designerBody.append(exprToolbar);
+
+      const poolToolbar = node('div', '', 'gallery-toolbar');
+      poolToolbar.append(node('strong', '快捷筛选池：'));
+      const setCharPool = (ids) => { enabledInterviewers = new Set(ids); renderDesigner(); };
+      for (const [label, fn] of [
+        ['全选 8 位', () => setCharPool(interviewerCast.map(c => c.id))],
+        ['只留经典 4 位', () => setCharPool(interviewerCast.filter(c => c.group === 'classic').map(c => c.id))],
+        ['只留搞笑热梗 4 位', () => setCharPool(interviewerCast.filter(c => c.group === 'funny').map(c => c.id))],
+        ['全选 5 种背景', () => { enabledBackgrounds = new Set(interviewBackgrounds.map(b => b.id)); renderDesigner(); }]
+      ]) {
+        const b = button(label, fn, 'secondary');
+        b.style.padding = '3px 9px'; b.style.fontSize = '12px';
+        poolToolbar.append(b);
+      }
+      designerBody.append(poolToolbar);
+
+      designerBody.append(node('div', `1. 面试官形象候选（共 ${interviewerCast.length} 位：4 位经典 + 4 位搞笑热梗，当前已保留 ${enabledInterviewers.size} 位进随机池；点击卡片可选为下方试玩形象）：`, 'd-section-title'));
+      const charGrid = node('div', '', 'gallery-grid');
+      for (const ch of interviewerCast) {
+        const card = node('div', '', `gallery-card${dCfg.galleryChar === ch.id ? ' is-picked' : ''}`);
+        const cv = document.createElement('canvas');
+        cv.width = 480; cv.height = 260;
+        cv.style.cursor = 'pointer';
+        cv.onclick = () => { dCfg.galleryChar = ch.id; renderDesigner(); };
+        paintInterviewScene(cv, { bgId: dCfg.galleryBg, charId: ch.id, expr: dCfg.galleryExpr });
+        const chkLbl = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = enabledInterviewers.has(ch.id);
+        cb.onchange = () => {
+          if (cb.checked) enabledInterviewers.add(ch.id);
+          else if (enabledInterviewers.size > 1) enabledInterviewers.delete(ch.id);
+          else cb.checked = true;
+          renderDesigner();
+        };
+        chkLbl.append(cb, '保留进随机池');
+        card.append(cv, node('strong', `${ch.name} · [${ch.tag}]`), node('small', ch.desc), chkLbl);
+        charGrid.append(card);
+      }
+      designerBody.append(charGrid);
+
+      designerBody.append(node('div', `2. 面试场景背景候选（共 ${interviewBackgrounds.length} 种，含网上面试视频连线屏，当前已保留 ${enabledBackgrounds.size} 种；点击卡片切换预览背景）：`, 'd-section-title'));
+      const bgGrid = node('div', '', 'gallery-grid');
+      for (const bg of interviewBackgrounds) {
+        const card = node('div', '', `gallery-card${dCfg.galleryBg === bg.id ? ' is-picked' : ''}`);
+        const cv = document.createElement('canvas');
+        cv.width = 480; cv.height = 260;
+        cv.style.cursor = 'pointer';
+        cv.onclick = () => { dCfg.galleryBg = bg.id; renderDesigner(); };
+        paintInterviewScene(cv, { bgId: bg.id, charId: dCfg.galleryChar, expr: 'detail', hideChar: true });
+        const chkLbl = document.createElement('label');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = enabledBackgrounds.has(bg.id);
+        cb.onchange = () => {
+          if (cb.checked) enabledBackgrounds.add(bg.id);
+          else if (enabledBackgrounds.size > 1) enabledBackgrounds.delete(bg.id);
+          else cb.checked = true;
+          renderDesigner();
+        };
+        chkLbl.append(cb, '保留进随机池');
+        card.append(cv, node('strong', `${bg.name} · [${bg.tag}]`), node('small', bg.desc), chkLbl);
+        bgGrid.append(card);
+      }
+      designerBody.append(bgGrid);
+
+      const selChar = interviewerCast.find(c => c.id === dCfg.galleryChar) || interviewerCast[0];
+      const selBg = interviewBackgrounds.find(b => b.id === dCfg.galleryBg) || interviewBackgrounds[0];
+      const stageList = stagesForDesigner(currentJob);
+      const demoStage = stageList.find(s => !['线上测评','提交作品','编辑作业','业务笔试'].includes(s.stageName)) || stageList[0];
+      const demoRule = describeInterviewRule(currentJob, demoStage);
+
+      const actions = node('div', '', 'd-actions');
+      actions.append(
+        button(`▶ 用【${selChar.name}】×【${selBg.name}】立刻进面试试玩`, () => launchInterviewTest(currentJob, demoStage, demoRule.suggestedDay, { charId: selChar.id, bgId: selBg.id, scouted: true }), 'primary'),
+        button('🎲 按当前勾选池随机抽一位进面试', () => launchInterviewTest(currentJob, demoStage, demoRule.suggestedDay, { charId: 'random', bgId: 'random', scouted: dCfg.scouted }), 'secondary')
+      );
       designerBody.append(actions);
     } else if (dCfg.tab === 'negotiation') {
       const topGrid = node('div', '', 'd-grid');

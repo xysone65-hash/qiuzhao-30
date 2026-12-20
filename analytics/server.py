@@ -990,10 +990,11 @@ class AnalyticsHandler(BaseHTTPRequestHandler):
             self._send_json(timeline)
             return
 
-        if self.server.serve_static and raw_path in ("/", "/index.html"):
-            index_file = self.server.static_root / "index.html"
-            if index_file.is_file():
-                data = index_file.read_bytes()
+        if self.server.serve_static and raw_path in ("/", "/index.html", "/designer.html"):
+            target_name = "designer.html" if raw_path == "/designer.html" else "index.html"
+            html_file = self.server.static_root / target_name
+            if html_file.is_file():
+                data = html_file.read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(data)))

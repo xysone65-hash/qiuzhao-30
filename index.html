@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc8">
+<meta name="game-build" content="gameplay-rc9">
 <style>
 :root {
   --ink: #262c22;
@@ -484,7 +484,29 @@ dialog.arena-modal{width:min(760px,calc(100% - 28px))}
 .privacy-list{margin:8px 0 12px;padding-left:20px;font-size:15px;color:#3d4433}
 .privacy-list li{margin:4px 0}
 .privacy-state{margin:0 0 10px;padding:6px 9px;background:#ece5c5;border-left:3px solid #597246;font-size:14px;color:#314229}
-@media (max-width:620px){.arena-modal .card-hand{grid-template-columns:1fr}}
+.designer-fab{position:fixed;z-index:900;top:12px;left:14px;padding:6px 12px;min-height:36px;border:2px solid #e8dbad;box-shadow:3px 3px #141d15;background:#6d3b1e;color:#fff4d8;font-size:14px}
+.designer-fab:hover{background:#844825}
+dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+.designer-dialog .board-head{background:#344834;color:var(--cream)}
+.designer-dialog .close{color:var(--ink)}
+.designer-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #c9bf99}
+.d-tab{padding:5px 10px;font-size:14px;border:2px solid #8a8363;background:#f4ebd0;color:var(--ink)}
+.d-tab[aria-selected="true"]{background:var(--lime);border-color:var(--ink);box-shadow:2px 2px var(--ink)}
+.d-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.d-field{display:grid;gap:3px;font-size:14px}
+.d-field label{color:#494f3c;font-size:13px}
+.d-field select,.d-field input[type="number"]{padding:5px 8px;border:1px solid #8b825f;background:#fff;color:var(--ink);font-size:14px}
+.d-rule-box{margin:0 0 10px;padding:8px 10px;background:#e6edd0;border-left:4px solid #49723d;font-size:13px;color:#273c22;line-height:1.5}
+.d-rule-box strong{display:block;font-weight:400;font-size:14px;color:#1b3117;margin-bottom:2px}
+.d-checks{display:flex;flex-wrap:wrap;gap:8px 12px;padding:8px 10px;background:#f4ebd0;border:1px solid #b5ab84;margin-bottom:10px;font-size:13px}
+.d-checks label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.d-section-title{margin:8px 0 5px;font-size:14px;color:#4a523c}
+.d-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #c9bf99}
+.d-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.d-card{padding:8px 10px;border:1px solid #8f8865;background:#f6edd2;display:grid;gap:4px}
+.d-card strong{font-size:15px;font-weight:400}
+.d-card small{font-size:12px;color:#555a45;line-height:1.4}
+@media (max-width:640px){.d-grid,.d-card-grid{grid-template-columns:1fr}.arena-modal .card-hand{grid-template-columns:1fr}}
 @media (max-width:480px){.apply-mode-bar,.day-choices{grid-template-columns:1fr}.tracker-table th:nth-child(2),.tracker-table td:nth-child(2){display:none}}
 </style>
 
@@ -1026,11 +1048,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </section>
   </section>
 </main>
+<button id="designer-fab" class="designer-fab" type="button" hidden="">🛠️ 策划试玩台</button>
 <div class="utility-dock">
   <button id="privacy-toggle" class="privacy-toggle" type="button">隐私设置</button>
   <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false">♪ 开启声音</button>
 </div>
 <div id="curtain" class="curtain" aria-hidden="true"></div>
+<dialog id="designer-dialog" class="board designer-dialog" aria-labelledby="designer-title">
+  <div class="board-head"><h2 id="designer-title">🛠️ 策划试玩台 · 一键直达全玩法</h2><button type="button" id="designer-close" class="close" aria-label="关闭">×</button></div>
+  <div id="designer-body" class="modal-body"></div>
+</dialog>
 <dialog id="privacy-dialog" class="board privacy-dialog" aria-labelledby="privacy-title">
   <div class="board-head"><h2 id="privacy-title">隐私保护与匿名统计说明</h2><button type="button" id="privacy-close" class="close" aria-label="关闭" hidden="">×</button></div>
   <div class="modal-body">
@@ -1052,7 +1079,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div class="board-head"><h2 id="modal-title"></h2><div class="modal-tools"><button id="modal-sound-toggle" class="sound-mini" type="button" aria-pressed="false">♪ 开启声音</button><button type="button" id="modal-close" class="close" aria-label="关闭">×</button></div></div>
   <div id="modal-body" class="modal-body"></div>
 </dialog>
-<script>const analytics = (() => {
+<script>const isDesignerMode = new URLSearchParams(location.search).get('mode') === 'designer';
+const analytics = (() => {
   const prefix = 'qiuzhao-analytics-v1:';
   const consentKey = 'qiuzhao-analytics-consent-v1';
   let playerId;
@@ -1062,6 +1090,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   let retryAfter = 0;
 
   function getConsent() {
+    if (isDesignerMode) return 'declined';
     try {
       const v = localStorage.getItem(consentKey);
       return v === 'accepted' || v === 'declined' ? v : null;
@@ -4774,7 +4803,7 @@ $('modal').addEventListener('close', () => {
   else dialogOrigin.focus({preventScroll:state.phase === 'resume'});
 });
 for (let day = 0; day < totalDays; day++) $('meter').append(node('i', ''));
-const saveKey = 'qiuzhao-gameplay-rc1:save';
+const saveKey = isDesignerMode ? 'qiuzhao-designer-sandbox:save' : 'qiuzhao-gameplay-rc1:save';
 
 function saveGame() {
   if (!['play','review'].includes(state.phase)) return;
@@ -4843,14 +4872,527 @@ state = newState();
 const continued = restoreGame();
 render();
 updatePrivacyButton();
-if (analytics.hasConsent()) {
+if (isDesignerMode) {
+  $('designer-fab').hidden = false;
+  $('privacy-toggle').textContent = '策划模式 · 统计已隔离';
+} else if (analytics.hasConsent()) {
   analytics.view();
 } else if (analytics.getConsent() === null) {
   openPrivacyDialog(true);
 }
-if (continued && state.phase === 'play' && !privacyDialog.open) {
+if (continued && state.phase === 'play' && !privacyDialog.open && !isDesignerMode) {
   if (state.activeTask) taskDialog();
   else showDayInterruption();
+}
+
+if (isDesignerMode) {
+  const designerDialog = $('designer-dialog');
+  const designerBody = $('designer-body');
+  const designerSchools = [...schools, ['985 · 清北档', 4, 'elite']];
+  const designerMaterials = [
+    ['project-demo', '做出可演示的作品（高阶）'],
+    ['intern-case', '整理完整的实习案例（高阶）'],
+    ['paper', '论文或专利项目（高阶科研）'],
+    ['project-report', '整理一份验证记录（实战）'],
+    ['intern-evidence', '整理一组真实数据（实战）'],
+    ['coach', '1v1 模拟面试（压题卡）'],
+    ['resume-polish', '简历精修（初始+6）'],
+    ['technical-prep', '技术高频题复习（技术初始+8）'],
+    ['field-project', '实战故障（野路子1）'],
+    ['open-source', '开源交付（野路子2）'],
+    ['brand-intern', '大厂项目实习（brand）'],
+    ['award', '国家级竞赛奖项（award）'],
+    ['growth-campaign', '流量操盘（超级运营）']
+  ];
+
+  const dCfg = {
+    tab: 'interview',
+    jobId: 'haijing',
+    stageKey: 'normal:1',
+    schoolIdx: 5, // 985
+    majorIdx: 0,  // 计算机科学与技术
+    expIdx: 5,    // 软件开发实习 · 3 个月
+    talent: '',
+    focused: true,
+    scouted: true,
+    materials: new Set(['project-demo', 'project-report']),
+    points: 3,
+    day: 3,
+    route: 'study',
+    hasRival: true,
+    hasSignedOther: false,
+    hasCards: false,
+    seedApps: 'mixed'
+  };
+
+  function makeSelect(options, current, onChange) {
+    const sel = document.createElement('select');
+    for (const [val, label] of options) sel.append(new Option(label, val));
+    sel.value = String(current);
+    sel.onchange = () => onChange(sel.value);
+    return sel;
+  }
+
+  function makeField(labelText, control) {
+    const wrap = node('div', '', 'd-field');
+    wrap.append(node('label', labelText), control);
+    return wrap;
+  }
+
+  function buildDesignerState({ day = dCfg.day, points = dCfg.points, dailyRoute = null, phase = 'play' } = {}) {
+    closeDialog();
+    stopPrologue();
+    clearTimeout(sceneTimer);
+    state = newState();
+    state.phase = phase;
+    state.day = clamp(Number(day) || 1, 1, totalDays);
+    state.energyCap = 100;
+    state.points = clamp(Number(points) || 0, 0, 20);
+    state.dailyRoute = dailyRoute;
+    const school = designerSchools[dCfg.schoolIdx] || designerSchools[0];
+    const major = majors[dCfg.majorIdx] || majors[0];
+    const exp = experiences[dCfg.expIdx] || experiences[0];
+    state.profile = {
+      name: '策划试玩官',
+      school: [...school],
+      major: [...major],
+      experience: [...exp],
+      secondExperience: null,
+      direction: major[1]
+    };
+    state.talent = dCfg.talent || null;
+    if (state.talent === 'network') state.referralDay = 4;
+    state.purchased = [...dCfg.materials];
+    if (dCfg.hasCards) { state.referralCards = 1; state.headhunterCards = 1; }
+    return state;
+  }
+
+  function stagesForDesigner(job) {
+    const base = stepsFor(job).map((name, idx) => ({
+      key: `normal:${idx}`,
+      label: `第 ${idx + 1} 轮 · ${name}${job.id === 'haijing' && idx === 0 ? '（当日专场）' : ''}`,
+      stageName: name,
+      index: idx,
+      routeSteps: null,
+      kind: job.id === 'haijing' && idx === 0 ? 'urgent' : (instantJobs.has(job.id) && idx === 0 ? 'walkIn' : 'normal')
+    }));
+    if (specialTech.has(job.id)) {
+      base.push({
+        key: 'special:tech',
+        label: '特殊路线 · 破格特招技术面（野路子技术狂人）',
+        stageName: '破格特招技术面',
+        index: 0,
+        routeSteps: ['破格特招技术面'],
+        kind: 'normal'
+      });
+    }
+    if (specialGrowth.has(job.id)) {
+      base.push({
+        key: 'special:growth',
+        label: '特殊路线 · 业务总监面（天生销冠/超级运营）',
+        stageName: '业务总监面',
+        index: 0,
+        routeSteps: ['业务总监面', '终面谈薪'],
+        kind: 'normal'
+      });
+    }
+    return base;
+  }
+
+  function describeInterviewRule(job, st) {
+    const isAssess = ['线上测评', '提交作品', '编辑作业', '业务笔试'].includes(st.stageName);
+    let triggerDesc = '';
+    let suggestedDay = clamp(job.start + 1, 1, totalDays);
+    if (st.key === 'special:tech') {
+      triggerDesc = `设定触发：持有「野路子技术狂人」天赋并凑齐（解决真实故障 + 开源交付 + 可演示作品），在第 ${job.start}～${job.until} 天投递当日直接触发（最早第 ${job.start} 天）。`;
+      suggestedDay = job.start;
+    } else if (st.key === 'special:growth') {
+      triggerDesc = `设定触发：持有「天生销冠/超级运营」天赋并拥有实战话术或流量操盘，在第 ${job.start}～${job.until} 天投递当日直接触发（最早第 ${job.start} 天）。`;
+      suggestedDay = job.start;
+    } else if (st.index === 0 && instantJobs.has(job.id)) {
+      triggerDesc = `设定触发：开放窗口第 ${job.start}～${job.until} 天。初筛通过后，投递当日立即触发「现场快面」（最早第 ${job.start} 天）；若选择先回去则次日发邀约。`;
+      suggestedDay = job.start;
+    } else if (st.index === 0 && job.id === 'haijing') {
+      triggerDesc = `设定触发：开放窗口第 ${job.start}～${job.until} 天。投递后等待 1～3 天发榜，触发「今日 14:00 专场（连续测评 + 技术面）」，通常在第 2～5 天触发。`;
+      suggestedDay = 3;
+    } else if (st.index === 0) {
+      triggerDesc = `设定触发：开放窗口第 ${job.start}～${job.until} 天。投递后等待 1～5 天（多数 1～3 天）发邀约，通常在第 ${Math.min(totalDays, job.start + 1)}～${Math.min(totalDays, job.until + 2)} 天触发。`;
+      suggestedDay = Math.min(totalDays, job.start + 1);
+    } else {
+      triggerDesc = `设定触发：上一轮通过后固定隔 1 天发邀约，预计在第 ${Math.min(totalDays, job.start + st.index + 1)}～${Math.min(totalDays, job.until + st.index + 2)} 天触发。`;
+      suggestedDay = Math.min(totalDays, job.start + st.index + 1);
+    }
+    const targetSat = job.id === 'lingquan' ? 52 : clamp(56 + job.bar * 2, 58, 82);
+    const floorText = job.floor ? ['不限', '本科起', '一本层次起'][job.floor] : '学历不限';
+    const gates = (secretGates[job.id] || ['completed']).map(g => gateNames[g]).join('、');
+    const modeInfo = isAssess
+      ? '本环节为【笔试/测评题】（单轮决策提交）'
+      : `本环节为【3 回合面试卡牌对话战】（系统设定及格线：${targetSat} / 100，难度 bar=${job.bar}）`;
+    return { suggestedDay, lines: [triggerDesc, `${modeInfo} · 薪资 ${salaryRange(job)}`, `设定门槛：${floorText} · 隐藏条件：${gates}`] };
+  }
+
+  function renderProfileControls(container) {
+    const grid = node('div', '', 'd-grid');
+    grid.append(
+      makeField('角色学历层次', makeSelect(designerSchools.map((s, i) => [i, s[0]]), dCfg.schoolIdx, v => { dCfg.schoolIdx = Number(v); renderDesigner(); })),
+      makeField('角色专业', makeSelect(majors.map((m, i) => [i, `${m[0]}（${directions[m[1]]}）`]), dCfg.majorIdx, v => { dCfg.majorIdx = Number(v); renderDesigner(); })),
+      makeField('开局实习经历', makeSelect(experiences.map((e, i) => [i, e[0]]), dCfg.expIdx, v => { dCfg.expIdx = Number(v); renderDesigner(); })),
+      makeField('隐藏天赋', makeSelect([['', '无天赋'], ['tech', '野路子技术狂人'], ['growth', '天生销冠 / 超级运营'], ['network', '特殊内推']], dCfg.talent, v => { dCfg.talent = v; renderDesigner(); }))
+    );
+    container.append(grid);
+  }
+
+  function renderMaterialChecks(container) {
+    container.append(node('div', '前置简历提升材料（勾选即视为已拥有）：', 'd-section-title'));
+    const box = node('div', '', 'd-checks');
+    for (const [id, label] of designerMaterials) {
+      const lbl = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = dCfg.materials.has(id);
+      cb.onchange = () => { if (cb.checked) dCfg.materials.add(id); else dCfg.materials.delete(id); };
+      lbl.append(cb, label);
+      box.append(lbl);
+    }
+    container.append(box);
+  }
+
+  function launchInterviewTest(job, st, suggestedDay) {
+    buildDesignerState({ day: suggestedDay, points: dCfg.points, dailyRoute: 'recruit', phase: 'play' });
+    if (dCfg.scouted) state.scouted.add(job.id);
+    if (st.key === 'special:tech') {
+      state.talent = 'tech';
+      for (const id of ['field-project', 'open-source', 'project-demo']) {
+        if (!state.purchased.includes(id)) state.purchased.push(id);
+      }
+    }
+    if (st.key === 'special:growth') {
+      state.talent = 'growth';
+      if (!state.purchased.includes('growth-campaign')) state.purchased.push('growth-campaign');
+    }
+    const items = ownedMaterials();
+    const matchedMat = items.filter(it => materialMatches(job, it)).sort((a, b) => b.value - a.value)[0];
+    const app = {
+      id: job.id, status: 'ready', sent: Math.max(1, suggestedDay - 1), due: suggestedDay,
+      expiry: Math.min(totalDays, suggestedDay + 1), arrived: suggestedDay, unread: false,
+      index: st.index, routeSteps: st.routeSteps,
+      fit: fit(job, items) + (dCfg.focused ? 4 : 0),
+      block: '', focused: dCfg.focused, material: dCfg.focused && matchedMat ? matchedMat.id : '',
+      performance: st.index * 2, proved: false, checked: false,
+      urgent: st.kind === 'urgent', walkIn: false
+    };
+    state.applications.push(app);
+    if (st.kind === 'urgent') state.urgent = app;
+    state.sentToday = true;
+    note('策划试玩', `已直达【${job.name} · ${st.stageName}】（系统设定第 ${suggestedDay} 天触发）。`);
+    designerDialog.close();
+    render();
+    startTask(app, st.kind === 'urgent' ? 'urgent' : 'normal');
+  }
+
+  function launchNegotiationTest(job, directBargain) {
+    const offerDay = clamp(job.start + 3, 2, totalDays);
+    buildDesignerState({ day: offerDay, points: Math.max(dCfg.points, 3), dailyRoute: 'recruit', phase: 'play' });
+    const days = urgencyByCompany[job.id];
+    const offer = {
+      id: job.id, status: 'open', checked: false, pay: job.pay, ending: job.end, enhanced: false,
+      deadline: days ? Math.min(totalDays, offerDay + days) : null
+    };
+    state.offers.push(offer);
+    state.applications.push({
+      id: job.id, status: 'offered', sent: job.start, due: offerDay, arrived: offerDay, unread: false,
+      index: stepsFor(job).length, fit: job.bar + 3, block: '', focused: true, material: '', performance: 6, proved: true, checked: false
+    });
+    if (dCfg.hasRival || dCfg.hasSignedOther) {
+      const rivalJob = jobs.find(j => j.id !== job.id && j.end === 'strong') || jobs[0];
+      const rivalPay = formatPay(Math.max(moneyPart(job.pay).monthly, moneyPart(rivalJob.pay).monthly), 14);
+      const rivalOffer = {
+        id: rivalJob.id, status: dCfg.hasSignedOther ? 'accepted' : 'open',
+        checked: false, pay: rivalPay, ending: rivalJob.end, enhanced: false, deadline: null
+      };
+      state.offers.push(rivalOffer);
+      if (dCfg.hasSignedOther) state.selected = rivalJob.id;
+      state.applications.push({
+        id: rivalJob.id, status: 'offered', sent: 1, due: offerDay - 1, arrived: offerDay - 1, unread: false,
+        index: stepsFor(rivalJob).length, fit: rivalJob.bar + 2, block: '', focused: false, material: '', performance: 4, proved: false, checked: false
+      });
+    }
+    note('策划试玩', `已直达【${job.name}】Offer 谈薪 / 签约场景（设定约第 ${offerDay} 天发榜）。`);
+    designerDialog.close();
+    render();
+    if (directBargain) beginNegotiation(offer);
+    else inspectOffer(offer);
+  }
+
+  function launchEventTest(kind) {
+    const dayMap = { referral: 4, conflict: 4, queue: 3 };
+    buildDesignerState({ day: dayMap[kind], points: dCfg.points, dailyRoute: null, phase: 'play' });
+    if (kind === 'referral') {
+      state.talent = 'network';
+      state.referralDay = 4;
+      state.event = { kind: 'referral', title: '神秘校友发来消息', text: '线索是真的。他可以帮递一张内推直通卡，整理材料需要 3 行动点。' };
+    } else if (kind === 'conflict') {
+      const j1 = jobBy('moshi'), j2 = jobBy('tang');
+      const a1 = { id: j1.id, status: 'ready', sent: 1, due: 4, expiry: 5, arrived: 4, unread: false, index: 0, fit: 6, block: '', focused: false, material: '', performance: 0, proved: false, checked: false };
+      const a2 = { id: j2.id, status: 'ready', sent: 1, due: 4, expiry: 5, arrived: 4, unread: false, index: 0, fit: 6, block: '', focused: false, material: '', performance: 0, proved: false, checked: false };
+      state.applications.push(a1, a2);
+      state.event = { kind: 'conflict', title: '两份邀约撞在同一个时间', text: `${j1.name}和${j2.name}都约在下午。`, invites: [a1, a2] };
+    } else {
+      state.event = { kind: 'queue', title: '被临时推上模拟群面', text: '旁边候场的人抢着发言，主持人只给你一次处理机会。' };
+    }
+    note('策划试玩', `已触发突发事件：${state.event.title}（当前 ${state.points} 行动点）。`);
+    designerDialog.close();
+    render();
+    showDayInterruption();
+  }
+
+  function launchEndingTest(code) {
+    buildDesignerState({ day: totalDays, points: 2, dailyRoute: 'recruit', phase: 'review' });
+    state.interviews = code === 'no_offer' ? 1 : 4;
+    const jobMap = { top: 'haijing', strong: 'yunqi', steady: 'moshi', intern: 'lingquan', bait: 'mingtu', unsigned: 'tang' };
+    const jid = jobMap[code];
+    if (jid) {
+      const job = jobBy(jid);
+      const pay = code === 'top' ? (job.extraPay || higherPay[job.id] || job.pay) : job.pay;
+      const offer = {
+        id: job.id, status: code === 'unsigned' ? 'open' : 'accepted',
+        checked: true, pay, ending: code === 'unsigned' ? job.end : code,
+        enhanced: code === 'top', negotiated: code === 'top', negotiationGain: code === 'top' ? 4 : 0, deadline: null
+      };
+      state.offers.push(offer);
+      if (code !== 'unsigned') state.selected = job.id;
+      state.applications.push({ id: job.id, status: 'offered', sent: 1, due: 5, index: 2, fit: 10, block: '', focused: true, material: '', performance: 6, proved: true, checked: true });
+    } else {
+      state.applications.push({ id: 'moshi', status: 'silent', sent: 1, due: 3, index: 0, fit: 2, block: '', focused: false, material: '', performance: 0, proved: false, checked: false });
+    }
+    designerDialog.close();
+    finish();
+  }
+
+  function renderDesigner() {
+    designerBody.replaceChildren();
+    const tabs = [
+      ['interview', '🃏 面试 & 测评'],
+      ['negotiation', '💰 Offer 谈薪'],
+      ['events', '⚡ 突发事件'],
+      ['scout_shop', '🔍 深挖 & 提升站'],
+      ['hall', '📋 大厅 & 投递'],
+      ['intro', '🎬 开局 & 序章'],
+      ['endings', '🏆 全部结局']
+    ];
+    const tabBar = node('div', '', 'designer-tabs');
+    for (const [id, label] of tabs) {
+      const btn = button(label, () => { dCfg.tab = id; renderDesigner(); }, 'd-tab');
+      btn.setAttribute('aria-selected', String(dCfg.tab === id));
+      tabBar.append(btn);
+    }
+    designerBody.append(tabBar);
+
+    const jobOptions = jobs.map(j => [j.id, `${j.name} · ${j.role}（${j.track} · D${j.start}-D${j.until}）`]);
+    const currentJob = jobBy(dCfg.jobId) || jobs[0];
+
+    if (dCfg.tab === 'interview') {
+      const stageList = stagesForDesigner(currentJob);
+      if (!stageList.some(s => s.key === dCfg.stageKey)) dCfg.stageKey = stageList[0].key;
+      const curStage = stageList.find(s => s.key === dCfg.stageKey) || stageList[0];
+      const rule = describeInterviewRule(currentJob, curStage);
+
+      const topGrid = node('div', '', 'd-grid');
+      topGrid.append(
+        makeField('1. 选择目标公司与岗位', makeSelect(jobOptions, currentJob.id, v => { dCfg.jobId = v; dCfg.stageKey = 'normal:0'; renderDesigner(); })),
+        makeField('2. 选择具体面试 / 测评环节', makeSelect(stageList.map(s => [s.key, s.label]), curStage.key, v => { dCfg.stageKey = v; renderDesigner(); }))
+      );
+      designerBody.append(topGrid);
+
+      const ruleBox = node('div', '', 'd-rule-box');
+      ruleBox.append(node('strong', `📌 系统设定触发规则（无需手选天数，系统自动按第 ${rule.suggestedDay} 天载入）`));
+      for (const line of rule.lines) ruleBox.append(node('div', line));
+      designerBody.append(ruleBox);
+
+      designerBody.append(node('div', '3. 配置前置条件（验证不同背景/手牌体感）：', 'd-section-title'));
+      renderProfileControls(designerBody);
+
+      const flags = node('div', '', 'd-checks');
+      const mkCheck = (label, checked, onChange) => {
+        const l = document.createElement('label');
+        const c = document.createElement('input');
+        c.type = 'checkbox'; c.checked = checked; c.onchange = () => onChange(c.checked);
+        l.append(c, label); return l;
+      };
+      flags.append(
+        mkCheck('按「认真精投」入场（初始好感 +12）', dCfg.focused, v => { dCfg.focused = v; }),
+        mkCheck('提前「深挖情报」（反客为主胜率 65%→85%）', dCfg.scouted, v => { dCfg.scouted = v; })
+      );
+      designerBody.append(flags);
+      renderMaterialChecks(designerBody);
+
+      const actions = node('div', '', 'd-actions');
+      actions.append(button(`▶ 立即进入【${currentJob.name} · ${curStage.stageName}】`, () => launchInterviewTest(currentJob, curStage, rule.suggestedDay), 'primary'));
+      designerBody.append(actions);
+    } else if (dCfg.tab === 'negotiation') {
+      const topGrid = node('div', '', 'd-grid');
+      topGrid.append(
+        makeField('选择发 Offer 的公司', makeSelect(jobOptions, currentJob.id, v => { dCfg.jobId = v; renderDesigner(); })),
+        makeField('角色学历（影响顶薪岗是否解锁清北顶档）', makeSelect(designerSchools.map((s, i) => [i, s[0]]), dCfg.schoolIdx, v => { dCfg.schoolIdx = Number(v); renderDesigner(); }))
+      );
+      designerBody.append(topGrid);
+
+      const delay = (currentJob.id === 'haijing' || currentJob.rarePay) ? 2 : 1;
+      const urgency = urgencyByCompany[currentJob.id];
+      const ruleBox = node('div', '', 'd-rule-box');
+      ruleBox.append(
+        node('strong', `📌 系统设定触发与薪资规则`),
+        node('div', `设定发榜时机：终面通过后固定 ${delay} 天收到 Offer（预计第 ${clamp(currentJob.start + 3, 2, totalDays)} 天起）。`),
+        node('div', `基础意向档：${currentJob.pay} · 进阶/顶档：${currentJob.extraPay || higherPay[currentJob.id] || '按基础档浮动 +25%'} · ${urgency ? `紧急 Offer（限 ${urgency} 天内答复）` : '常规答复期'}`),
+        node('div', `合同类型：${currentJob.end === 'intern' ? '⚠️ 实习口头转正坑（签约触发转正落空结局）' : currentJob.end === 'bait' ? '⚠️ 综合收入缩水坑（签约触发薪资缩水结局）' : '正式书面劳动合同'}`)
+      );
+      designerBody.append(ruleBox);
+
+      const flags = node('div', '', 'd-checks');
+      const mkCheck = (label, checked, onChange) => {
+        const l = document.createElement('label');
+        const c = document.createElement('input');
+        c.type = 'checkbox'; c.checked = checked; c.onchange = () => onChange(c.checked);
+        l.append(c, label); return l;
+      };
+      flags.append(
+        mkCheck('手握另一份可比「竞品 Offer」（解锁逼宫牌）', dCfg.hasRival, v => { dCfg.hasRival = v; }),
+        mkCheck('已签约另一家 Offer（可测试花 3 点毁约改签）', dCfg.hasSignedOther, v => { dCfg.hasSignedOther = v; })
+      );
+      designerBody.append(flags);
+      renderMaterialChecks(designerBody);
+
+      const actions = node('div', '', 'd-actions');
+      actions.append(
+        button(`▶ 直接进入【${currentJob.name}】谈薪拉锯战`, () => launchNegotiationTest(currentJob, true), 'primary'),
+        button(`打开 Offer 详情（测签约 / 改签）`, () => launchNegotiationTest(currentJob, false), 'secondary')
+      );
+      designerBody.append(actions);
+    } else if (dCfg.tab === 'events') {
+      const topGrid = node('div', '', 'd-grid');
+      topGrid.append(
+        makeField('前置当前行动点（可设 0 点测按钮置灰）', makeSelect([[0,'0 行动点'],[1,'1 行动点'],[2,'2 行动点'],[3,'3 行动点'],[5,'5 行动点']], dCfg.points, v => { dCfg.points = Number(v); }))
+      );
+      designerBody.append(topGrid);
+
+      const cards = node('div', '', 'd-card-grid');
+      for (const [kind, title, rule] of [
+        ['referral', '神秘校友发来消息（兑换内推直通卡）', '设定触发：开局获「特殊内推」天赋（大专/二本或文职）时，在第 3～5 天随机一天触发。消耗 3 行动点换 1 张内推卡。'],
+        ['conflict', '两份邀约撞在同一个时间', '设定触发：换日时同时持有 ≥2 份普通待办邀约，45% 概率触发。花 2 点双延期或保一弃一。'],
+        ['queue', '被临时推上模拟群面', '设定触发：第 2～10 天换日时若未触发前两类事件，34% 概率触发。消耗 1 点博 3 点（60%）或稳拿 1 点。']
+      ]) {
+        const card = node('div', '', 'd-card');
+        card.append(node('strong', title), node('small', rule), button('▶ 立即触发此事件', () => launchEventTest(kind), 'primary'));
+        cards.append(card);
+      }
+      designerBody.append(cards);
+    } else if (dCfg.tab === 'scout_shop') {
+      const topGrid = node('div', '', 'd-grid');
+      topGrid.append(
+        makeField('选择关注 / 深挖的目标公司', makeSelect(jobOptions, currentJob.id, v => { dCfg.jobId = v; renderDesigner(); })),
+        makeField('当前行动点', makeSelect([[0,'0 点（测不足提示）'],[1,'1 点（够深挖不够升级）'],[3,'3 点（够升级1次）'],[6,'6 点']], dCfg.points, v => { dCfg.points = Number(v); })),
+        makeField('今日路线（决定提升站是否允许购买）', makeSelect([['study','沉淀日（允许花 3 点升级）'],['recruit','招聘日（仅查看，允许深挖）']], dCfg.route, v => { dCfg.route = v; }))
+      );
+      designerBody.append(topGrid);
+      renderProfileControls(designerBody);
+      renderMaterialChecks(designerBody);
+
+      const actions = node('div', '', 'd-actions');
+      actions.append(
+        button(`▶ 打开【${currentJob.name}】岗位深挖弹窗`, () => {
+          buildDesignerState({ day: currentJob.start, points: Math.max(dCfg.points, 1), dailyRoute: 'recruit', phase: 'play' });
+          state.scouted.add(currentJob.id);
+          designerDialog.close();
+          render();
+          scoutJob(currentJob);
+        }, 'primary'),
+        button(`▶ 进入背景提升站（以 ${currentJob.name} 为关注目标）`, () => {
+          buildDesignerState({ day: currentJob.start, points: dCfg.points, dailyRoute: dCfg.route, phase: 'play' });
+          state.scouted.add(currentJob.id);
+          state.shopTarget = currentJob.id;
+          designerDialog.close();
+          render();
+          showShop();
+        }, 'secondary')
+      );
+      designerBody.append(actions);
+    } else if (dCfg.tab === 'hall') {
+      const topGrid = node('div', '', 'd-grid');
+      topGrid.append(
+        makeField('跳到第几天（1～10）', makeSelect(Array.from({length:10}, (_, i) => [i + 1, `第 ${i + 1} 天`]), dCfg.day, v => { dCfg.day = Number(v); })),
+        makeField('当前行动点', makeSelect([[0,'0 点'],[1,'1 点'],[2,'2 点'],[4,'4 点'],[8,'8 点']], dCfg.points, v => { dCfg.points = Number(v); })),
+        makeField('左侧投递清单预填数据', makeSelect([['empty','空清单（测首日海投/精投）'],['mixed','混合样本（筛选中+待面试+Offer+已挂）']], dCfg.seedApps, v => { dCfg.seedApps = v; })),
+        makeField('内推卡 / 急招直推卡', makeSelect([['0','不带捷径卡'],['1','自带 1 张内推卡 + 1 次急招直推']], dCfg.hasCards ? '1' : '0', v => { dCfg.hasCards = v === '1'; }))
+      );
+      designerBody.append(topGrid);
+      renderProfileControls(designerBody);
+      renderMaterialChecks(designerBody);
+
+      const actions = node('div', '', 'd-actions');
+      actions.append(button('▶ 注入配置并进入大厅', () => {
+        buildDesignerState({ day: dCfg.day, points: dCfg.points, dailyRoute: null, phase: 'play' });
+        if (dCfg.seedApps === 'mixed') {
+          const d = state.day;
+          state.applications.push(
+            { id: 'moshi', status: 'ready', sent: 1, due: d, expiry: Math.min(totalDays, d + 1), arrived: d, unread: true, index: 1, fit: 6, block: '', focused: true, material: '', performance: 2, proved: false, checked: false },
+            { id: 'yunqi', status: 'screening', sent: d, due: Math.min(totalDays, d + 2), index: 0, fit: 7, block: '', focused: false, material: '', performance: 0, proved: false, checked: false },
+            { id: 'tang', status: 'offered', sent: 1, due: d, arrived: d, unread: true, index: 3, fit: 6, block: '', focused: false, material: '', performance: 6, proved: true, checked: false },
+            { id: 'haijing', status: 'unavailable', sent: 1, due: 2, index: 0, fit: 3, block: '未通过学历筛选', reason: '未通过学历筛选', focused: false, material: '', performance: 0, proved: false, checked: false }
+          );
+          state.offers.push({ id: 'tang', status: 'open', checked: false, pay: jobBy('tang').pay, ending: 'steady', enhanced: false, deadline: null });
+        }
+        note('策划试玩', `已注入第 ${state.day} 天大厅状态（${state.points} 行动点），可自由测试海投、精投、沉淀与换日。`);
+        designerDialog.close();
+        render();
+      }, 'primary'));
+      designerBody.append(actions);
+    } else if (dCfg.tab === 'intro') {
+      renderProfileControls(designerBody);
+      const cards = node('div', '', 'd-card-grid');
+      for (const [title, desc, fn] of [
+        ['首页标题画面', '测试「开始游戏」「极速开局」视觉与动效', () => { designerDialog.close(); reset(); }],
+        ['简历抽卡（转盘 & 摇杆）', '直接进入学校转盘、专业摇杆与实习转盘页', () => { designerDialog.close(); reset(); startGame(false); }],
+        ['黑屏逐行序章', '按上方所选学校/专业/实习立刻播放完整打字序章', () => { buildDesignerState({ day: 0, phase: 'resume' }); designerDialog.close(); startPrologue(); }],
+        ['入场 3 页引导', '查看入场广播 3 页规则卡并进入第 1 天', () => { buildDesignerState({ day: 0, phase: 'briefing' }); briefingPage = 0; designerDialog.close(); render(); showBriefingPage(); }],
+        ['隐私授权弹窗预览', '预览普通玩家首次打开看到的隐私告知弹窗', () => { designerDialog.close(); openPrivacyDialog(false); }]
+      ]) {
+        const card = node('div', '', 'd-card');
+        card.append(node('strong', title), node('small', desc), button('▶ 立即跳转', fn, 'primary'));
+        cards.append(card);
+      }
+      designerBody.append(cards);
+    } else if (dCfg.tab === 'endings') {
+      const cards = node('div', '', 'd-card-grid');
+      for (const [code, title, rule] of [
+        ['top', '大结果（顶薪大厂）', '设定触发：签约海鲸互动 / 星算研究院顶薪进阶档（需高阶证明或谈薪拉满）。'],
+        ['strong', '拿到好 Offer', '设定触发：签约云栖数科、深图智能或海鲸互动基础档等优质正式 Offer。'],
+        ['steady', '顺利入职', '设定触发：签约墨石科技、棠下生活、北河智造等常规正式劳动合同岗位。'],
+        ['intern', '转正落空（反转结局）', '设定触发：签约灵泉电商等口头承诺转正的实习 Offer。'],
+        ['bait', '薪资承诺缩水（反转结局）', '设定触发：签约明途商贸“综合收入”书面未拆分底薪的 Offer。'],
+        ['unsigned', '手里有牌，最后没签', '设定触发：第 10 天收官时收到至少 1 份 Offer 但全部未接受。'],
+        ['no_offer', '这一轮零 Offer', '设定触发：第 10 天收官时 0 Offer 结算。']
+      ]) {
+        const card = node('div', '', 'd-card');
+        card.append(node('strong', title), node('small', rule), button('▶ 直接预览此结局', () => launchEndingTest(code), 'primary'));
+        cards.append(card);
+      }
+      designerBody.append(cards);
+    }
+  }
+
+  function openDesignerWorkbench() {
+    renderDesigner();
+    if (!designerDialog.open) designerDialog.showModal();
+  }
+
+  $('designer-fab').onclick = openDesignerWorkbench;
+  $('designer-close').onclick = () => { if (designerDialog.open) designerDialog.close(); };
+  const modalTools = document.querySelector('#modal .modal-tools');
+  if (modalTools) {
+    const miniDesigner = button('🛠️ 试玩台', openDesignerWorkbench, 'sound-mini');
+    modalTools.prepend(miniDesigner);
+  }
+  openDesignerWorkbench();
 }
 
 </script>

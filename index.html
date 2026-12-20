@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc15">
+<meta name="game-build" content="gameplay-rc16">
 <style>
 :root {
   --ink: #262c22;
@@ -556,6 +556,77 @@ dialog.designer-dialog{width:min(860px,calc(100% - 24px));max-height:calc(100dvh
 .vn-outcome-desc{margin:0;font-size:13px;line-height:1.4;opacity:.96}
 .vn-canvas.react-good{animation:vn-canvas-good .38s ease-out}
 .vn-canvas.react-bad{animation:vn-canvas-bad .36s ease-out}
+/* Left-side Incoming Offer Call Card */
+.offer-call-dock{position:relative;z-index:2;display:grid;gap:8px;margin-bottom:10px}
+.offer-call-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:2px solid #96d467;background:#1d3822;color:var(--cream);box-shadow:4px 4px #18261a;animation:call-card-in .32s ease-out}
+@keyframes call-card-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.offer-call-info{display:flex;align-items:center;gap:10px;min-width:0}
+.offer-call-icon{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#44b85b;color:#fff;font-size:17px;box-shadow:0 0 0 0 #6be87c88;animation:call-pulse 1.5s infinite}
+@keyframes call-pulse{0%{box-shadow:0 0 0 0 #6be87c88;transform:rotate(0deg)}25%{transform:rotate(-10deg)}50%{box-shadow:0 0 0 9px #6be87c00;transform:rotate(10deg)}75%{transform:rotate(-6deg)}100%{box-shadow:0 0 0 0 #6be87c00;transform:rotate(0deg)}}
+.offer-call-text{display:grid;gap:2px;min-width:0}
+.offer-call-text strong{font-size:15px;font-weight:400;color:#e9f8ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offer-call-text small{font-size:12px;color:#cde0c0;line-height:1.3}
+.offer-call-btn{flex-shrink:0;padding:7px 12px;border:2px solid #d9f59d;background:#45a84f;color:#fff;font-size:14px;box-shadow:2px 2px #142b17}
+.offer-call-btn:hover{background:#52bd5d}
+/* First-Person Smartphone Offer Negotiation Stage */
+.phone-stage{position:fixed;inset:0;z-index:520;background:rgba(10,16,12,.9);display:grid;place-items:center;padding:12px;overflow:hidden}
+.phone-stage[hidden]{display:none}
+.phone-device{position:relative;width:min(100%,450px);height:min(100%,760px);max-height:calc(100vh - 20px);border-radius:26px;border:5px solid #4d594c;background:#131b16;color:var(--cream);box-shadow:0 24px 64px #000000cc,inset 0 0 0 2px #2c3a2e;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+.phone-top{padding:8px 14px 10px;background:linear-gradient(180deg,#1d2921 0%,#17221a 100%);border-bottom:2px solid #354737;display:grid;gap:8px}
+.phone-status{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#a8baa4;position:relative}
+.phone-notch{width:72px;height:6px;border-radius:99px;background:#2f3d31;margin:0 auto}
+.phone-caller-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.phone-caller-left{display:flex;align-items:center;gap:10px;min-width:0}
+.phone-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:#2d5a34;border:2px solid #8bd468;flex-shrink:0}
+.phone-avatar.is-dead{background:#5c2222;border-color:#ff8f85}
+.phone-caller-meta{display:grid;gap:2px;min-width:0}
+.phone-caller-meta strong{font-size:16px;font-weight:400;color:#eef6cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone-caller-meta small{font-size:12px;color:#97d989}
+.phone-caller-meta small.is-dead{color:#ff9e94}
+.phone-pay-box{text-align:right;flex-shrink:0}
+.phone-pay-now{display:block;font-size:18px;color:#f7e282;line-height:1.15}
+.phone-pay-gain{display:inline-block;margin-top:2px;padding:1px 6px;font-size:11px;background:#294923;border:1px solid #9bd86b;color:#d6f59e}
+.phone-radar{padding:8px 14px;background:#19241c;border-bottom:1px solid #334436;display:grid;gap:5px}
+.radar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.radar-head strong{font-weight:400;color:#e6e2c4}
+.radar-range-tag{padding:1px 7px;font-size:11px;border:1px solid #d49a52;background:#3a2716;color:#ffd59e;white-space:nowrap}
+.radar-range-tag.is-sharp{border-color:#98db6c;background:#233d1f;color:#d8f8a4}
+.radar-bar{position:relative;height:16px;background:#243027;border:1px solid #6b7d66;overflow:hidden}
+.radar-zone{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(-45deg,#c96f2d77 0 6px,#b8312a99 6px 12px);border-left:2px dashed #ffbe76;border-right:2px dashed #ff8278;z-index:1;transition:left .3s,width .3s}
+.radar-zone.is-sharp{background:repeating-linear-gradient(-45deg,#d94e3b88 0 5px,#ff9f4388 5px 10px);border-left:2px solid #ffe082;border-right:2px solid #ff7675}
+.radar-fill{position:absolute;top:0;left:0;bottom:0;background:linear-gradient(90deg,#529947 0%,#c7a43a 68%,#d44b3e 100%);opacity:.72;transition:width .35s ease;z-index:2}
+.radar-needle{position:absolute;top:0;bottom:0;width:3px;background:#fffef2;box-shadow:0 0 6px #fff;transition:left .35s ease;z-index:3}
+.radar-hint{font-size:12px;line-height:1.38;color:#c9d6be}
+.radar-hint.is-warn{color:#ffc29e}
+.radar-hint.is-danger{color:#ff9d94}
+.phone-chat{overflow-y:auto;padding:12px 12px 10px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(circle at 50% 20%,#1b261e 0%,#121a14 100%)}
+.p-msg{max-width:88%;padding:8px 11px;font-size:14px;line-height:1.48;border:1px solid #485b4a;animation:vn-pop .24s ease-out}
+.p-msg.is-hr{align-self:flex-start;background:#222f25;border-color:#5b7159;color:#f2ebd0;border-radius:4px 12px 12px 12px}
+.p-msg.is-me{align-self:flex-end;background:#274627;border-color:#93c967;color:#f6fce8;border-radius:12px 4px 12px 12px}
+.p-msg-who{display:block;font-size:11px;opacity:.78;margin-bottom:2px}
+.p-msg.is-sys{align-self:center;max-width:96%;padding:4px 10px;font-size:12px;text-align:center;background:#243326;border:1px solid #6f8d68;color:#d6f0a8;border-radius:99px}
+.p-msg.is-sys.is-bad{background:#4d1e1d;border-color:#e87a70;color:#ffc4bc}
+.p-msg.is-sys.is-warn{background:#422c16;border-color:#e09a4a;color:#ffd8a6}
+.phone-pad{padding:9px 12px 12px;background:#18221b;border-top:2px solid #354737;display:grid;gap:7px}
+.phone-choices{display:grid;gap:6px;max-height:225px;overflow-y:auto}
+.phone-choice{display:grid;gap:2px;width:100%;text-align:left;padding:7px 10px;border:2px solid #9aa884;background:#223025;color:var(--cream);font-size:13px;line-height:1.35}
+.phone-choice:hover:not(:disabled){background:#2e4531;border-color:var(--lime)}
+.phone-choice:disabled{opacity:.42;cursor:not-allowed}
+.phone-choice.is-risk{border-color:#e68a73;background:#3a221f}
+.phone-choice.is-risk:hover:not(:disabled){background:#522a26;border-color:#ffb09e}
+.phone-choice.is-ace{border-color:#ebd073;background:#352d19}
+.phone-choice.is-ace:hover:not(:disabled){background:#4a3d1f;border-color:#ffe694}
+.phone-choice-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phone-choice-top strong{font-size:14px;font-weight:400;color:#f8f3dc}
+.phone-choice-top span{font-size:11px;padding:1px 5px;border:1px solid currentColor;white-space:nowrap;color:#cde8a2}
+.phone-choice.is-risk .phone-choice-top span{color:#ffbab0}
+.phone-choice small{font-size:12px;color:#b9c8b0}
+.phone-foot{display:flex;gap:8px;padding-top:4px}
+.phone-foot button{flex:1;padding:9px 10px;font-size:14px}
+.phone-btn-lock{border:2px solid #d4f299;background:#3a7d3e;color:#fff}
+.phone-btn-lock:hover{background:#48964d}
+.phone-btn-hang{border:2px solid #8a947d;background:#27322a;color:#e5e2cc}
+.phone-btn-hang:hover{background:#344338}
 .vn-top-tools{display:flex;align-items:center;gap:8px}
 .vn-top-btn{padding:4px 10px;font-size:13px;border:1px solid #9a9474;background:#28352a;color:var(--cream)}
 .vn-top-btn:hover{background:#3a4b3c}
@@ -1073,6 +1144,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button id="recruit-phone" class="recruit-phone" type="button" aria-label="招聘消息"><span class="phone-icon" aria-hidden="true"></span><span id="phone-badge" class="phone-badge" aria-hidden="true" hidden=""></span></button>
     </div></header>
     <div class="left-pane">
+      <section id="offer-call-dock" class="offer-call-dock" hidden="" aria-label="Offer 来电提醒"></section>
       <section id="tracker-panel" class="board tracker-board" aria-labelledby="tracker-title">
         <div class="board-head">
           <h2 id="tracker-title">秋招投递清单</h2>
@@ -1171,6 +1243,47 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <span id="vn-subhint">点击对话框推进剧情</span>
         <span id="vn-next-cue" class="vn-next-cue">▼ 点击继续</span>
       </div>
+    </div>
+  </div>
+</section>
+<section id="phone-stage" class="phone-stage" aria-label="Offer 手机谈薪通话" hidden="">
+  <div class="phone-device">
+    <header class="phone-top">
+      <div class="phone-status">
+        <span>5G · 秋招专线</span>
+        <span class="phone-notch" aria-hidden="true"></span>
+        <span><button id="phone-designer-btn" type="button" class="vn-top-btn" style="padding:1px 6px;font-size:11px;margin-right:6px" hidden="">🛠️ 试玩台</button>🔋 84%</span>
+      </div>
+      <div class="phone-caller-row">
+        <div class="phone-caller-left">
+          <div id="phone-avatar" class="phone-avatar" aria-hidden="true">📞</div>
+          <div class="phone-caller-meta">
+            <strong id="phone-caller-name">HR 来电</strong>
+            <small id="phone-call-timer">通话中 00:01</small>
+          </div>
+        </div>
+        <div class="phone-pay-box">
+          <strong id="phone-pay-now" class="phone-pay-now"></strong>
+          <span id="phone-pay-gain" class="phone-pay-gain" hidden=""></span>
+        </div>
+      </div>
+    </header>
+    <div class="phone-radar">
+      <div class="radar-head">
+        <strong id="phone-tension-label">压迫值 8%</strong>
+        <span id="phone-range-tag" class="radar-range-tag">预估谈崩底线</span>
+      </div>
+      <div class="radar-bar" aria-hidden="true">
+        <div id="phone-radar-zone" class="radar-zone"></div>
+        <div id="phone-radar-fill" class="radar-fill"></div>
+        <div id="phone-radar-needle" class="radar-needle"></div>
+      </div>
+      <div id="phone-radar-hint" class="radar-hint"></div>
+    </div>
+    <div id="phone-chat" class="phone-chat" aria-live="polite"></div>
+    <div class="phone-pad">
+      <div id="phone-choices" class="phone-choices"></div>
+      <div id="phone-foot" class="phone-foot"></div>
     </div>
   </div>
 </section>
@@ -1624,7 +1737,7 @@ jobs.push(...[
     "hint": "需要对口实习或可验证的作品",
     "pipeline": [
       "编辑作业",
-      "终面谈薪"
+      "HR 终面"
     ],
     "end": "steady",
     "terms": "正式劳动合同，负责内容审校和版权项目协调，选题旺季的节奏较快。"
@@ -1683,7 +1796,7 @@ jobs.push(...[
     "hint": "材料、机械、电气项目有优势",
     "pipeline": [
       "技术面",
-      "终面谈薪"
+      "HR 终面"
     ],
     "end": "steady",
     "terms": "正式劳动合同，有三个月现场轮岗。薪资与轮岗地点写入录用通知。"
@@ -1742,7 +1855,7 @@ jobs.push(...[
     "hint": "能说清活动结果更有优势",
     "pipeline": [
       "业务初面",
-      "终面谈薪"
+      "HR 终面"
     ],
     "end": "steady",
     "terms": "正式劳动合同。负责品牌活动落地和数据记录，旺季需要跟现场。"
@@ -1846,7 +1959,7 @@ jobs.push(...[
     "pipeline": [
       "线上测评",
       "技术面",
-      "终面谈薪"
+      "HR 终面"
     ],
     "end": "strong",
     "terms": "正式劳动合同，负责工业视觉模型验证和上线。进阶档薪资会在正式通知中列明。"
@@ -1870,7 +1983,7 @@ jobs.push(...[
     "pipeline": [
       "线上测评",
       "技术面",
-      "终面谈薪"
+      "HR 终面"
     ],
     "end": "top",
     "terms": "正式劳动合同。训练和评估方向在录用通知中列明。"
@@ -2289,6 +2402,7 @@ const growthItems = [
   {id:'paper', group:'project', proof:'showcase', category:'竞赛科研', label:'论文或专利项目', line:'提交论文或专利项目的研究记录', value:4, tags:['research']},
   {id:'resume-polish', group:'project', proof:'evidence', category:'求职技能', label:'简历精修与表达训练', line:'补充可核对的贡献和口头讲解提纲', value:2, tags:['polish']},
   {id:'coach', group:'project', proof:'shortcut', category:'求职技能', label:'1v1 模拟面试', line:'完成一次针对真实题目的模拟面试', value:0, tags:['coach']},
+  {id:'salary-negotiation', group:'project', proof:'shortcut', category:'求职技能', label:'谈薪话术与底线摸底课', line:'发 Offer 后的手机谈薪电话里，大幅收窄 HR 谈崩底线盲区并听出对方真实语气', value:0, tags:['negotiate']},
   {id:'technical-prep', group:'project', proof:'evidence', category:'求职技能', label:'技术高频题复习', line:'整理技术与算法高频题笔记', value:2, tags:['interview-tech']},
   {id:'sales-pitch', group:'internship', proof:'evidence', category:'求职技能', label:'实战话术', line:'补充一次客户沟通与成交复盘', value:2, tags:['growth','people']},
   {id:'growth-campaign', group:'project', proof:'evidence', category:'求职技能', label:'流量操盘', line:'新增一份流量转化与成本复盘', value:3, tags:['growth','campaign','people']},
@@ -2569,206 +2683,359 @@ function offerTerms(offer) {
   return `${job.terms} ${offer.negotiated ? '谈薪确认档位' : '意向档位'} ${offer.pay}。`;
 }
 
+let phoneTimerId = null;
+let activePhoneOffer = null;
+
+function hasNegotiationSkill() {
+  return state.purchased.includes('salary-negotiation');
+}
+
+function closePhoneStage() {
+  clearInterval(phoneTimerId);
+  phoneTimerId = null;
+  activePhoneOffer = null;
+  const el = $('phone-stage');
+  if (el) el.hidden = true;
+}
+
+function formatCallSeconds(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function negotiationRangeFor(deal) {
+  const sharp = hasNegotiationSkill();
+  const width = sharp ? 12 : 42;
+  const frac = deal.offsetFrac ?? .5;
+  let low = Math.round(deal.trueLimit - width * frac);
+  low = clamp(low, 14, 96 - width);
+  let high = low + width;
+  if (deal.trueLimit < low) { low = Math.max(12, deal.trueLimit - 2); high = Math.min(98, low + width); }
+  if (deal.trueLimit > high) { high = Math.min(98, deal.trueLimit + 2); low = Math.max(12, high - width); }
+  return { low, high, sharp };
+}
+
 function beginNegotiation(offer) {
-  if (offer.status !== 'open' || offer.negotiated) return;
+  if (!offer || offer.status !== 'open' || offer.negotiated) return;
+  closeDialog();
+  closeVnStage();
   const job = jobBy(offer.id);
-  if (!offer.bargain) {
+  const rivalNow = state.offers.some(item => item !== offer && ['open','accepted'].includes(item.status));
+  if (!offer.bargain || !Array.isArray(offer.bargain.log)) {
     const current = moneyPart(offer.pay);
     const upper = moneyPart(job.extraPay || higherPay[job.id] || offer.pay);
     const nonEliteRare = job.rarePay && state.profile.school[2] !== 'elite';
     const baseCap = nonEliteRare
       ? current.monthly + 2
       : Math.max(upper.monthly, current.monthly + Math.max(1.5, Math.round(current.monthly * .25)));
+    const rawLimit = 56 + Math.floor(Math.random() * 25) + (rivalNow ? 4 : 0) - (['bait','intern'].includes(job.end) ? 6 : 0);
+    const trueLimit = clamp(rawLimit, 48, 86);
+    const introLine = job.end === 'bait'
+      ? `「喂，同学你好！我是${job.name}的 HR，恭喜拿到录用！咱们这批初版按『综合 ${offer.pay}』走，你这边有什么想法？」`
+      : job.end === 'intern'
+      ? `「喂你好！${job.name}这边，恭喜通过面试！目前先给你报 ${offer.pay} 的方案，你看还有啥想聊的？」`
+      : `「喂，同学你好！我是${job.name}的 HR，恭喜通过全部面试！这边先给你报初版薪资 ${offer.pay}，你心理预期怎么样？」`;
     offer.bargain = {
       floor: current.monthly,
       pay: current.monthly,
       cap: baseCap,
       months: current.months,
       capMonths: !nonEliteRare && upper.monthly >= baseCap ? upper.months : current.months,
-      risk: 10,
+      tension: 8,
+      trueLimit,
+      offsetFrac: .22 + Math.random() * .56,
       round: 0,
+      seconds: 4,
       used: [],
       nudges: 0,
       soothes: 0,
-      mood: `HR 打来电话：「恭喜拿到${job.name}的意向！目前先按 ${offer.pay} 走流程，你这边心里有预期吗？」`,
-      lastBad: false
+      collapsed: false,
+      log: [
+        { who: 'sys', text: `📞 已接通 ${job.name} HR 来电 · 谈薪拉锯开始` },
+        { who: 'hr', text: introLine }
+      ]
     };
   }
-  const d = offer.bargain;
-  if (d.risk == null) d.risk = 10;
-  if (d.soothes == null) d.soothes = 0;
-  if (!d.mood) d.mood = `HR：「目前报价 ${bargainPay(d)}，你这边还想再聊聊吗？」`;
-  negotiationDialog(offer);
+  activePhoneOffer = offer;
+  $('phone-stage').hidden = false;
+  clearInterval(phoneTimerId);
+  phoneTimerId = setInterval(() => {
+    if (!activePhoneOffer?.bargain || activePhoneOffer.bargain.collapsed) return;
+    activePhoneOffer.bargain.seconds = (activePhoneOffer.bargain.seconds || 0) + 1;
+    const tEl = $('phone-call-timer');
+    if (tEl) tEl.textContent = `通话中 ${formatCallSeconds(activePhoneOffer.bargain.seconds)}`;
+  }, 1000);
+  renderPhoneNegotiation(offer);
 }
 
 function bargainPay(bargain) {
   return formatPay(bargain.pay, bargain.pay >= bargain.cap ? bargain.capMonths : bargain.months);
 }
 
-function negotiationDialog(offer) {
+function renderPhoneNegotiation(offer) {
   const job = jobBy(offer.id);
   const deal = offer.bargain;
+  const dead = !!deal.collapsed || offer.status === 'withdrawn';
+  const gain = Number((deal.pay - deal.floor).toFixed(1));
+  const atCap = deal.pay >= deal.cap;
+  const range = negotiationRangeFor(deal);
+
+  $('phone-designer-btn').hidden = !isDesignerMode;
+  $('phone-caller-name').textContent = `${job.name} · HR`;
+  $('phone-avatar').textContent = dead ? '📵' : '📞';
+  $('phone-avatar').classList.toggle('is-dead', dead);
+  const timerEl = $('phone-call-timer');
+  timerEl.textContent = dead ? '通话已挂断 · Offer 撤回' : `通话中 ${formatCallSeconds(deal.seconds || 0)}`;
+  timerEl.classList.toggle('is-dead', dead);
+
+  $('phone-pay-now').textContent = dead ? '已撤回' : bargainPay(deal);
+  const gainEl = $('phone-pay-gain');
+  if (!dead && gain > 0) {
+    gainEl.hidden = false;
+    gainEl.textContent = `已谈涨 +${gain}K`;
+  } else {
+    gainEl.hidden = true;
+  }
+
+  // Fuzzy collapse-threshold radar
+  $('phone-tension-label').textContent = `HR 压迫值 ${deal.tension}%`;
+  const tagEl = $('phone-range-tag');
+  tagEl.className = `radar-range-tag${range.sharp ? ' is-sharp' : ''}`;
+  tagEl.textContent = range.sharp
+    ? `🎯 精准预估谈崩线：${range.low}%～${range.high}%`
+    : `模糊预估谈崩线：${range.low}%～${range.high}%`;
+  const zoneEl = $('phone-radar-zone');
+  zoneEl.className = `radar-zone${range.sharp ? ' is-sharp' : ''}`;
+  zoneEl.style.left = `${range.low}%`;
+  zoneEl.style.width = `${Math.max(4, range.high - range.low)}%`;
+  $('phone-radar-fill').style.width = `${deal.tension}%`;
+  $('phone-radar-needle').style.left = `calc(${deal.tension}% - 1px)`;
+
+  const hintEl = $('phone-radar-hint');
+  if (dead) {
+    hintEl.className = 'radar-hint is-danger';
+    hintEl.textContent = `💥 已跨过对方真实底线（${deal.trueLimit}%），HR 决定收回本次录用。`;
+  } else if (range.sharp) {
+    const gap = deal.trueLimit - deal.tension;
+    if (gap <= 12) {
+      hintEl.className = 'radar-hint is-danger';
+      hintEl.textContent = '⚠️ 谈薪技能洞察：听得出对方呼吸变沉、语气明显发硬，再加码随时谈崩！建议锁价或先说软话降温。';
+    } else if (gap <= 26) {
+      hintEl.className = 'radar-hint is-warn';
+      hintEl.textContent = '🎧 谈薪技能洞察：对方停顿拉长了，离底线不太远，建议选低风险话术或适可而止。';
+    } else {
+      hintEl.className = 'radar-hint';
+      hintEl.textContent = '🎧 谈薪技能洞察：对方语气还算松动，预算应该还有明显余地，可以放心试探一档。';
+    }
+  } else {
+    if (deal.tension >= range.low) {
+      hintEl.className = 'radar-hint is-warn';
+      hintEl.textContent = '⚠️ 你已经踏进模糊谈崩区，随时可能踩中 HR 底线！去背景提升站学「谈薪话术与底线摸底课」可看清精确区间。';
+    } else {
+      hintEl.className = 'radar-hint';
+      hintEl.textContent = '对面底线区间还很模糊，谈得越高越容易翻脸（背景提升站学「谈薪话术与底线摸底课」可缩小盲区）。';
+    }
+  }
+
+  // First-person phone audio transcript
+  const chatEl = $('phone-chat');
+  chatEl.replaceChildren();
+  for (const m of deal.log) {
+    const row = node('div', '', `p-msg is-${m.who}${m.tone ? ` is-${m.tone}` : ''}`);
+    if (m.who === 'hr') {
+      row.append(node('span', `🎧 ${job.name} HR`, 'p-msg-who'), document.createTextNode(m.text));
+    } else if (m.who === 'me') {
+      row.append(node('span', '🎙️ 我', 'p-msg-who'), document.createTextNode(m.text));
+    } else {
+      row.textContent = m.text;
+    }
+    chatEl.append(row);
+  }
+  chatEl.scrollTop = chatEl.scrollHeight;
+
+  // Choice pad
+  const choicesEl = $('phone-choices');
+  const footEl = $('phone-foot');
+  choicesEl.replaceChildren();
+  footEl.replaceChildren();
+
+  if (dead) {
+    footEl.append(button('📵 挂断电话，返回大厅', () => {
+      closePhoneStage();
+      render();
+    }, 'phone-btn-hang'));
+    return;
+  }
+
   const rival = state.offers.some(item => item !== offer && ['open','accepted'].includes(item.status)
     && moneyPart(item.pay).monthly >= deal.floor * .75);
   const ability = (groupMatches(job,'internship') && candidateInternships().length > 0)
     || ownedMaterials().some(item => materialMatches(job,item) && item.value >= 3);
-  const gain = Number((deal.pay - deal.floor).toFixed(1));
-  const atCap = deal.pay >= deal.cap;
-  const payPct = deal.cap > deal.floor ? clamp(Math.round((deal.pay - deal.floor) * 100 / (deal.cap - deal.floor)), 0, 100) : 100;
-  const riskLevel = deal.risk >= 60 ? 'risk-high' : deal.risk >= 30 ? 'risk-mid' : 'risk-low';
-  const riskLabel = deal.risk >= 60 ? '高危 · 随时可能谈崩撤回' : deal.risk >= 30 ? '警惕 · HR 开始犹豫' : '融洽 · 还有拉锯空间';
-
-  const payHeader = node('div','','tug-pay-row');
-  payHeader.append(node('p', bargainPay(deal), 'salary'));
-  if (gain > 0) payHeader.append(node('span', `已谈涨 +${gain}K / 月`, 'tug-gain'));
-
-  const hud = node('div','','arena-hud');
-  const payRow = node('div','','hud-row');
-  payRow.append(node('strong', `薪资拉锯进度（${deal.floor}K → 预估上限 ${deal.cap}K）`), node('span', `${payPct}%`));
-  const payBar = node('div','','hud-bar');
-  const payFill = node('div','','hud-fill pass');
-  payFill.style.width = `${payPct}%`;
-  payBar.append(payFill);
-
-  const riskRow = node('div','','hud-row');
-  riskRow.append(node('strong', `谈崩风险 ${deal.risk}%`), node('span', riskLabel));
-  const riskBar = node('div','','hud-bar');
-  const riskFill = node('div','',`hud-fill ${riskLevel}`);
-  riskFill.style.width = `${deal.risk}%`;
-  riskBar.append(riskFill);
-  hud.append(payRow, payBar, riskRow, riskBar);
-
-  const bubble = node('div','','speech-bubble');
-  bubble.append(node('strong', `${job.name} · 招聘 HR（第 ${deal.round + 1} 轮拉锯）`), node('span', deal.mood));
-
-  const nudgeRisk = 16 + deal.nudges * 4;
+  const nudgeRisk = 14 + deal.nudges * 4;
   const tactics = [
     {
-      id:'rival', title:'亮出竞品 Offer 逼宫', tag:'强筹码', tagClass:'tag-ace', cardClass:'card-ace',
-      line:'「其实我手里还有另一份同档 Offer，如果这边能再加一点我优先签你们。」',
-      hint:`大幅涨薪 · 谈崩风险 +22%（需要另一份有效 Offer · 限 1 次）`,
-      allowed: rival && !deal.used.includes('rival') && !atCap
-    },
-    {
-      id:'skill', title:'拿实习与成果讲性价比', tag:'有理有据', tagClass:'tag-safe', cardClass:'',
-      line:'「我之前做过同类型业务，入职基本零磨合成本，希望能定到高一点的档位。」',
-      hint:'稳健涨薪 · 谈崩风险仅 +10%（需对口实习或实战材料 · 限 1 次）',
-      allowed: ability && !deal.used.includes('skill') && !atCap
-    },
-    {
-      id:'nudge', title:'温和试探 · 再磨一磨', tag:'小步拉锯', tagClass:'tag-info', cardClass:'',
-      line:'「薪资整体挺有诚意，不知道月薪或房补上还能不能再帮我多申请半档？」',
-      hint:`小幅涨 +0.5K～1K · 谈崩风险 +${nudgeRisk}%（剩余 ${3 - deal.nudges} 次）`,
+      id:'nudge', title:'温和试探 · 磨一磨房补或半档', tag:`压迫 +${nudgeRisk}%`, cls:'',
+      desc:`「挺心动的，月薪或补贴上还能帮我微调一截吗？」（小涨 +0.5K～1K · 剩 ${3 - deal.nudges} 次）`,
       allowed: deal.nudges < 3 && !atCap
     },
     {
-      id:'willing', title:'打感情牌 · 承诺批了就签', tag:'降温缓和', tagClass:'tag-safe', cardClass:'',
-      line:'「我特别认可团队方向，只要这次审批能给个好结果，我马上签三方！」',
-      hint:`不涨薪，谈崩风险 -22% · 安抚 HR 情绪（剩余 ${2 - deal.soothes} 次）`,
-      allowed: deal.soothes < 2 && deal.risk > 5
+      id:'skill', title:'拿实习和作品讲性价比', tag:'压迫 +14%', cls:'is-ace',
+      desc:'「我做过对口实操，进组上手快，想争取高一点的档位。」（中幅涨薪 · 需对口材料 · 限 1 次）',
+      allowed: ability && !deal.used.includes('skill') && !atCap
     },
     {
-      id:'push', title:'硬刚底线 · 强冲顶薪', tag:'高危博弈', tagClass:'tag-risk', cardClass:'card-risk',
-      line:'「我心里底线就是顶档，如果不给到这个数我可能很难接这个 Offer。」',
-      hint:'直接猛拉接近顶薪！但谈崩风险瞬间 +34%，极易触发当场撤回 Offer',
+      id:'rival', title:'亮出竞品 Offer 逼宫', tag:'压迫 +24%', cls:'is-ace',
+      desc:'「手里还有一份同档 Offer，这边能再加一档我优先签你们。」（大幅涨薪 · 需竞品 · 限 1 次）',
+      allowed: rival && !deal.used.includes('rival') && !atCap
+    },
+    {
+      id:'push', title:'硬刚底线 · 直接冲顶档', tag:'高危 +36%', cls:'is-risk',
+      desc:'「不瞒您说，我心理底线就是顶档，不到这个数我很难接。」（猛拉近上限，极易谈崩！）',
       allowed: !atCap
+    },
+    {
+      id:'willing', title:'夸团队表诚意 · 给 HR 降温', tag:'压迫 -18%', cls:'',
+      desc:`「聊下来特别喜欢咱们团队，只要能批下来我肯定优先签！」（不加钱，缓解翻脸风险 · 剩 ${2 - deal.soothes} 次）`,
+      allowed: deal.soothes < 2 && deal.tension > 10
     }
   ];
-
-  const hand = node('div','','card-hand');
-  for (const t of tactics) {
-    const btn = button('', () => playBargain(offer, t.id), `play-card ${t.cardClass}`);
-    btn.disabled = !t.allowed;
-    const head = node('div','','play-card-head');
-    head.append(node('strong', t.title), node('span', t.tag, `card-tag ${t.tagClass}`));
-    btn.append(head, node('p', t.line), node('small', t.hint));
-    hand.append(btn);
+  if (['intern','bait'].includes(job.end) && !offer.checked) {
+    tactics.push({
+      id:'check_terms', title:'追问书面底薪 / 转正白纸黑字', tag:'核实条款 +5%', cls:'',
+      desc:'「签之前确认下，您说的这个数和转正承诺，都会写进正式书面合同吗？」',
+      allowed: true
+    });
   }
 
-  const actions = node('div','','modal-actions');
-  actions.append(button(`见好就收 · 锁定 ${bargainPay(deal)}`,() => {
-    offer.pay = bargainPay(deal);
-    offer.negotiated = true;
-    analytics.action(state.day, 'negotiation_locked', offer.id);
-    offer.negotiationGain = Number((deal.pay - deal.floor).toFixed(1));
-    offer.enhanced ||= offer.negotiationGain > 0;
-    const targetTop = moneyPart(job.extraPay || higherPay[job.id] || '').monthly;
-    if ((job.id === 'haijing' || job.rarePay) && targetTop && deal.pay >= targetTop && (!job.rarePay || state.profile.school[2] === 'elite')) {
-      offer.ending = 'top';
-    }
-    note('谈薪已确认',`${job.name}确认 ${offer.pay}，你可以决定是否签约。`);
-    render(); inspectOffer(offer);
-  },'primary'), button('先挂电话，稍后再谈',() => inspectOffer(offer),'secondary'));
+  for (const t of tactics) {
+    if (!t.allowed && ['rival','skill'].includes(t.id)) continue;
+    const btn = button('', () => playBargain(offer, t.id), `phone-choice ${t.cls}`);
+    btn.disabled = !t.allowed;
+    const top = node('div', '', 'phone-choice-top');
+    top.append(node('strong', t.title), node('span', t.tag));
+    btn.append(top, node('small', t.desc));
+    choicesEl.append(btn);
+  }
 
-  const footer = node('div','','arena-footer');
-  footer.append(actions);
-  openDialog(`${job.name} · 谈薪拉锯战`, payHeader, hud, bubble, hand, footer);
-  $('modal').classList.add('arena-modal');
+  footEl.append(
+    button(`✅ 锁定 ${bargainPay(deal)}`, () => {
+      offer.pay = bargainPay(deal);
+      offer.negotiated = true;
+      analytics.action(state.day, 'negotiation_locked', offer.id);
+      offer.negotiationGain = Number((deal.pay - deal.floor).toFixed(1));
+      offer.enhanced ||= offer.negotiationGain > 0;
+      const targetTop = moneyPart(job.extraPay || higherPay[job.id] || '').monthly;
+      if ((job.id === 'haijing' || job.rarePay) && targetTop && deal.pay >= targetTop && (!job.rarePay || state.profile.school[2] === 'elite')) {
+        offer.ending = 'top';
+      }
+      closePhoneStage();
+      note('电话谈薪已落定',`${job.name}确认 ${offer.pay}，你可以去决定是否签约。`);
+      saveGame();
+      render();
+      inspectOffer(offer);
+    }, 'phone-btn-lock'),
+    button('📵 先挂电话稍后谈', () => {
+      saveGame();
+      closePhoneStage();
+      render();
+    }, 'phone-btn-hang')
+  );
 }
 
 function playBargain(offer, card) {
-  if (offer.status !== 'open' || offer.negotiated) return;
+  if (!offer || offer.status !== 'open' || offer.negotiated) return;
   const deal = offer.bargain;
+  if (!deal || deal.collapsed) return;
   const job = jobBy(offer.id);
   const remaining = Math.max(0, deal.cap - deal.pay);
-  if (card !== 'willing' && remaining <= 0) return;
+  if (!['willing','check_terms'].includes(card) && remaining <= 0) return;
   analytics.action(state.day, 'negotiation_' + card, offer.id);
   deal.round++;
 
   if (card === 'willing') {
     deal.soothes++;
-    deal.risk = clamp(deal.risk - 22, 5, 95);
-    deal.mood = 'HR 语气明显缓和下来：「听你这么认可我们团队，我也更有底气去跟业务老大帮你多争取一下。」';
+    deal.tension = clamp(deal.tension - 18, 6, 100);
+    deal.log.push(
+      { who:'me', text:'「聊下来我真挺喜欢你们组氛围的，只要审批能给个好结果，我肯定优先签咱们这边！」' },
+      { who:'hr', text:'「听你这么说我也踏实多了，回头找业务老大帮你沟通时也更有底气。」' },
+      { who:'sys', text:'🧊 语气缓和 · HR 压迫值 -18%' }
+    );
     saveGame();
-    negotiationDialog(offer);
+    renderPhoneNegotiation(offer);
     return;
   }
 
-  let riskDelta = 0;
-  let bump = 0;
-  let successMood = '';
-  if (card === 'rival') {
-    deal.used.push('rival');
-    riskDelta = 22;
-    bump = Math.max(1, Math.ceil(remaining * .5 * 2) / 2);
-    successMood = 'HR 沉默了两秒：「对方给得确实不低……我这边申请特批先给你往上提一档，不能再拿竞品压太狠了啊。」';
-  } else if (card === 'skill') {
-    deal.used.push('skill');
-    riskDelta = 10;
-    bump = Math.max(.5, Math.ceil(remaining * .3 * 2) / 2);
-    successMood = 'HR 翻了翻面评记录：「业务面试官确实夸你上手快，我按高潜档帮你多批了一小截。」';
-  } else if (card === 'nudge') {
-    riskDelta = 16 + deal.nudges * 4;
-    deal.nudges++;
-    bump = remaining >= 2 && Math.random() < .4 ? 1 : .5;
-    successMood = 'HR 叹了口气：「今年校招包卡得很死，我从部门机动池里硬给你挤了这点出来，真快见底了。」';
-  } else if (card === 'push') {
-    riskDelta = 34;
-    bump = Math.max(1, Math.ceil(remaining * (.75 + Math.random() * .25) * 2) / 2);
-    successMood = 'HR 语气很紧绷：「你这个要价已经快贴近社招了……行，我咬牙找总监特批给你拉到这个数，再加真的只能撤 Offer 了！」';
+  if (card === 'check_terms') {
+    offer.checked = true;
+    deal.tension = clamp(deal.tension + 5, 6, 100);
+    deal.log.push(
+      { who:'me', text:'「签之前我想当面确认一句：刚才说的这个薪资构成和转正安排，都会白纸黑字写进书面合同吗？」' },
+      { who:'hr', text: job.end === 'intern'
+        ? '「哎呀，转正名额得看明年六月公司编制，实习协议上肯定写不进去啦，不过口头都答应你了放心吧。」'
+        : '「咱们电子通知写的是『综合收入』，具体固定底薪和绩效拆分等报到那天签纸质合同时再看就行。」' },
+      { who:'sys', tone:'warn', text:'⚠️ 对方回避把口头承诺写进书面文件——务必警惕合同陷阱！' }
+    );
+    saveGame();
+    renderPhoneNegotiation(offer);
+    return;
   }
 
-  deal.risk = clamp(deal.risk + riskDelta, 5, 95);
-  // Collapse probability rises sharply as risk climbs above 20%
-  const collapseChance = deal.risk <= 20 ? 0 : (deal.risk - 15) / 100;
-  if (Math.random() < collapseChance) {
+  let tensionDelta = 0;
+  let bump = 0;
+  let myLine = '';
+  let hrWin = '';
+  if (card === 'rival') {
+    deal.used.push('rival');
+    tensionDelta = 24;
+    bump = Math.max(1.5, Math.ceil(remaining * .5 * 2) / 2);
+    myLine = '「不瞒您说，我手里还有另一家同档 Offer 给得挺高。如果这边能再加一档，我挂电话就优先签你们。」';
+    hrWin = '「嗯……那边开得确实不低。行，我先按特批给你往上拉一档，可别再拿竞品压太狠了啊。」';
+  } else if (card === 'skill') {
+    deal.used.push('skill');
+    tensionDelta = 14;
+    bump = Math.max(1, Math.ceil(remaining * .34 * 2) / 2);
+    myLine = '「前面业务面您也看评价了，我有现成对口实操，进组几乎零磨合，希望能按高一档定薪。」';
+    hrWin = '「我翻了下业务面评，确实夸你上手快。行，我按高潜档帮你多批了一小截。」';
+  } else if (card === 'nudge') {
+    tensionDelta = 14 + deal.nudges * 4;
+    deal.nudges++;
+    bump = remaining >= 2 ? 1 : .5;
+    myLine = '「这个方案我挺心动的，就是想问问月薪或者房补上，还能不能帮我稍微再多申请一点？」';
+    hrWin = '「今年校招包卡得真紧……行吧，我从部门机动池里硬给你挤了这点出来，快见底了啊。」';
+  } else if (card === 'push') {
+    tensionDelta = 36;
+    bump = Math.max(1.5, Math.ceil(remaining * (.78 + Math.random() * .22) * 2) / 2);
+    myLine = '「咱不绕弯子了，我心里底线就是顶档，如果不给到这个数我真很难接这份 Offer。」';
+    hrWin = '「你这要价都快贴着社招了……行，我咬牙找总监特批给你拉到这个数，真一分都加不动了！」';
+  }
+
+  deal.tension = clamp(deal.tension + tensionDelta, 6, 100);
+  deal.log.push({ who:'me', text: myLine });
+
+  if (deal.tension >= deal.trueLimit) {
+    deal.collapsed = true;
     offer.status = 'withdrawn';
     analytics.action(state.day, 'negotiation_collapsed', offer.id);
-    note('谈薪崩了 · Offer 被撤回',`${job.name}认为你的期望超出校招预算，已收回意向书。`);
+    deal.log.push(
+      { who:'hr', text:'「……抱歉同学，你的期望确实超出我们今年校招预算太多。刚和业务老大同步了一下，看来咱们缘分不够，这份录用就先撤回了，祝你秋招顺利。」' },
+      { who:'sys', tone:'bad', text:`💥 嘟…嘟…对方已挂断（压迫值 ${deal.tension}% ≥ HR底线 ${deal.trueLimit}% · Offer 已撤回）` }
+    );
+    note('谈薪崩了 · Offer 被撤回',`${job.name}认为你的期望超出校招预算，电话挂断并收回了意向书。`);
+    saveGame();
     render();
-    openDialog('谈崩了 · Offer 已撤回',
-      node('div','HR 沉默了几秒，语气彻底冷了下来：「抱歉，你的薪资期望超出我们今年校招预算太多，刚才和业务总监同步后，我们决定终止本次沟通并收回意向书。」','speech-feedback bad'),
-      node('p','秋招谈薪就像走钢丝：风险飙高时，见好就收或者先打感情牌降温往往更稳妥。','hint'),
-      button('返回 Offer 收件箱', closeDialog, 'primary'));
+    renderPhoneNegotiation(offer);
     return;
   }
 
   deal.pay = Number(Math.min(deal.cap, deal.pay + bump).toFixed(1));
-  deal.mood = deal.pay >= deal.cap
-    ? 'HR 苦笑：「这已经是总监能批的绝对天花板了，一分都加不动了，你看要不要锁下来？」'
-    : successMood;
+  const atTop = deal.pay >= deal.cap;
+  deal.log.push(
+    { who:'hr', text: atTop ? '「这真是总监能批的绝对天花板了，一分都加不动啦，你看要不要现在定下来？」' : hrWin },
+    { who:'sys', text:`📈 口头报价已涨至 ${bargainPay(deal)}（压迫值 +${tensionDelta}%）` }
+  );
   saveGame();
-  negotiationDialog(offer);
+  renderPhoneNegotiation(offer);
 }
 
 function switchOffer(offer) {
@@ -3369,7 +3636,32 @@ function render() {
   if (state.shopOpen) renderShop();
 }
 
+function renderOfferCalls() {
+  const dock = $('offer-call-dock');
+  if (!dock) return;
+  const openCalls = ['play','review'].includes(state.phase)
+    ? state.offers.filter(o => o.status === 'open' && !o.negotiated)
+    : [];
+  dock.replaceChildren();
+  dock.hidden = !openCalls.length;
+  for (const offer of openCalls) {
+    const job = jobBy(offer.id);
+    const card = node('div', '', 'offer-call-card');
+    const info = node('div', '', 'offer-call-info');
+    info.append(node('div', '📞', 'offer-call-icon'));
+    const txt = node('div', '', 'offer-call-text');
+    txt.append(
+      node('strong', `Offer 来电 · ${job.name} HR`),
+      node('small', `初版意向 ${offer.pay} · 点击接听谈薪电话`)
+    );
+    info.append(txt);
+    card.append(info, button('📞 接听谈薪', () => beginNegotiation(offer), 'offer-call-btn'));
+    dock.append(card);
+  }
+}
+
 function renderTrackerTable() {
+  renderOfferCalls();
   const tbody = $('tracker-body');
   if (!tbody) return;
   const apps = state.applications;
@@ -3577,10 +3869,10 @@ const shopItems = [
 ];
 
 const pipelines = {
-  lingquan: ['现场初面'], beihe: ['现场面试'], tang: ['业务笔试','业务初面','终面谈薪'],
+  lingquan: ['现场初面'], beihe: ['现场面试'], tang: ['业务笔试','业务初面','HR 终面'],
   zhang: ['提交作品','作品初面'], moshi: ['线上测评','技术面'],
-  yunqi: ['线上测评','初面','终面谈薪'], haijing: ['线上测评','技术面','终面谈薪'],
-  mingtu: ['业务初面','终面谈薪'], wutong: ['补录面试']
+  yunqi: ['线上测评','初面','HR 终面'], haijing: ['线上测评','技术面','HR 终面'],
+  mingtu: ['业务初面','HR 终面'], wutong: ['补录面试']
 };
 const instantJobs = new Set(['lingquan','beihe']);
 const normalBatchLimit = 3;
@@ -4080,7 +4372,7 @@ function submitBatch(entries, applyMode = 'normal', autoRoute = '') {
     }
     if (!application.block && (wildcard || growth || (!shortcutUsed && route === 'referral' && state.referralCards))) {
       if (wildcard) application.routeSteps = ['破格特招技术面'];
-      else if (growth) { application.routeSteps = ['业务总监面','终面谈薪']; application.fit += 3; }
+      else if (growth) { application.routeSteps = ['业务总监面','HR 终面']; application.fit += 3; }
       else { state.referralCards--; shortcutUsed = true; }
       invite(application);
       application.reason = wildcard ? '破格特招' : growth ? '超级运营直面' : '内推通过';
@@ -4444,67 +4736,57 @@ function pickRoundMoods(style) {
 function buildInterviewQuestions(job, stage, hasRelevantIntern, roundIndex = 0) {
   const kind = interviewStageKind(stage);
 
-  // 1) 终面谈薪 / HR 面：完全独立于技术/业务面，专聊动机排序、薪资定级、加班底线与签三方拉扯
+  // 1) HR 终面：纯正校招 HR 面（不聊薪资数字！专聊求职动机、团队磨合、性格短板、抗压解压与三年规划）
   if (kind === 'hr') {
     const isBigTech = ['haijing','staralgo','yunqi','deeppicture'].includes(job.id);
-    const isBait = ['intern','bait'].includes(job.end);
     const isPlant = ['ninghai','beihe','yuegang','geli'].includes(job.id);
+    const isFastPace = ['mingtu','tang','eastpick','haijing'].includes(job.id);
 
-    const hrR1 = isBait ? {
-      q:`「前面业务面挺看好你的，今天咱们聊点实在的——你之前听说过咱家『综合 ${job.pay}』怎么算的吗？」`,
-      steady:{ title:'客气请教薪资具体拆法', say:'「我看到通知写着综合收入，正好想当面请教下，底薪、补贴和绩效大概各占多少？」', win:'「挺细心的，行，一会儿我把大概区间跟你说说。」', lose:'「还没入职就抠得这么细，年轻人先看平台机会嘛。」', checksTerms:true },
-      bold:{ title:'直球追问底薪写不写进合同', say:'「听过不少『综合』的坑。咱明人不说暗话，白纸黑字写进合同的固定底薪到底是多少？」', win:'「哈哈够直接，行，冲你这份爽快我跟你说实话。」', lose:'「你这口气像审犯人一样，校招哪能还没发 Offer 先逼问财务。」', checksTerms:true },
-      wild:{ title:'顺着接梗「不会全靠画饼吧」', say:'「只要不是底薪三千、剩下全靠『全勤加老板心情』凑齐，我都好商量。」', win:'「噗，你小子嘴真损，放心，没那么离谱。」', lose:'「拿公司薪酬制度开玩笑不太合适吧。」', checksTerms:true }
+    const hrR1 = isPlant ? {
+      q:`「前面业务面过了，今天咱俩轻松聊聊。基地在${job.place || '园区'}，前期还得轮岗，家里人和对象都支持吗？」`,
+      steady:{ title:'早就跟家里商量过，心里有底', say:'「投之前就看过地图，跟家里通完气才报的。刚毕业能沉下心学门真手艺更重要。」', win:'「提前商量过就好，最怕来了半个月家里催着辞职。」', lose:'「嘴上都说行，真住进园区宿舍没几个不喊偏的。」' },
+      bold:{ title:'直说自己拿主意，冲着行业和成长来', say:'「工作我自己拍板。市区热闹但未必给实操机会，我更看重你们产线的真实历练。」', win:'「有主见、拎得清，这种人反而稳得住。」', lose:'「年轻气盛自己拍板，回头家里反对最容易动摇。」' },
+      wild:{ title:'笑称「正好清净专心攒经验，没那么多诱惑」', say:'「城里天天挤地铁太耗人，去园区专心搞技术、下班还能跟同事打球，挺合我胃口。」', win:'「哈哈心态够洒脱，园区确实不少年轻人这么留下的！」', lose:'「把进厂想得太田园牧歌了，忙起来可没空打球。」' }
     } : isBigTech ? {
-      q:'「业务面评价不错。咱关起门说句实话——你手里现在还有几家在走？我们排第几？」',
-      steady:{ title:'如实报两家，表态优先选这边', say:'「手里还有两家在等二面，但你们这边业务最对口，给得合适我肯定先签这。」', win:'「实诚，不藏着掖着挺好。」', lose:'「听着像标准公关话术，每个学生都说我们排第一。」' },
-      bold:{ title:'坦白有大厂在谈，看这边定级', say:'「不瞒您，另两家给的也不低。我很想来你们组，但最后签哪家还是看定级诚意。」', win:'「有底气才敢这么聊，我会帮你往高档申请看看。」', lose:'「还没拿到 Offer 就先拿别家压价，有点太急了。」' },
-      wild:{ title:'反问「您给我开几档，我就排第几」', say:'「按感情排你们绝对第一，按钱包排嘛……那得看您待会儿给批哪一档了。」', win:'「哈哈太真实了，冲你这句话我帮你多争取点！」', lose:'「眼里只盯着钱，我怕你干半年就被多给两千的挖走了。」' }
-    } : isPlant ? {
-      q:`「技术面过了。不过咱基地在${job.place || '园区'}，头三个月还得现场轮岗，家里人和对象同意吗？」`,
-      steady:{ title:'说清已经跟家里商量过', say:'「报之前就查过地图，跟家里通完气才投的。刚毕业能沉下心学手艺更重要。」', win:'「提前商量过就好，最怕来了半个月家里催着辞职。」', lose:'「嘴上都说行，真住进园区宿舍没几个不喊偏的。」' },
-      bold:{ title:'直言愿意去，但问清住宿和补贴', say:'「跑现场我没意见，就是提前问一句：宿舍单人间还是合住？夜班和轮岗补贴按月发吗？」', win:'「问到点子上了，愿意干活还拎得清，这种人反而留得住。」', lose:'「条件还没谈拢就先挑住宿，感觉你吃不了厂里的苦。」', checksTerms:true },
-      wild:{ title:'笑称「正好省房租攒钱」', say:'「市区房租贵得要死，去园区包吃住刚好帮我强制攒钱，一年下来比坐 CBD 剩得还多。」', win:'「哈哈你这账算得比我还精，确实是这个理！」', lose:'「图省房租来上班，听着不太像冲着长期发展来的。」' }
+      q:`「前面业务面评价挺好，今天不考专业题。咱说句实话——除了咱们${job.name}，你还投了哪些公司？真想来干这行吗？」`,
+      steady:{ title:'如实说在面同方向，强调最看重这边业务', say:'「确实还投了两三家同赛道的，但聊下来你们这边业务最实在，团队风格也对胃口。」', win:'「实诚不装，听着舒服。」', lose:'「有点像标准公关回答，每个同学都说最喜欢我们。」' },
+      bold:{ title:'坦白冲核心业务和平台背书来，想拿真结果', say:'「不瞒您，大厂平台我肯定看重，但我更看重你们这条线真在涨、有仗可打，不想去闲部门养老。」', win:'「眼光挺准，冲着干事来的最对我们脾气！」', lose:'「话有点太满，进组头半年可不一定全是高光活。」' },
+      wild:{ title:'笑答「谁家面试官聊得最像正常人，我就想去哪」', say:'「跑了一圈秋招，有的公司画大饼画得我头晕，刚才你们业务官聊得特实在，我一下就动心了。」', win:'「哈哈『像正常人』居然成最高评价了，这届秋招真不容易！」', lose:'「光凭聊天感觉选第一份工作，显得不够慎重啊。」' }
     } : {
-      q:`「前面业务面聊完，对咱们${job.name}感觉咋样？别背官网简介，说句大实话。」`,
-      steady:{ title:'夸具体细节，顺带问清团队节奏', say:'「刚才面试官聊业务挺实在，不画大饼。就是想再确认下进组后平时工作节奏。」', win:'「能听出你真留意了刚才的聊天，不是来海面刷经验的。」', lose:'「回答挺安全，但没听出你到底有多想来。」' },
-      bold:{ title:'直言看中实权，不想来当螺丝钉', say:'「说实话你们牌子没顶流大厂响，但我看中这边能直接上手干主线活，不想去大厂拧螺丝。」', win:'「说到点子上了！我们招人就图你能早点独当一面。」', lose:'「一上来先踩我们牌子不够响，情商稍微欠了点。」' },
-      wild:{ title:'吐槽「聊完觉得活挺多，但人挺正常」', say:'「感觉活肯定少不了，但刚才聊下来团队氛围挺正常、不装腔作势，这在秋招里挺难得的。」', win:'「哈哈『人挺正常』居然成了最高评价，这届校招太难了。」', lose:'「用『还算正常』评价公司，听起来有点敷衍啊。」' }
+      q:`「前面几轮聊下来，对咱们${job.name}感觉咋样？别背官网简介，说说你挑第一份工作最在乎啥。」`,
+      steady:{ title:'看重带教氛围和能学到真本事', say:'「刚毕业我最看重带教靠不靠谱、活实不实在。刚才面试官聊得很落地，我觉得能学到东西。」', win:'「踏实清楚，没那些虚头巴脑的。」', lose:'「说得挺安全，但没听出什么让你眼前一亮的点。」' },
+      bold:{ title:'直说不想当大厂螺丝钉，想早点独当一面', say:'「我挑工作最怕进去干一年还在打杂。这边团队精干、能直接上手主线活，这才是我想要的。」', win:'「说到点子上了！我们招人就图你能早点扛事！」', lose:'「没进大厂先踩大厂螺丝钉，稍微有点酸了。」' },
+      wild:{ title:'吐槽「怕进那种天天开三小时废话会的公司」', say:'「我就图个事儿明白、同事好说话、别天天搞形式主义周报。刚才聊完觉得你们挺对路！」', win:'「哈哈放心，我们也最烦无效开会！」', lose:'「还没入职先吐槽职场规则，进组容易有抵触情绪。」' }
     };
 
-    const hrR2 = isBait ? {
-      q:'「咱们底薪写得低一点，大头放在季度绩效和提成里，干得好拿得比大厂还高。年轻人别太计较死工资嘛。」',
-      steady:{ title:'礼貌追问绩效达标率和保底线', say:'「高提成我肯定想冲，就是想先了解下，去年同岗校招生大概几成能拿到满额绩效？」', win:'「问得挺客观，我给你看个往年均值参考。」', lose:'「老盯着保底问，感觉你对自己拿结果没啥信心啊。」', checksTerms:true },
-      bold:{ title:'明确表态：底薪太低没法签', say:'「提成我愿意拼，但固定底薪得够活。要是合同底薪缩水一半，这风险我接不住。」', win:'「有原则的人谈事反而痛快，我回去问问能不能给你调高底薪。」', lose:'「连这点考核压力都不敢接，那咱们确实不太合适。」', checksTerms:true },
-      wild:{ title:'笑着打趣「绩效是不是老板说了算」', say:'「提成高我眼睛都亮了——前提是算钱公式写明，别年底考核变成『老板今天心情』就行。」', win:'「哈哈你可真敢说，放心，提成表都是公开的。」', lose:'「对公司信任度这么低，进来了也没法共事。」', checksTerms:true }
-    } : isBigTech ? {
-      q:`「聊到最关键的——你期望薪资多少？校招基础档大概 ${job.pay}，想往上拿 SP 得给个理由。」`,
-      steady:{ title:'贴近区间上限，拿过往实绩背书', say:'「按你们基础档往上浮 15% 左右我挺满意，前面项目和实习都能直接顶上干活。」', win:'「要价合理，理由也站得住，我记下来往上提。」', lose:'「说得太笼统了，想拿 SP 得让我看到非你不可的点。」' },
-      bold:{ title:'直接冲进阶档，摊开竞品行情', say:'「不藏着了，我对标的是你们进阶档。真能给到位，别的流程我当场拒掉。」', win:'「爽快！敢要高价又敢拍板签，我就好这一口。」', lose:'「校招生刚毕业张口就要顶档，胃口稍微大了点。」' },
-      wild:{ title:'自侃「白菜价我吃草，SP 档我连夜起飞」', say:'「基础档我也不是不能干，但要是能给到高一档，我入职第一天就能自带干粮卷出火花。」', win:'「哈哈这比喻绝了，行，帮你往高里报一报！」', lose:'「谈薪这么严肃的事别抖机灵，给我个实在数。」' }
+    const hrR2 = (job.bar >= 5 || isFastPace) ? {
+      q:'「聊聊性格吧——你觉得自己最大的毛病是啥？提前说好，不许答『太追求完美』或者『太拼』啊。」',
+      steady:{ title:'坦白有时爱钻牛角尖，现在学会设止损点', say:'「我以前卡在一个小细节上容易死磕半天，后来吃了亏，现在超半小时没头绪就会主动拉人讨论。」', win:'「真毛病配真改法，不敷衍，很好。」', lose:'「还是有点像提前背好的面试标准缺点。」' },
+      bold:{ title:'直认性子急、看不惯拖拉，有时说话太冲', say:'「实话讲我性子偏急，遇到队友一直拖进度容易语气变重——我现在尽量先对事再提醒，免得伤和气。」', win:'「够坦荡！有急脾气但能自省，做事一般不拖泥带水！」', lose:'「性子太冲的话，跨部门沟通容易把关系搞僵。」' },
+      wild:{ title:'自黑「有点拖延症，但一到截止前手速起飞」', say:'「平时没截止日容易慢悠悠的，一听明天要交立马进入超频模式——所以我现在都自己提前两天设死线。」', win:'「哈哈哈太真实了，全天下大学生通病，会自救就行！」', lose:'「工作可不能全靠死线前赶工，太让人提心吊胆了。」' }
     } : {
-      q:'「说个数吧，你心里期望薪资大概多少？另外旺季偶尔要加班或周末顶上，你能接受吗？」',
-      steady:{ title:'给实在区间，顺带确认加班调休', say:`「按咱们岗位的 ${job.pay} 区间来就行，旺季冲刺能配合，平时有调休或补贴最好。」`, win:'「挺实在，不狮子大开口也不委屈自己。」', lose:'「还没入职就先问调休，显得冲劲差了点。」', checksTerms:true },
-      bold:{ title:'谈清回报：能扛活，但别白干', say:'「赶项目通宵我没二话，但薪资希望能靠区间上限给，付出和回报得对得上。」', win:'「有话直说好办事，我去帮争取下高档。」', lose:'「口气有点硬，校招薪资都是统一套表批的。」', checksTerms:true },
-      wild:{ title:'幽默接招「管饭给钱，周末都能聊」', say:'「只要不是周末把人叫来听两小时废话会，真干活管晚饭加调休，我体格好扛得住。」', win:'「哈哈放心，我们也不爱搞形式主义加班。」', lose:'「刚聊两句就阴阳加班文化，后面合作怕有摩擦。」' }
+      q:'「说说团队合作吧——你最受不了哪种队友？以前做项目意见拧巴或者吵起来，最后咋收场的？」',
+      steady:{ title:'最怕失联摆烂，习惯把分工和节点拆清楚', say:'「我最怕队友一声不吭玩消失。后来我都提前把每人任务和交付时间写进群公告，有问题早说好补位。」', win:'「懂防患于未然，跟你搭伙应该挺省心。」', lose:'「规规矩矩，但真碰上硬茬队友光发群公告管用吗？」' },
+      bold:{ title:'意见不合直接拿事实对比，不行就谁扛责听谁的', say:'「我不怕吵，就怕阴阳怪气不干活。真争不下我就提议各做个小样看效果，谁的效果好听谁的。」', win:'「对事不对人，干脆利落，我就喜欢这风格！」', lose:'「太硬碰硬，团队里有时候得讲点妥协。」' },
+      wild:{ title:'苦笑「最后往往是我边吐槽边把他的活顺手补完了」', say:'「大学小组作业谁没当过冤种队长啊——骂完两句还是得把 PPT 补齐，顺便练出了一身全栈兜底手艺。」', win:'「哈哈哈太有画面感了！冤种队长进职场反而最扛事！」', lose:'「老自己硬扛兜底，以后带团队容易把自己累垮。」' }
     };
 
-    const hrR3 = isBait ? {
-      q:'「要是今晚给你发电子录用，明早能直接签三方不？合同里那些细则等报到那天再慢慢看就行。」',
-      steady:{ title:'要求先看书面薪资页再签', say:'「我挺想来的，不过签三方前还是希望先看到书面底薪和转正说明，确认完马上签。」', win:'「行，严谨点没错，我明天把完整版发你邮箱。」', lose:'「流程都走完了还磨磨唧唧，后头还有人排队呢。」', checksTerms:true },
-      bold:{ title:'拒签空白承诺：条款写清才落笔', say:'「三方毁约成本太高了，不把底薪和转正白纸黑字写清楚，我肯定不能盲签。」', win:'「行吧，冲你这份清醒，我让法务补一页附件。」', lose:'「我们这批校招都这么签，没法单独给你开特例。」', checksTerms:true },
-      wild:{ title:'打太极「我得跟辅导员和爸妈汇报一下」', say:'「明早太赶啦，三方在辅导员抽屉里锁着呢，正好趁这两天把合同条款一块核对完。」', win:'「哈哈搬出辅导员这招管用，行，宽限你两天。」', lose:'「找借口拖时间，八成还在等别家 Offer 吧？」', checksTerms:true }
+    const hrR3 = isFastPace ? {
+      q:'「咱这行旺季忙起来经常打乱周末计划，压力挺大的。你平时真崩了或者累惨了，都靠啥回血？」',
+      steady:{ title:'运动 + 睡个好觉，不把坏情绪带到工作里', say:'「忙完大节点我会去跑几公里或者彻底关手机睡半天，情绪消化完第二天照样干活。」', win:'「作息和情绪管理很健康，稳当。」', lose:'「听着有点太标准了，真连忙两周可不好调整。」' },
+      bold:{ title:'直言靠把硬仗打赢的成就感回血', say:'「干不成事才最内耗，真把难啃的项目干漂亮上线那一刻，比放假三天还解乏。」', win:'「哈哈天生打硬仗的心态，适合我们组节奏！」', lose:'「绷太紧容易烧干，还是得学会真正放松。」' },
+      wild:{ title:'笑答「吃顿重油烧烤配冰可乐，天塌下来明天再说」', say:'「没啥是一顿宵夜加两把游戏治不好的——只要发完泄第二天不摆烂，我血条恢复得贼快！」', win:'「哈哈接地气、不内耗，心态极好！」', lose:'「听着有点太随性，高压期别靠熬夜打游戏透支身体啊。」' }
     } : {
-      q:'「最后确认一句：这周发意向书的话，三天内能签三方吗？今年被放鸽子怕了，我得问清楚。」',
-      steady:{ title:'承诺按期答复，不无故放鸽子', say:'「只要书面条件和今天聊的一致，我三天内一定给准话，绝不吊着你们。」', win:'「要的就是这句话，稳当！」', lose:'「『给准话』不等于一定签啊，听着还是有点犹豫。」', checksTerms:true },
-      bold:{ title:'亮明底线：给到预期当场签', say:'「我也不爱来回扯皮。只要 Offer 档位落在我预期里，发下来当天我就盖章寄出。」', win:'「痛快！我就怕那种含含糊糊拖半个月的。」', lose:'「条件拿捏得这么死，万一审批差一千块你就跑了？」', checksTerms:true },
-      wild:{ title:'笑称「秋招太累，给够钱我立马收摊」', say:'「天天跑招聘会鞋都磨平了，只要您这边给得敞亮，我恨不得明天就签完回宿舍睡觉。」', win:'「哈哈太懂了！行，那我也加紧帮你推审批！」', lose:'「听起来像是累了想随便找个下家凑合，不太放心。」' }
+      q:'「最后一个老问题，但我想听真话——三年后你打算混成啥样？别背『和公司共同成长』啊。」',
+      steady:{ title:'先扎稳专业基本功，三年内能独立带小项目', say:'「头一年把岗位手艺练扎实不拖后腿，两三年后希望能独当一面带新人、扛得住核心模块。」', win:'「节奏踏实、一步一个脚印，不飘。」', lose:'「中规中矩，每个应届生基本都这么规划。」' },
+      bold:{ title:'目标明确：三年内成为团队里拔尖的核心骨干', say:'「我不想三年后还在干重复执行。我希望三年内把业务吃透，成为组里遇到难题第一个想到的人。」', win:'「有野心还落地，HR 就爱招有自驱力的苗子！」', lose:'「野心不小，就是怕前一年基础活干着没耐心。」' },
+      wild:{ title:'实诚坦白「手艺够硬、存款见涨、不用再天天焦虑」', say:'「说大实话：三年后希望能练出一身去哪都吃香的真本事，晚上睡得着觉、逛超市看中啥不用犹豫。」', win:'「哈哈哈这才是正常人的三年规划，太真实了！」', lose:'「听起来太佛系了，少了点对职业突破的渴望。」' }
     };
 
     return [
-      { roundTitle:'第一幕 · HR 摸底', ...hrR1 },
-      { roundTitle:'第二幕 · 薪资与底线', ...hrR2 },
-      { roundTitle:'第三幕 · 签约拍板', ...hrR3 }
+      { roundTitle:'第一幕 · 动机摸底', ...hrR1 },
+      { roundTitle:'第二幕 · 性格与协作', ...hrR2 },
+      { roundTitle:'第三幕 · 规划与契合', ...hrR3 }
     ];
   }
 
@@ -5034,9 +5316,9 @@ function getBestTrumpCard(application, job, stage = '') {
     return {
       kind:'demo', title:`底牌 · 亮出「${demo.label}」`,
       say: isHr
-        ? `「聊到定级，我把亲手做的『${materialLine(demo)}』给您扫一眼——就靠这东西，我想往高一档争取一下。」`
+        ? `「光说自己踏实太虚，我把亲手做的『${materialLine(demo)}』给您扫一眼——从头到尾自己盯下来的，最能说明我做事风格。」`
         : `「光说太虚，我直接把做的『${materialLine(demo)}』切屏给您看一眼，核心坑和跑出来的结果都在里头。」`,
-      reply: isHr ? '对方看着你切出来的成品，点点头把申请档位往上调了一格：「行，有这硬货在手，往上提批好说话多了。」' : '对方眼睛一亮，身子往前一倾，顺着你的演示追问了两句，在面评表上重重画了个大勾。',
+      reply: isHr ? 'HR 看着你掏出的成品笑着点点头：「能把一件事干到这个完成度，执行力和自驱力完全不用怀疑了。」' : '对方眼睛一亮，身子往前一倾，顺着你的演示追问了两句，在面评表上重重画了个大勾。',
       bonus: highlighted ? 30 : 28
     };
   }
@@ -5044,9 +5326,9 @@ function getBestTrumpCard(application, job, stage = '') {
     return {
       kind:'coach', title:'底牌 · 1v1 模拟压中真题',
       say: isHr
-        ? '「之前找业内前辈练过谈薪局，咱也不用猜来猜去，我按市场行情和自己能扛的活，给您交个实在底。」'
+        ? '「这问题我之前复盘自己求职方向时认真想过，我把真实想法和踩过的坑直接摊开跟您聊。」'
         : '「巧了，这题我之前跟行业前辈专门演练过，我直接把最核心的痛点、解法和踩过的坑拆给您听。」',
-      reply:'对方忍不住赞许一笑：「答得太老道了，完全不像第一次碰这题，一看就下过真功夫！」',
+      reply:'对方忍不住赞许一笑：「答得太真诚老道了，完全不像临时现编的！」',
       bonus: 27
     };
   }
@@ -5054,9 +5336,9 @@ function getBestTrumpCard(application, job, stage = '') {
     return {
       kind:'intern', title:`底牌 · 拿出「${relevantInternship[0]}」实绩`,
       say: isHr
-        ? `「前面我在『${relevantInternship[0]}』已经独立扛过整套活，进组基本不用从头教，这也是我敢往高聊的底气。」`
+        ? `「之前在『${relevantInternship[0]}』里带队赶过项目、也跟跨组磨合过，真经历过职场节奏，心态稳得多。」`
         : `「正好我在『${relevantInternship[0]}』里亲手碰过一模一样的坑，我把当时真实的对比数讲给您听。」`,
-      reply:'对方边听边记下几个数字：「对口实习的真东西，比光背书扎实太多了。」',
+      reply:'对方边听边记下几笔：「真在职场摔打过，聊起来成熟多了。」',
       bonus: highlighted ? 27 : 24
     };
   }
@@ -5064,9 +5346,9 @@ function getBestTrumpCard(application, job, stage = '') {
     return {
       kind:'work', title:`底牌 · 展示「${work.label}」`,
       say: isHr
-        ? `「我把『${materialLine(work)}』的成果单也带来了，希望能帮您在定级评估时多添一份筹码。」`
+        ? `「我把『${materialLine(work)}』的复盘笔记也带来了，里面记着当时怎么解决团队卡点的，您随便翻。」`
         : `「我把『${materialLine(work)}』的原始记录整理好了，关键取舍和验证结果都在这页里。」`,
-      reply:'对方翻完你递上的材料点点头：「准备得真细，有凭有据。」',
+      reply:'对方翻完你递上的材料点点头：「准备得真细，做事有章法。」',
       bonus: highlighted ? 26 : 23
     };
   }
@@ -5107,7 +5389,7 @@ function initInterviewBattle(application, job, stage) {
     : choose(eligibleMianjingRounds);
 
   const stageLead = stageKind === 'hr'
-    ? `前面业务面已经通过，今天坐对面的是负责定级和谈薪的「${charMeta.name}」。`
+    ? `前面业务面都通过了，今天坐对面的是 HR「${charMeta.name}」，不考硬专业题，主要聊聊你的想法和契合度。`
     : stageKind === 'portfolio'
     ? `桌面上正摊着你刚提交的作品集，对面是「${charMeta.name}」。`
     : stageKind === 'fast'
@@ -6514,7 +6796,7 @@ function inspectOffer(offer) {
     if (offer.deadline) reminders.push(node('p', `紧急 Offer · 第 ${offer.deadline} 天结束前答复`, 'terms'));
     if (state.selected) reminders.push(node('p', '改签需支付毁约成本。', 'hint'));
     options.append(button(state.selected ? '改签这份' : '直接接受', () => switchOffer(offer), 'primary'));
-    if (!offer.negotiated) options.append(button('开始谈薪', () => beginNegotiation(offer), 'secondary'));
+    if (!offer.negotiated) options.append(button('📞 接听 HR 谈薪电话', () => beginNegotiation(offer), 'secondary'));
     options.append(button('不接受', () => decide(offer, false), 'secondary'));
   } else {
     options.append(button('返回', closeDialog, 'secondary'));
@@ -6617,6 +6899,7 @@ function reset() {
   clearGameSave();
   stopPrologue();
   closeVnStage();
+  closePhoneStage();
   analytics.reset();
   closeDialog();
   clearTimeout(sceneTimer);
@@ -6788,6 +7071,7 @@ if (isDesignerMode) {
     ['project-report', '整理一份验证记录（实战）'],
     ['intern-evidence', '整理一组真实数据（实战）'],
     ['coach', '1v1 模拟面试（压题卡）'],
+    ['salary-negotiation', '谈薪话术与底线摸底课（精准看 HR 谈崩区间！）'],
     ['resume-polish', '简历精修（初始+6）'],
     ['technical-prep', '技术高频题复习（技术初始+8）'],
     ['field-project', '实战故障（野路子1）'],
@@ -6838,6 +7122,7 @@ if (isDesignerMode) {
 
   function buildDesignerState({ day = dCfg.day, points = dCfg.points, dailyRoute = null, phase = 'play' } = {}) {
     closeVnStage();
+    closePhoneStage();
     closeDialog();
     stopPrologue();
     clearTimeout(sceneTimer);
@@ -6890,7 +7175,7 @@ if (isDesignerMode) {
         label: '特殊路线 · 业务总监面（天生销冠/超级运营）',
         stageName: '业务总监面',
         index: 0,
-        routeSteps: ['业务总监面', '终面谈薪'],
+        routeSteps: ['业务总监面', 'HR 终面'],
         kind: 'normal'
       });
     }
@@ -7002,7 +7287,7 @@ if (isDesignerMode) {
     startTask(app, st.kind === 'urgent' ? 'urgent' : 'normal');
   }
 
-  function launchNegotiationTest(job, directBargain) {
+  function launchNegotiationTest(job, mode = 'phone') {
     const offerDay = clamp(job.start + 3, 2, totalDays);
     buildDesignerState({ day: offerDay, points: Math.max(dCfg.points, 3), dailyRoute: 'recruit', phase: 'play' });
     const days = urgencyByCompany[job.id];
@@ -7029,11 +7314,11 @@ if (isDesignerMode) {
         index: stepsFor(rivalJob).length, fit: rivalJob.bar + 2, block: '', focused: false, material: '', performance: 4, proved: false, checked: false
       });
     }
-    note('策划试玩', `已直达【${job.name}】Offer 谈薪 / 签约场景（设定约第 ${offerDay} 天发榜）。`);
+    note('策划试玩', `已收到【${job.name}】Offer 来电（${hasNegotiationSkill() ? '已拥有谈薪底线摸底课：精准区间' : '未学谈薪课：模糊大区间'}）。`);
     designerDialog.close();
     render();
-    if (directBargain) beginNegotiation(offer);
-    else inspectOffer(offer);
+    if (mode === 'phone') beginNegotiation(offer);
+    else if (mode === 'offer') inspectOffer(offer);
   }
 
   function launchEventTest(kind) {
@@ -7266,6 +7551,10 @@ if (isDesignerMode) {
         l.append(c, label); return l;
       };
       flags.append(
+        mkCheck('已学背景提升「谈薪话术与底线摸底课」（精准看谈崩底线 + 语气洞察！）', dCfg.materials.has('salary-negotiation'), v => {
+          if (v) dCfg.materials.add('salary-negotiation'); else dCfg.materials.delete('salary-negotiation');
+          renderDesigner();
+        }),
         mkCheck('手握另一份可比「竞品 Offer」（解锁逼宫牌）', dCfg.hasRival, v => { dCfg.hasRival = v; }),
         mkCheck('已签约另一家 Offer（可测试花 3 点毁约改签）', dCfg.hasSignedOther, v => { dCfg.hasSignedOther = v; })
       );
@@ -7274,8 +7563,9 @@ if (isDesignerMode) {
 
       const actions = node('div', '', 'd-actions');
       actions.append(
-        button(`▶ 直接进入【${currentJob.name}】谈薪拉锯战`, () => launchNegotiationTest(currentJob, true), 'primary'),
-        button(`打开 Offer 详情（测签约 / 改签）`, () => launchNegotiationTest(currentJob, false), 'secondary')
+        button(`📞 接听【${currentJob.name}】手机谈薪来电`, () => launchNegotiationTest(currentJob, 'phone'), 'primary'),
+        button(`在大厅查看左侧「Offer 来电」弹窗`, () => launchNegotiationTest(currentJob, 'hall'), 'secondary'),
+        button(`打开 Offer 详情（测签约 / 改签）`, () => launchNegotiationTest(currentJob, 'offer'), 'secondary')
       );
       designerBody.append(actions);
     } else if (dCfg.tab === 'events') {
@@ -7397,6 +7687,7 @@ if (isDesignerMode) {
 
   $('designer-fab').onclick = openDesignerWorkbench;
   $('vn-designer-btn').onclick = openDesignerWorkbench;
+  $('phone-designer-btn').onclick = openDesignerWorkbench;
   $('designer-close').onclick = () => { if (designerDialog.open) designerDialog.close(); };
   const modalTools = document.querySelector('#modal .modal-tools');
   if (modalTools) {

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc9">
+<meta name="game-build" content="gameplay-rc10">
 <style>
 :root {
   --ink: #262c22;
@@ -477,6 +477,23 @@ dialog.arena-modal{width:min(760px,calc(100% - 28px))}
 .arena-modal .play-card{padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between}
 .arena-modal .play-card p{font-size:13px;line-height:1.32}
 .arena-modal .play-card small{font-size:12px;line-height:1.3}
+.dialogue-stage{max-height:min(36dvh,280px);overflow-y:auto;padding:8px 9px;margin:0 0 8px;background:#efe6c8;border:2px solid #8a8363;display:flex;flex-direction:column;gap:7px}
+.chat-msg{max-width:88%;padding:7px 10px;border:1px solid #7d795c;font-size:14px;line-height:1.42}
+.chat-msg.from-boss{align-self:flex-start;background:#243126;color:var(--cream);border-color:#4b5d47;box-shadow:2px 2px #c8bd98}
+.chat-msg.from-boss .chat-role{color:var(--lime);font-size:12px;display:block;margin-bottom:2px}
+.chat-msg.from-boss .chat-mood{display:block;font-size:12px;color:#cfdcb8;font-style:italic;margin-bottom:3px}
+.chat-msg.from-me{align-self:flex-end;background:#e4f0b8;color:var(--ink);border-color:#587542;box-shadow:2px 2px #b6bf94}
+.chat-msg.from-me .chat-role{color:#355628;font-size:12px;display:block;margin-bottom:2px}
+.chat-msg.from-react{align-self:flex-start;background:#e8efd2;color:#273b22;border-left:4px solid #4d7a40}
+.chat-msg.from-react.is-bad{background:#f7e2dc;color:#6e221c;border-left-color:#a8332b}
+.chat-delta{display:inline-block;margin-left:6px;padding:0 5px;font-size:12px;border:1px solid currentColor;background:#ffffff66}
+.scout-intel-bar{margin:0 0 7px;padding:5px 9px;background:#e2ecc2;border-left:4px solid #4c743a;font-size:13px;color:#233b1d}
+.card-hint-good{color:#295d28;font-weight:700}
+.card-hint-warn{color:#9a2f24;font-weight:700}
+.play-card.card-trump{border-color:#8a6318;background:#f8ecc1;box-shadow:2px 2px #8a6318}
+.play-card.card-trump:hover:not(:disabled){background:#f5e29e}
+.card-tag.tag-trump{color:#694507;background:#fae093}
+.card-tag.tag-wild{color:#6a2e7a;background:#ebd6f2}
 .arena-footer{position:sticky;bottom:0;z-index:2;background:var(--cream);margin:4px -13px 0;padding:9px 13px 11px;border-top:2px solid #c9bf99;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .arena-footer > *{flex:1}
 .arena-footer .modal-actions{margin:0;width:100%}
@@ -2062,6 +2079,34 @@ const specialTech = new Set(['moshi','yueinfo','wutong']);
 const specialGrowth = new Set(['tang','eastpick','shanmum']);
 const urgentHiring = new Set(['lingquan','cityexpo','wutong','geli']);
 const urgencyByCompany = {lingquan:1,cityexpo:1,wutong:2,geli:2,mingtu:2};
+const companyInterviewStyle = {
+  haijing:'wolf', staralgo:'wolf', mingtu:'wolf', eastpick:'wolf',
+  moshi:'strict', yunqi:'strict', ninghai:'strict', qinghe:'strict', yuegang:'strict', beihe:'strict',
+  zhang:'creative', puffedrice:'creative', october:'creative', tang:'creative', shanmum:'creative'
+};
+const interviewStyleMeta = {
+  wolf:{
+    label:'狼性激进派',
+    scoutNote:'面试官偏好【激进有主见】，雷区：过于保守的【稳健型】容易被嫌没冲劲反而扣分！',
+    prefer:'bold', avoid:'steady'
+  },
+  strict:{
+    label:'严谨规范派',
+    scoutNote:'面试官偏好【稳健严谨】，雷区：跳脱油滑的【整活型】极易被判不靠谱重扣！',
+    prefer:'steady', avoid:'wild'
+  },
+  creative:{
+    label:'脑洞网感派',
+    scoutNote:'面试官吃【整活型】的脑洞与反套路，雷区：死板背模板的【稳健型】容易显无聊甚至微扣！',
+    prefer:'wild', avoid:'steady'
+  },
+  pragmatic:{
+    label:'务实均衡派',
+    scoutNote:'无极端偏好，主要看每轮面试官的当下微表情（抠细节打稳健、施压打激进、疲惫打整活）。',
+    prefer:null, avoid:null
+  }
+};
+function styleOfJob(job) { return companyInterviewStyle[job.id] || 'pragmatic'; }
 const secretGates = {
   lingquan:['completed'], beihe:['manufacturing'], tang:['people'], zhang:['portfolio'], moshi:['tech'],
   yunqi:['985','brand'], haijing:['brand'], mingtu:['completed'], wutong:['tech'],
@@ -2238,7 +2283,8 @@ function scoutJob(job, returnToBoard) {
     li.append(node('span',req.label), node('span',statusText[req.status],'req-badge'));
     reqList.append(li);
   }
-  const focusNotes = [`流程：${stepsFor(job).join(' → ')}`, `考察重点：${job.hint}`];
+  const styleMeta = interviewStyleMeta[styleOfJob(job)];
+  const focusNotes = [`流程：${stepsFor(job).join(' → ')}`, `考察重点：${job.hint}`, `面试官风格（${styleMeta.label}）：${styleMeta.scoutNote}`];
   if (job.rarePay) focusNotes.push('顶薪档还需清北档及面试高阶成果证明');
   if (urgentHiring.has(job.id)) focusNotes.push('今日急招：有创业公司全栈实战或猎头直推可跳过部分流程，硬门槛仍生效');
   const focusBox = node('div','','interview-focus');
@@ -4221,198 +4267,319 @@ function startTask(application, kind) {
   taskDialog();
 }
 
-function buildInterviewQuestions(job, stage, hasRelevantIntern) {
-  const openerByTrack = {
-    技术:'面试官翻开简历，直奔主题：「你简历里这个项目，上线或调试时遇到过最难复现的故障是什么？怎么一步步定位的？」',
-    运营:'面试官指着一行数据问：「你做过的这次活动流量涨了，怎么证明是你的动作起了作用，而不是大盘自然流量？」',
-    设计:'面试官点开作品集：「这几个方案里，你主动删掉过哪一版？如果老板偏要选你觉得丑的那一版，你怎么说服他？」',
-    制造:'面试官敲了敲桌子：「产线设备突然报异常、停机一分钟都在亏钱，你进现场后的标准排查顺序是什么？」',
-    文职:'面试官摊开两份稿子：「两份信源说法打架、距离截稿只剩两小时，你先核哪一条？怎么留审校记录？」',
-    算法:'面试官推了推眼镜：「离线指标涨了两个点，一上 AB 测试核心指标反而掉了，你第一时间查数据、特征还是线上链路？」',
-    通用:'面试官划出一行经历：「这段项目里，哪一步是你从 0 到 1 亲手推下来的？结果怎么验证？」'
+const interviewMoods = {
+  detail:{ label:'务实抠细节', cue:'面试官盯着你的简历逐字核对，随时准备追问细节漏洞。' },
+  pressure:{ label:'皱眉施压', cue:'面试官敲了敲笔，语气偏冲，明显在测你的抗压与主见。' },
+  tired:{ label:'听了一天略显疲惫', cue:'面试官已经连面了五六个人，揉着太阳穴，听模板答案都快困了。' }
+};
+
+function pickRoundMoods(style) {
+  const pool = style === 'wolf' ? ['pressure','detail','tired']
+    : style === 'strict' ? ['detail','pressure','tired']
+    : style === 'creative' ? ['tired','pressure','detail']
+    : ['detail','pressure','tired'];
+  // Lightly shuffle while keeping all 3 distinct moods across the 3 rounds
+  if (Math.random() < .5) [pool[1], pool[2]] = [pool[2], pool[1]];
+  return pool;
+}
+
+function buildInterviewQuestions(job, stage, hasRelevantIntern, roundIndex = 0) {
+  const advancedR1 = roundIndex >= 1;
+  const r1ByTrack = {
+    技术: advancedR1 ? {
+      q:'「如果你简历里那个项目突然涌进十倍流量，你觉得最先崩的会是哪一环？怎么兜底？」',
+      steady:{ title:'按分层架构逐项排查', say:'「我会先看数据库慢查询和连接池，再加缓存和限流降级，把核心链路先保住。」', win:'「思路稳妥，基础防线想得很全。」', lose:'「这属于标准教科书答案，我想听听你针对自己项目最痛的一点。」' },
+      bold:{ title:'直指架构原罪并推翻重构', say:'「说实话我当年那个同步写入设计本身就有瓶颈，真到十倍流量我会直接砍掉重做异步队列，宁可改协议也不打补丁。」', win:'「敢推翻自己以前的设计，很有工程判断力！」', lose:'「动不动推翻重构风险太大，线上可没那么多时间给你重写。」' },
+      wild:{ title:'自曝压测翻车经历破冰', say:'「其实我之前好奇拿脚本压过一次，结果还没到十倍流量，我的测试机自己先 OOM 重启了——好在顺手把内存泄漏给修干净了。」', win:'「哈哈，至少真动手压过，比光背八股强多了！」', lose:'「听起来你平时写代码测试规范不太严谨啊。」' }
+    } : {
+      q:'「你简历里这个项目，上线或调试时遇到过最难复现的故障是什么？怎么一步步定位的？」',
+      steady:{ title:'标准日志 + 二分复现拆解', say:'「我先把线上日志拉下来对齐时间线，在测试环境构造最小复现用例，最后通过二分排查锁定了边界条件。」', win:'「排障流程很规范，逻辑扎实。」', lose:'「听起来有点平铺直叙，缺了一点你自己临场破局的感觉。」' },
+      bold:{ title:'先保业务止损，再质疑原方案', say:'「当时我没先追根因，第一时间做了流量切回止损；复盘后我直接给组里提了重构建议，因为原接口设计本身就是埋雷。」', win:'「止损意识和全局视角都很到位，有主见！」', lose:'「还没查清根因就先质疑原设计，进团队后容易和老同事起摩擦。」' },
+      wild:{ title:'自黑“少配一行时区”的真实坑', say:'「最离谱的一次查了一整晚代码，最后发现是测试机少配了一行时区。丢人归丢人，但第二天我就顺手写了环境自检脚本防自己再踩。」', win:'「太真实了哈哈！踩完坑能沉淀成自动化检查，这点我很喜欢。」', lose:'「这种低级配置失误拿出来当最难故障讲，深度不太够。」' }
+    },
+    算法: {
+      q: advancedR1 ? '「如果线上推理延迟要求砍半，但业务又不许核心指标掉点，你会怎么权衡？」' : '「离线指标涨了两个点，一上 AB 测试核心指标反而掉了，你第一时间查数据、特征还是线上链路？」',
+      steady:{ title:'按数据→特征→链路顺序排查', say:'「我会先核对线上线下特征一致性，再看样本分布漂移和流量分桶有没有偏差，逐层排除。」', win:'「排查顺序很严谨，基本功扎实。」', lose:'「太偏理论步骤了，线上业务等不起你按部就班慢慢查。」' },
+      bold:{ title:'直指离线目标与业务脱节', say:'「多半不是代码 Bug，而是离线优化目标和业务真正在乎的指标错位了——我会直接拉业务方重对齐损失函数，而不是死调模型。」', win:'「一针见血！很多新人只盯着离线 AUC，你很有业务直觉。」', lose:'「一上来就否定离线评估体系，容易忽略最基础的数据穿越问题。」' },
+      wild:{ title:'反手吐槽“炼丹玄学”拉近距离', say:'「先拜一下服务器，然后赶紧查是不是有人偷偷改了上游埋点——我以前真碰过离线涨飞、结果发现把标签漏进特征里的乌龙。」', win:'「哈哈，数据穿越确实是算法人的噩梦，你挺实在！」', lose:'「面试聊工程问题还是严谨一点比较好。」' }
+    },
+    运营: {
+      q: advancedR1 ? '「如果下个月预算砍掉一半，但老板要求拉新目标不变，你打算怎么破局？」' : '「你做过的这次活动流量涨了，怎么证明是你的动作起了作用，而不是大盘自然流量？」',
+      steady:{ title:'对照组 + 渠道归因拆数据', say:'「我按渠道打点做了归因，并对比了同期未触达用户的自然转化基线，把增量部分单独拆了出来。」', win:'「归因思路很清晰，数据口径靠谱。」', lose:'「中规中矩吧，没听出你在增长上有什么狠招。」' },
+      bold:{ title:'推翻虚荣指标，直抓核心留存', say:'「其实光看活动当天流量就是自嗨，我当时主动把汇报重点切到了七日复购和获客成本，顺手砍掉了两个只刷曝光的低效渠道。」', win:'「敢砍低效渠道、盯真实 ROI，这才是成熟运营的打法！」', lose:'「新人刚上来就否定既有投放渠道，落地阻力会很大。」' },
+      wild:{ title:'用“评论区卧底”接地气拆解', say:'「除了看后台漏斗，我还开了个小号去用户群里卧底听吐槽，结果发现爆单全是因为一条意外火起来的沙雕评论，顺势二创直接滚大了。」', win:'「哈哈，网感太好了！做内容运营就得有这种贴地飞行的敏锐度。」', lose:'「靠运气撞上热点很难复用，我们更看重可复制的方法论。」' }
+    },
+    设计: {
+      q: advancedR1 ? '「业务方急着明天上线，要求你直接抄竞品布局省时间，你怎么回应？」' : '「作品集里这几个方案，你主动删掉过哪一版？如果老板偏要选你觉得丑的那一版，你怎么说服他？」',
+      steady:{ title:'回归用户场景与数据测试', say:'「我会把两版方案放到真实点击路径里做小范围可用性测试，用转化数据和用户反馈客观对比，不靠审美硬辩。」', win:'「理性克制，能用客观标准沟通很加分。」', lose:'「太温和了，有时候老板压下来根本不给你测的时间。」' },
+      bold:{ title:'明确专业底线，反推业务诉求', say:'「我不会直接说丑，但我会直白指出它伤害品牌调性的地方，同时把老板真正在乎的转化目标拆出来，给一版既顺眼又能打的新稿。」', win:'「既守住设计专业度又接得住商业目标，非常漂亮！」', lose:'「锋芒太露，如果拿不出硬数据支撑容易和需求方僵住。」' },
+      wild:{ title:'用“A/B/C 诱饵稿”职场秘技', say:'「实话讲，我会顺手多画一版更离谱的做陪衬，再把真正好用的那版摆在旁边——通常老板看完就会自己选中我最想要的那版。」', win:'「哈哈哈太懂职场心理了！你是懂怎么向上管理的。」', lose:'「在设计评审里玩套路不太妥当，我们更看重真诚协作。」' }
+    },
+    制造: {
+      q:'「产线设备突然报异常、停机一分钟都在亏钱，你进现场后的标准排查顺序是什么？」',
+      steady:{ title:'安全第一，按 SOP 逐项核检', say:'「先确认急停与人员安全，读报警码查传感与供电回路，按点检表逐项排除并记录停机日志。」', win:'「安全意识和 SOP 执行很到位，制造岗最看重这个。」', lose:'「按部就班没错，但在高压抢修时节奏可能偏慢。」' },
+      bold:{ title:'先隔离保产线，并行定位根因', say:'「我会第一时间判断能否切备用工位先保产线流转，同时让现场同事同步拉历史运行参数，绝不干等停机。」', win:'「既有大局观又果断，现场抢修就需要这种魄力！」', lose:'「未查明故障就急着切产线，存在扩大损坏的风险。」' },
+      wild:{ title:'“听声辨位”老技工式幽默', say:'「先听声音闻焦味看报错灯——我在实训车间练出来一招，很多松动异响比仪表报错还早三秒，当然最后还是会拿万用表实测兜底。」', win:'「哈哈，一看就是真下过车间的，接地气又有分寸！」', lose:'「产线维护靠经验主义拍脑袋风险太高。」' }
+    },
+    文职: {
+      q:'「两份信源说法打架、距离截稿只剩两小时，你先核哪一条？怎么留审校记录？」',
+      steady:{ title:'追溯一手源头 + 标注存疑', say:'「优先核对官方一手文件与原始采访录音，两小时内无法交叉证实的说法坚决降级或标注来源存疑，审校单逐条留痕。」', win:'「审校底线守得很稳，文字工作最怕出硬伤。」', lose:'「太保守了，有时候赶热点发稿会错过黄金窗口。」' },
+      bold:{ title:'先保主线准时发，主动改写结构', say:'「直接砍掉无法实证的争议支线，把可核实的核心事实拎出来重构标题和导语，保证零硬伤还能抢先发出。」', win:'「决断力很强！截稿前就缺能果断做减法的人。」', lose:'「没和主编沟通就大幅改动原稿结构，协作上有点冒险。」' },
+      wild:{ title:'吐槽甲方/信源的真实自救法', say:'「先给两边联系人同时发微信问『这句您确认能署名见报吗』——通常只要一提要署名负责，假消息三分钟内就会自己撤回。」', win:'「哈哈太机灵了！这招在出版和传媒圈确实百试百灵。」', lose:'「这么直接怼信源太容易得罪合作方了。」' }
+    },
+    通用: {
+      q: advancedR1 ? '「如果进组后发现给你的工作全是琐碎打杂，和你想象中完全不一样，你会怎么办？」' : '「简历上这段经历，哪一步是你从 0 到 1 亲手推下来的？结果怎么验证？」',
+      steady:{ title:'清晰界定分工与可核对结果', say:'「我主要负责需求拆解、进度跟进和最终验收，把每一阶段的交付物和复盘数据都整理成了可追溯文档。」', win:'「踏实清楚，没有夸大自己的功劳。」', lose:'「听起来更像执行者，看不出你主动破局的亮点。」' },
+      bold:{ title:'主动揽下没人碰的烂摊子', say:'「当时那块跨部门扯皮没人管，我直接拉齐三方重新定了交付标准，把原定两周的扯皮压到了三天落地。」', win:'「有担当、能推动跨部门落地，正是我们想找的潜质！」', lose:'「说得挺猛，但听起来有点像抢了团队其他人的功劳。」' },
+      wild:{ title:'接地气自曝“踩坑起家”', say:'「说实话一开始我是被临时抓壮丁顶上去的，边做边查攻略，结果硬生生把最乱的那一摊理成了组里沿用至今的模板。」', win:'「哈哈，能在混乱里自驱把事理顺，这能力反而稀缺！」', lose:'「过程听起来太随意了，缺少体系化思考。」' }
+    }
   };
-  const pressure = (!hasRelevantIntern || state.profile.school[1] < 2)
-    ? '面试官抬头看着你：「说实话，同批候选人里不少是名校加两段大厂实习。你背景不占优，怎么证明入职后能比他们更快扛活？」'
-    : '面试官抛出压力题：「假设周五晚上七点业务突然改需求，周一早上老板就要看演示，你手头还有别的活，你怎么处理？」';
-  const closer = (stage.includes('谈薪') || ['intern','bait'].includes(job.end))
-    ? '面试官合上笔记本：「坦白讲，我们团队旺季节奏很快，偶尔晚上和周末要顶上。你对加班强度、转正承诺和薪资预期怎么看？」'
-    : '面试官最后一问：「你现在手里还有几家在走流程？如果同时拿到我们和另一家大厂的 Offer，你会怎么选？」';
+
+  const r2 = (!hasRelevantIntern || state.profile.school[1] < 2) ? {
+    q:'「说实话，同批候选人里不少是名校加两段大厂实习。你背景不占优，怎么证明入职后能比他们更快扛活？」',
+    steady:{ title:'坦诚差距，给出上手时间表', say:'「我承认起点不如名校和大厂背景，但我习惯把每个任务拆成清单提前预习，入职两周内我能先把文档和基础交付跑顺。」', win:'「不卑不亢，态度非常实在。」', lose:'「太老实了，听完我还是没找到必须录你而不是录名校生的理由。」' },
+    bold:{ title:'反手重定义“即战力”标准', say:'「名校和大厂螺丝钉经历不等于能独立扛事。我缺的是光环，但我从零踩过完整交付坑，给我业务目标，我落地速度不会输给任何人。」', win:'「这股不服输的劲儿我很欣赏，有锋芒！」', lose:'「贬低其他候选人来抬高自己，格局显得有点小了。」' },
+    wild:{ title:'反向调侃“高性价比潜力股”', say:'「这么说吧，您招个名校大厂实习生可能干半年就想着跳槽去更高平台，而我手里这张机会对我份量重得多——性价比高还自带满格血条。」', win:'「哈哈话糙理不糙，你是真懂用人经理心里在盘算什么！」', lose:'「靠打悲情牌和表忠心可过不了我们的专业标准。」' }
+  } : {
+    q:'「假设周五晚七点业务突然改需求，周一早上老板就要看演示，你手头还有别的活，你怎么处理？」',
+    steady:{ title:'先评影响、对齐优先级再排期', say:'「先和需求方确认变更范围和最小可用演示版本，把手里原任务同步给导师重新排优先级，确保周一核心演示不掉链子。」', win:'「沟通有序、不盲目硬扛，很成熟的职场处理方式。」', lose:'「光讲流程太温吞了，这种紧急救火更看你的执行狠劲。」' },
+    bold:{ title:'直接砍掉冗余功能，保核心交付', say:'「我会直接和业务拍板：周一只保最核心的一条主链路，非核心美化全砍掉留到下周，否则两边一起崩谁都交不了差。」', win:'「敢对需求方说不、守住核心交付，很有担当！」', lose:'「还没了解老板真实意图就强硬砍需求，有点太冲了。」' },
+    wild:{ title:'“打不过就拉业务方一起卷”', say:'「先发个飞书把改动拆成清单抄送老板和需求方，顺便问一句『周末哪位业务老师方便随时联调』——一般问完，一半伪需求自己就消失了。」', win:'「哈哈哈太真实了！你是懂怎么用魔法打败魔法的！」', lose:'「还没入职就想着怎么推锅甩需求，团队合作上我有点担心。」' }
+  };
+
+  const isRiskyCloser = stage.includes('谈薪') || ['intern','bait'].includes(job.end);
+  const r3 = isRiskyCloser ? {
+    q:'「坦白讲，我们团队旺季节奏很快，偶尔晚上和周末要顶上。你对加班强度、转正承诺和薪资预期怎么看？」',
+    steady:{ title:'接受阶段攻坚，顺带确认书面条款', say:'「项目关键节点配合冲刺没问题，不过我也希望提前确认一下咱们的书面底薪构成、调休或转正评估标准，心里有底干活更踏实。」', win:'「提得很得体，既有诚意又有边界感。」', lose:'「还没拿 Offer 就盯得这么细，感觉你抗压意愿不太够。」', checksTerms:true },
+    bold:{ title:'直球谈回报：能扛事，但条件要写进合同', say:'「只要业务有成长、回报对得起付出，攻坚我不含糊；但口头画的饼我不认，希望薪资档位和转正标准都能白纸黑字写进录用通知。」', win:'「爽快人！我就喜欢把丑话说在前面、能扛事的候选人。」', lose:'「你这谈判姿态太强硬了，校招团队可没法为你单独改条款。」', checksTerms:true },
+    wild:{ title:'幽默接招“加班看盒饭和成长”', say:'「如果是为了能写进简历的大项目冲刺，管晚饭我就顶上；要是天天开无意义对齐会磨洋工，那我可能得偷偷给您提效率优化建议了。」', win:'「哈哈说到我心坎里了，我们也最烦无效内卷！」', lose:'「对公司节奏阴阳怪气，怕你来了适应不了我们的文化。」' }
+  } : {
+    q:'「你现在手里还有几家在走流程？如果同时拿到我们和另一家大厂的 Offer，你会怎么选？」',
+    steady:{ title:'诚实说明进度，强调岗位匹配度', say:'「确实还在同时推进两三家，但我看重的是团队核心业务和实际成长空间，贵司这个方向和我简历积累最贴合。」', win:'「回答很真诚得体，不虚伪也不画大饼。」', lose:'「听起来像公关标准话术，没听出你到底有多想来。」' },
+    bold:{ title:'亮出底牌：谁给核心业务和好档位跟谁', say:'「秋招本来就是双向选择，我有其他流程不瞒您；如果贵司能给我核心业务历练和有竞争力的定级，我二话不说优先签这边。」', win:'「够坦荡，有自信的人谈双向选择反而让人更想抢！」', lose:'「还没过面就拿别家压价，显得有点太功利了。」' },
+    wild:{ title:'反问面试官“您当年为什么留在这”', say:'「大厂名字好听但容易当螺丝钉，小厂自由又怕跑路——其实我更好奇，老师您自己留在咱们团队最舍不得走的原因是什么？」', win:'「哈哈反客为主了！你这一问倒是让我挺想跟你多聊两句的。」', lose:'「回避我的核心问题直接甩锅反问，有点太油滑了。」' }
+  };
+
+  const r1 = r1ByTrack[job.track] || r1ByTrack.通用;
   return [
-    {roundTitle:'第一轮 · 简历深挖', text:openerByTrack[job.track] || openerByTrack.通用},
-    {roundTitle:'第二轮 · 压力追问', text:pressure},
-    {roundTitle:'第三轮 · 终局拷问', text:closer}
+    { roundTitle:'第一轮 · 业务深挖', ...r1 },
+    { roundTitle:'第二轮 · 压力追问', ...r2 },
+    { roundTitle:'第三轮 · 终局拷问', ...r3 }
   ];
+}
+
+function getBestTrumpCard(application, job) {
+  const items = ownedMaterials();
+  const assets = items.filter(item => materialMatches(job, item) && item.value > 0);
+  const demo = assets.find(item => item.proof === 'showcase');
+  const work = assets.filter(item => ['evidence','showcase'].includes(item.proof))
+    .sort((a,b) => Number(b.proof === 'showcase') - Number(a.proof === 'showcase') || b.value - a.value)[0];
+  const relevantInternship = candidateInternships().filter(item => item[1] >= 2 && tracksMatch(job.track, item[2]))
+    .sort((a,b) => b[1] - a[1])[0];
+  const hasCoach = hasTag(items, 'coach') && !state.coachSpent;
+  const highlighted = assets.find(item => item.id === application.material);
+
+  if (demo) {
+    return {
+      kind:'demo', title:`底牌 · 亮出「${demo.label}」`,
+      say:`「口说无凭，我直接把提前准备的『${materialLine(demo)}』切屏演示一下，核心难点和验证结果都在这里。」`,
+      reply:'面试官眼睛一亮，身体明显前倾，顺着你的演示追问了两句关键取舍，在面评表上重重画了个大勾。',
+      bonus: highlighted ? 30 : 28
+    };
+  }
+  if (hasCoach) {
+    return {
+      kind:'coach', title:'底牌 · 1v1 模拟面试压中题',
+      say:'「这个问题我之前专门做过 1v1 模拟演练，我按背景、核心矛盾、落地动作和量化复盘四个层次直接拆给您听。」',
+      reply:'面试官忍不住赞许一笑：「回答框架太扎实了，一看就是提前下过真功夫复盘的！」',
+      bonus: 27
+    };
+  }
+  if (relevantInternship) {
+    return {
+      kind:'intern', title:`底牌 · 拿出「${relevantInternship[0]}」实绩`,
+      say:`「正好我在『${relevantInternship[0]}』里亲手扛过类似场景，我把当时的真实数据对比和复盘结论直接讲给您。」`,
+      reply:'面试官边听边记下几个关键数字：「这组对口实习的前后对比很扎实，确实是自己干过的。」',
+      bonus: highlighted ? 27 : 24
+    };
+  }
+  if (work) {
+    return {
+      kind:'work', title:`底牌 · 展示「${work.label}」`,
+      say:`「我提前整理了『${materialLine(work)}』的完整记录，把当时的关键取舍和验证指标展示给您看。」`,
+      reply:'面试官翻看着你的实证材料点点头：「准备得很充分，有凭有据。」',
+      bonus: highlighted ? 26 : 23
+    };
+  }
+  return null;
 }
 
 function initInterviewBattle(application, job, stage) {
   const items = ownedMaterials();
   const relevantIntern = candidateInternships().some(item => item[1] >= 2 && tracksMatch(job.track, item[2]));
   const technical = ['技术','算法'].includes(job.track);
-  const target = job.id === 'lingquan' ? 52 : clamp(56 + job.bar * 2, 58, 82);
+  const style = styleOfJob(job);
+  const target = job.id === 'lingquan' ? 54 : clamp(58 + job.bar * 2, 60, 84);
   const startSat = clamp(
-    26
-    + clamp((fit(job,items) - job.bar) * 3, -10, 18)
-    + (application.focused ? 12 : 0)
-    + (hasTag(items,'polish') ? 6 : 0)
-    + (technical && hasTag(items,'interview-tech') ? 8 : 0)
-    + (application.routeSteps && state.talent === 'growth' ? 12 : 0)
-    + (state.purchased.includes('cash-rehearsal') ? 6 : 0),
-    16, Math.min(54, target - 10)
+    24
+    + clamp((fit(job,items) - job.bar) * 3, -10, 14)
+    + (application.focused ? 10 : 0)
+    + (hasTag(items,'polish') ? 5 : 0)
+    + (technical && hasTag(items,'interview-tech') ? 6 : 0)
+    + (application.routeSteps && state.talent === 'growth' ? 10 : 0)
+    + (state.purchased.includes('cash-rehearsal') ? 5 : 0),
+    14, Math.min(50, target - 16)
   );
+  const questions = buildInterviewQuestions(job, stage, relevantIntern, application.index);
+  const moods = pickRoundMoods(style);
+  const firstMood = interviewMoods[moods[0]];
   return {
     round: 0,
     totalRounds: 3,
     target,
     satisfaction: startSat,
-    used: [],
+    style,
+    moods,
+    trumpUsed: false,
+    lastDelta: 0,
     proved: false,
     checked: false,
-    feedback: null,
+    awaitingNext: false,
     finished: false,
-    questions: buildInterviewQuestions(job, stage, relevantIntern)
+    questions,
+    log: [{
+      who: 'boss',
+      role: `${job.name}面试官 · ${questions[0].roundTitle}`,
+      mood: `${firstMood.label} · ${firstMood.cue}`,
+      text: questions[0].q
+    }]
   };
 }
 
-function interviewCardsForRound(battle, application, job, stage) {
-  const items = ownedMaterials();
-  const assets = items.filter(item => materialMatches(job,item) && item.value > 0);
-  const work = assets.filter(item => ['evidence','showcase'].includes(item.proof))
-    .sort((a,b) => Number(b.proof === 'showcase') - Number(a.proof === 'showcase') || b.value - a.value)[0];
-  const demo = assets.find(item => item.proof === 'showcase');
-  const relevantInternship = candidateInternships().filter(item => item[1] >= 2 && tracksMatch(job.track, item[2]))
-    .sort((a,b) => b[1]-a[1])[0];
-  const highlighted = assets.find(item => item.id === application.material);
-  const hasCoach = hasTag(items,'coach') && !state.coachSpent;
-  const scouted = state.scouted.has(job.id);
-  const cards = [];
-
-  if (demo && !battle.used.includes('demo')) {
-    cards.push({
-      id:'demo', title:'甩出高阶作品 / 科研实锤', tag:'王牌', tagClass:'tag-ace', cardClass:'card-ace',
-      line:`现场展开「${materialLine(demo)}」，直接讲透难点、取舍与验证结果。`,
-      hint:'满意度 +28～34 · 强力证明实力（助力冲进阶薪资 · 本场限 1 次）'
-    });
+function resolveStyleRoll(choiceType, style, mood) {
+  // Returns { winChance, winDelta, loseDelta, noteType: 'good'|'warn'|null }
+  if (style === 'wolf') {
+    if (choiceType === 'bold') return { winChance:.82, winDelta:24, loseDelta:-6, noteType:'good' };
+    if (choiceType === 'steady') {
+      return mood === 'detail'
+        ? { winChance:.85, winDelta:12, loseDelta:-4, noteType:null }
+        : { winChance:.40, winDelta:8, loseDelta:-6, noteType:'warn' };
+    }
+    return mood === 'tired'
+      ? { winChance:.65, winDelta:24, loseDelta:-8, noteType:null }
+      : { winChance:.30, winDelta:25, loseDelta:-11, noteType:'warn' };
   }
-  if ((relevantInternship || work) && !battle.used.includes('evidence')) {
-    const label = relevantInternship ? relevantInternship[0] : materialLine(work);
-    const bonusNote = highlighted ? '（含精投突出材料加成）' : '';
-    cards.push({
-      id:'evidence', title:'亮出对口实习与真实数据', tag:'强牌', tagClass:'tag-ace', cardClass:'card-ace',
-      line:`结合「${label}」复盘量化指标前后对比，用结果说话。`,
-      hint:`满意度 +${highlighted ? '24～28' : '20～24'}${bonusNote} · 本场限 1 次`
-    });
+  if (style === 'strict') {
+    if (choiceType === 'steady') return { winChance:1, winDelta: mood === 'tired' ? 10 : 16, loseDelta:0, noteType:'good' };
+    if (choiceType === 'bold') return mood === 'pressure'
+      ? { winChance:.65, winDelta:22, loseDelta:-9, noteType:null }
+      : { winChance:.45, winDelta:20, loseDelta:-10, noteType:'warn' };
+    return { winChance:.20, winDelta:22, loseDelta:-12, noteType:'warn' };
   }
-  if (hasCoach && !battle.used.includes('coach')) {
-    cards.push({
-      id:'coach', title:'1v1 模拟面试压中题', tag:'压题', tagClass:'tag-ace', cardClass:'card-ace',
-      line:'这道题提前演练过，按结构化答法从容接招、反客为主。',
-      hint:'消耗 1v1 模拟面试 · 稳加 +28 满意度'
-    });
+  if (style === 'creative') {
+    if (choiceType === 'wild') return { winChance:.82, winDelta:25, loseDelta:-6, noteType:'good' };
+    if (choiceType === 'bold') return { winChance:.65, winDelta:21, loseDelta:-7, noteType:null };
+    return mood === 'tired'
+      ? { winChance:.45, winDelta:6, loseDelta:-4, noteType:'warn' }
+      : { winChance:.80, winDelta:10, loseDelta:-3, noteType:'warn' };
   }
-  cards.push({
-    id:'star', title:'STAR 法则扎实拆细节', tag:'稳健', tagClass:'tag-safe', cardClass:'',
-    line:'不吹不黑，按背景—目标—动作—复盘四步讲清自己亲手做的一块。',
-    hint:'零翻车风险 · 稳定 +15～18 满意度'
-  });
-  cards.push({
-    id:'honest', title:'坦诚短板 + 补齐路径', tag:'抗压', tagClass:'tag-safe', cardClass:'',
-    line:'不硬编也不甩锅，大方承认边界并拿出自己的快速上手计划。',
-    hint: battle.round === 1 ? '本轮压力题克星！稳定 +22 满意度' : '稳定 +14 满意度，永不翻车'
-  });
-  cards.push({
-    id:'insight', title:'反客为主 · 聊业务痛点', tag:'博弈', tagClass:'tag-risk', cardClass:'card-risk',
-    line:'顺着问题反问团队当前卡点，抛出自己提前调研的改进思路。',
-    hint:`${scouted ? '85%（已深挖情报加成）' : '65%'}大赞 +26 ｜ 失手显浮躁 -6`
-  });
-  if (!battle.used.includes('terms')) {
-    cards.push({
-      id:'terms', title:'礼貌反问书面条款与作息', tag:'避坑', tagClass:'tag-info', cardClass:'',
-      line:'确认转正名额、固定底薪构成与团队真实上下班节奏。',
-      hint:'满意度 +9 · 帮你看穿口头画饼坑（本场限 1 次）'
-    });
+  // pragmatic: depends cleanly on round mood
+  if (mood === 'detail') {
+    if (choiceType === 'steady') return { winChance:1, winDelta:15, loseDelta:0, noteType:'good' };
+    if (choiceType === 'bold') return { winChance:.52, winDelta:21, loseDelta:-8, noteType:null };
+    return { winChance:.28, winDelta:22, loseDelta:-10, noteType:'warn' };
   }
-  if (!battle.used.includes('cliche')) {
-    cards.push({
-      id:'cliche', title:'狂背八股 + 表忠心表抗压', tag:'整活', tagClass:'tag-risk', cardClass:'card-risk',
-      line:'经典秋招话术全开：「仰慕贵司已久，抗压拉满，随时可以加班！」',
-      hint: job.bar <= 3 ? '低门槛岗吃这套：+14 满意度' : '高门槛大厂 70% 被看穿像背模板（-10），30% 勉强过（+8）'
-    });
+  if (mood === 'pressure') {
+    if (choiceType === 'bold') return { winChance:.76, winDelta:23, loseDelta:-7, noteType:'good' };
+    if (choiceType === 'steady') return { winChance:1, winDelta:9, loseDelta:0, noteType:null };
+    return { winChance:.30, winDelta:26, loseDelta:-12, noteType:'warn' };
   }
-  return cards;
+  // tired
+  if (choiceType === 'wild') return { winChance:.78, winDelta:25, loseDelta:-6, noteType:'good' };
+  if (choiceType === 'bold') return { winChance:.60, winDelta:20, loseDelta:-6, noteType:null };
+  return { winChance:1, winDelta:7, loseDelta:0, noteType:'warn' };
 }
 
-function playInterviewCard(cardId) {
-  if (!state.activeTask?.battle || state.activeTask.battle.finished) return;
-  const { application } = state.activeTask;
+function playInterviewCard(choiceType) {
+  if (!state.activeTask?.battle) return;
   const battle = state.activeTask.battle;
+  if (battle.finished || battle.awaitingNext) return;
+  const { application } = state.activeTask;
   const job = jobBy(application.id);
-  const items = ownedMaterials();
-  const assets = items.filter(item => materialMatches(job,item) && item.value > 0);
-  const highlighted = assets.find(item => item.id === application.material);
-  const packaged = state.purchased.includes('cash-portfolio') && groupMatches(job,'project');
+  const q = battle.questions[battle.round];
+  const mood = battle.moods[battle.round];
+  const packaged = state.purchased.includes('cash-portfolio') && groupMatches(job, 'project');
+
+  analytics.action(state.day, 'interview_card_' + choiceType, application.id);
+
+  let myRole = '';
+  let mySay = '';
+  let reply = '';
   let delta = 0;
-  let reaction = '';
   let bad = false;
 
-  analytics.action(state.day, 'interview_card_' + cardId, application.id);
-  if (cardId === 'demo') {
-    battle.used.push('demo');
+  if (choiceType === 'trump') {
+    const trump = getBestTrumpCard(application, job);
+    if (!trump || battle.trumpUsed) return;
+    battle.trumpUsed = true;
     battle.proved = true;
-    delta = packaged ? 34 : 30;
-    reaction = '面试官身体明显前倾，顺着你的演示追问了两句底层取舍，在评价表上画了个大勾。';
-  } else if (cardId === 'evidence') {
-    battle.used.push('evidence');
-    battle.proved = true;
-    delta = 21 + (highlighted ? 5 : 0) + (packaged ? 3 : 0);
-    reaction = '面试官边听边记下几个关键数字：「这组前后对比很扎实，能听出是自己亲手干过的。」';
-  } else if (cardId === 'coach') {
-    battle.used.push('coach');
-    state.coachSpent = true;
-    delta = 28;
-    reaction = '面试官忍不住笑了：「你回答的框架非常清晰，一看就是提前下过功夫复盘的。」';
-  } else if (cardId === 'star') {
-    delta = 15 + Math.floor(Math.random() * 4);
-    reaction = '面试官点点头：「脉络挺清楚的，分工和结果都交代得很明白。」';
-  } else if (cardId === 'honest') {
-    delta = battle.round === 1 ? 22 : 14;
-    reaction = battle.round === 1
-      ? '面试官合上笔帽：「难得听见不瞎编也不硬杠的，知道自己的边界反而让人放心。」'
-      : '面试官微微颔首：「态度很实在，知道自己缺什么、怎么补。」';
-  } else if (cardId === 'insight') {
-    const winChance = state.scouted.has(job.id) ? .85 : .65;
-    if (Math.random() < winChance) {
-      delta = 26;
-      reaction = '面试官眼前一亮：「你居然提前研究过我们这块业务？你刚说的痛点正好是我们下季度要解的！」';
-    } else {
-      delta = -6;
-      bad = true;
-      reaction = '面试官眉头微皱：「想法挺大，但对我们内部约束还不了解，落地起来没你想得这么简单。」';
+    if (trump.kind === 'coach') state.coachSpent = true;
+    myRole = `你 · 拍出底牌（${trump.title.replace(/^底牌 · /, '')}）`;
+    mySay = trump.say;
+    delta = trump.bonus + (packaged ? 3 : 0);
+    reply = trump.reply;
+  } else {
+    const opt = q[choiceType];
+    const typeNames = { steady:'稳健型', bold:'激进型', wild:'整活型' };
+    myRole = `你 · ${typeNames[choiceType]}（${opt.title}）`;
+    mySay = opt.say;
+    if (opt.checksTerms) battle.checked = true;
+    const roll = resolveStyleRoll(choiceType, battle.style, mood);
+    const won = Math.random() < roll.winChance;
+    delta = won ? roll.winDelta : roll.loseDelta;
+    bad = delta < 0;
+    reply = won ? opt.win : opt.lose;
+    if (opt.checksTerms && ['intern','bait'].includes(job.end)) {
+      reply += '（对方眼神略微闪烁，似乎不太愿意把口头承诺写进正式合同——你暗自记下了！）';
     }
-  } else if (cardId === 'terms') {
-    battle.used.push('terms');
-    battle.checked = true;
-    delta = 9;
-    reaction = ['intern','bait'].includes(job.end)
-      ? '面试官停顿了一秒，眼神略微闪烁：「具体转正和绩效拆分后面 HR 会口头跟你说，先别纠结书面细节。」（你记下了这条疑点！）'
-      : '面试官坦然作答：「这些都会白纸黑字写进正式录用通知里，你放心。」';
-  } else if (cardId === 'cliche') {
-    battle.used.push('cliche');
-    if (job.bar <= 3 || Math.random() < .30) {
-      delta = job.bar <= 3 ? 14 : 8;
-      reaction = '面试官笑了笑：「挺有冲劲的，我们确实需要愿意一起拼的年轻人。」';
-    } else {
-      delta = -10;
-      bad = true;
-      reaction = '面试官礼貌打断：「这几句听起来有点像网上通用面经，我们还是聊点你真正干过的具体事吧。」';
-    }
+  }
+
+  let comeback = false;
+  if (battle.lastDelta < 0 && delta >= 15) {
+    delta += 5;
+    comeback = true;
   }
 
   battle.satisfaction = clamp(battle.satisfaction + delta, 0, 100);
-  battle.feedback = { delta, reaction, bad };
+  battle.lastDelta = delta;
+  battle.log.push({ who:'me', role:myRole, text:mySay });
+  battle.log.push({ who:'react', role:'面试官反应', text:reply, delta, bad, comeback });
+
   battle.round++;
   if (battle.satisfaction >= 100 || battle.round >= battle.totalRounds) {
     battle.finished = true;
+    battle.awaitingNext = false;
+  } else {
+    battle.awaitingNext = true;
   }
+  saveGame();
+  taskDialog();
+}
+
+function advanceInterviewRound() {
+  if (!state.activeTask?.battle) return;
+  const battle = state.activeTask.battle;
+  if (!battle.awaitingNext || battle.finished) return;
+  const job = jobBy(state.activeTask.application.id);
+  const nextQ = battle.questions[battle.round];
+  const nextMood = interviewMoods[battle.moods[battle.round]];
+  battle.awaitingNext = false;
+  battle.log.push({
+    who:'boss',
+    role:`${job.name}面试官 · ${nextQ.roundTitle}`,
+    mood:`${nextMood.label} · ${nextMood.cue}`,
+    text:nextQ.q
+  });
   saveGame();
   taskDialog();
 }
@@ -4424,8 +4591,8 @@ function finishInterviewBattle() {
   const job = jobBy(application.id);
   const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
   const points = !passed ? 1
-    : battle.satisfaction >= battle.target + 15 ? 4
-    : battle.satisfaction >= battle.target + 6 ? 3 : 2;
+    : battle.satisfaction >= battle.target + 14 ? 4
+    : battle.satisfaction >= battle.target + 5 ? 3 : 2;
   finishTask(points, battle.proved, battle.checked, passed);
 }
 
@@ -4463,18 +4630,22 @@ function taskDialog() {
     return;
   }
 
-  // Interview Card-Battle Dialogue Game
-  if (!state.activeTask.battle) {
+  // Visual-Novel / Dialogue-Style 3+1 Interview Mind-Game
+  if (!state.activeTask.battle || !Array.isArray(state.activeTask.battle.log)) {
     state.activeTask.battle = initInterviewBattle(application, job, stage);
     saveGame();
   }
   const battle = state.activeTask.battle;
   const passedNow = battle.satisfaction >= battle.target;
+  const scouted = state.scouted.has(job.id);
+  const styleMeta = interviewStyleMeta[battle.style || styleOfJob(job)];
+
   const hud = node('div','','arena-hud');
   const row = node('div','','hud-row');
+  const roundDisp = battle.finished ? '面谈结束' : `第 ${Math.min(battle.round + 1, battle.totalRounds)} / ${battle.totalRounds} 轮`;
   row.append(
     node('strong', `面试官满意度 ${battle.satisfaction} / 100（及格线 ${battle.target}）`),
-    node('span', battle.finished ? '本轮面谈结束' : `第 ${battle.round + 1} / ${battle.totalRounds} 回合`)
+    node('span', roundDisp)
   );
   const bar = node('div','','hud-bar');
   const fill = node('div','',`hud-fill${passedNow ? ' pass' : ''}`);
@@ -4482,45 +4653,109 @@ function taskDialog() {
   const mark = node('span','','hud-mark');
   mark.style.left = `${battle.target}%`;
   bar.append(fill, mark);
-  const startNote = application.focused ? '认真精投已为你带来 +12 初始好感。' : '通过出牌应对拷问，把满意度推过黑线即通关！';
-  hud.append(row, bar, node('small', passedNow ? '已越过及格线！继续稳住或冲击高评价。' : startNote, 'hint'));
+  hud.append(row, bar);
 
   const nodes = [hud];
-  if (kind === 'urgent') nodes.push(node('p',`${job.name}专场进行中，今日投递和沉淀均已锁定。`,'hint'));
-  if (battle.feedback) {
-    const sign = battle.feedback.delta >= 0 ? `+${battle.feedback.delta}` : `${battle.feedback.delta}`;
-    const fb = node('div', `${battle.feedback.reaction}（满意度 ${sign}）`, `speech-feedback${battle.feedback.bad ? ' bad' : ''}`);
-    nodes.push(fb);
+  if (scouted) {
+    nodes.push(node('div', `💡 深挖情报生效（${styleMeta.label}）：${styleMeta.scoutNote}`, 'scout-intel-bar'));
+  } else {
+    nodes.push(node('p', '未深挖该公司偏好：仔细观察面试官每轮微表情来判断出招（部分公司讨厌过于保守或过于油滑）。', 'hint'));
   }
+  if (kind === 'urgent') nodes.push(node('p',`${job.name}专场进行中，今日投递和沉淀均已锁定。`,'hint'));
+
+  // Dialogue log stage
+  const stageBox = node('div','','dialogue-stage');
+  for (const entry of battle.log) {
+    if (entry.who === 'boss') {
+      const m = node('div','','chat-msg from-boss');
+      m.append(node('span', entry.role, 'chat-role'));
+      if (entry.mood) m.append(node('span', entry.mood, 'chat-mood'));
+      m.append(node('span', entry.text));
+      stageBox.append(m);
+    } else if (entry.who === 'me') {
+      const m = node('div','','chat-msg from-me');
+      m.append(node('span', entry.role, 'chat-role'), node('span', entry.text));
+      stageBox.append(m);
+    } else {
+      const m = node('div','',`chat-msg from-react${entry.bad ? ' is-bad' : ''}`);
+      const sign = entry.delta >= 0 ? `+${entry.delta}` : `${entry.delta}`;
+      const badgeText = `满意度 ${sign}${entry.comeback ? ' · 力挽狂澜 +5' : ''}`;
+      const header = node('span', `${entry.role} `, 'chat-role');
+      header.append(node('span', badgeText, 'chat-delta'));
+      m.append(header, node('span', entry.text));
+      stageBox.append(m);
+    }
+  }
+  nodes.push(stageBox);
 
   if (battle.finished) {
     const passed = !application.block && (job.id === 'lingquan' || battle.satisfaction >= battle.target);
-    const verdict = node('div','','speech-bubble');
+    const verdict = node('div','',`chat-msg from-boss`);
+    verdict.style.maxWidth = '100%';
     verdict.append(
-      node('strong', passed ? '面试官点头认可 · 本轮通过！' : '面试官礼貌送客 · 本轮未通过'),
+      node('span', passed ? '面试官合上笔记本 · 本轮通过！' : '面试官礼貌送客 · 本轮未通过', 'chat-role'),
       node('span', passed
-        ? (battle.satisfaction >= battle.target + 15
-          ? '「你这场表现很超出预期，我会给强推评价，后续流程请留意邮箱！」'
-          : '「整体沟通很顺畅，达到我们岗位要求了，后续安排会发到你邮箱。」')
-        : '「今天聊得差不多了，你先回去等通知吧。」（满意度未达及格线）')
+        ? (battle.satisfaction >= battle.target + 14
+          ? '「聊完很有收获，我会给强推评价，后续流程请留意邮箱！」'
+          : '「整体达到岗位预期了，下一环节通知会发到你的邮箱。」')
+        : '「今天先聊到这里，你先回去等通知吧。」（最终满意度未达及格线）')
     );
+    stageBox.append(verdict);
     const footer = node('div','','arena-footer');
     footer.append(button(passed ? '收下通过反馈' : '离开面试间', finishInterviewBattle, 'primary'));
-    nodes.push(verdict, footer);
+    nodes.push(footer);
+  } else if (battle.awaitingNext) {
+    const footer = node('div','','arena-footer');
+    footer.append(
+      button(`继续第 ${battle.round + 1} 轮对话 →`, advanceInterviewRound, 'primary'),
+      button('中途放弃面试', () => finishTask(0, false, false, false), 'secondary')
+    );
+    nodes.push(footer);
   } else {
     const q = battle.questions[battle.round];
-    const bubble = node('div','','speech-bubble');
-    bubble.append(node('strong', q.roundTitle), node('span', q.text));
-    nodes.push(bubble);
-
+    const mood = battle.moods[battle.round];
     const hand = node('div','','card-hand');
-    for (const card of interviewCardsForRound(battle, application, job, stage)) {
-      const btn = button('', () => playInterviewCard(card.id), `play-card ${card.cardClass}`);
+    const baseDefs = [
+      ['steady', '🛡️ 稳健型', 'tag-safe', ''],
+      ['bold', '🔥 激进型', 'tag-risk', 'card-risk'],
+      ['wild', '🤪 整活型', 'tag-wild', '']
+    ];
+    for (const [type, tagText, tagClass, cardClass] of baseDefs) {
+      const opt = q[type];
+      const roll = resolveStyleRoll(type, battle.style, mood);
+      const btn = button('', () => playInterviewCard(type), `play-card ${cardClass}`);
       const head = node('div','','play-card-head');
-      head.append(node('strong', card.title), node('span', card.tag, `card-tag ${card.tagClass}`));
-      btn.append(head, node('p', card.line), node('small', card.hint));
+      head.append(node('strong', opt.title), node('span', tagText, `card-tag ${tagClass}`));
+      let hintNode;
+      if (scouted && roll.noteType === 'good') {
+        hintNode = node('small', '💡 情报提示：契合该公司/考官本轮偏好', 'card-hint-good');
+      } else if (scouted && roll.noteType === 'warn') {
+        hintNode = node('small', '⚠️ 情报警告：本公司或本轮易反感，可能扣分', 'card-hint-warn');
+      } else {
+        hintNode = node('small', type === 'steady' ? '稳妥应答（但部分狼性/脑洞公司可能嫌保守）'
+          : type === 'bold' ? '正面破局 · 高回报但有被反问风险'
+          : '反套路破冰 · 押中大涨，严肃场合易翻车');
+      }
+      btn.append(head, node('p', opt.say), hintNode);
       hand.append(btn);
     }
+
+    const trump = !battle.trumpUsed ? getBestTrumpCard(application, job) : null;
+    if (trump) {
+      const btn = button('', () => playInterviewCard('trump'), 'play-card card-trump');
+      const head = node('div','','play-card-head');
+      head.append(node('strong', trump.title), node('span', '🃏 全场限1次', 'card-tag tag-trump'));
+      btn.append(head, node('p', trump.say), node('small', `无视考官情绪稳加 +${trump.bonus} · 强力证明实力（整场只能用 1 次！）`, 'card-hint-good'));
+      hand.append(btn);
+    } else if (battle.trumpUsed) {
+      const spent = button('', () => {}, 'play-card');
+      spent.disabled = true;
+      const head = node('div','','play-card-head');
+      head.append(node('strong', '底牌已打完'), node('span', '已使用', 'card-tag tag-info'));
+      spent.append(head, node('p', '本场面试的唯一底牌机会已经用过，接下来靠临场博弈！'));
+      hand.append(spent);
+    }
+
     const footer = node('div','','arena-footer');
     footer.append(button('中途放弃本场面试', () => finishTask(0, false, false, false), 'secondary'));
     nodes.push(hand, footer);
@@ -4529,7 +4764,8 @@ function taskDialog() {
   $('modal-close').hidden = true;
   openDialog(`${job.name} · ${stage}`, ...nodes);
   $('modal').classList.add('arena-modal');
-  $('modal-body').querySelector('button').focus();
+  stageBox.scrollTop = stageBox.scrollHeight;
+  $('modal-body').querySelector('.arena-footer button, .play-card:not(:disabled)')?.focus({preventScroll:true});
 }
 
 function finishTask(points, proved = false, checked = false, explicitPassed = null) {
@@ -5022,13 +5258,22 @@ if (isDesignerMode) {
       triggerDesc = `设定触发：上一轮通过后固定隔 1 天发邀约，预计在第 ${Math.min(totalDays, job.start + st.index + 1)}～${Math.min(totalDays, job.until + st.index + 2)} 天触发。`;
       suggestedDay = Math.min(totalDays, job.start + st.index + 1);
     }
-    const targetSat = job.id === 'lingquan' ? 52 : clamp(56 + job.bar * 2, 58, 82);
+    const targetSat = job.id === 'lingquan' ? 54 : clamp(58 + job.bar * 2, 60, 84);
     const floorText = job.floor ? ['不限', '本科起', '一本层次起'][job.floor] : '学历不限';
     const gates = (secretGates[job.id] || ['completed']).map(g => gateNames[g]).join('、');
+    const styleMeta = interviewStyleMeta[styleOfJob(job)];
     const modeInfo = isAssess
       ? '本环节为【笔试/测评题】（单轮决策提交）'
-      : `本环节为【3 回合面试卡牌对话战】（系统设定及格线：${targetSat} / 100，难度 bar=${job.bar}）`;
-    return { suggestedDay, lines: [triggerDesc, `${modeInfo} · 薪资 ${salaryRange(job)}`, `设定门槛：${floorText} · 隐藏条件：${gates}`] };
+      : `本环节为【对话式 3+1 面试博弈】（系统设定及格线：${targetSat} / 100，难度 bar=${job.bar}）`;
+    return {
+      suggestedDay,
+      lines: [
+        triggerDesc,
+        `${modeInfo} · 薪资 ${salaryRange(job)}`,
+        `隐性面试官风格（${styleMeta.label}）：${styleMeta.scoutNote}`,
+        `设定门槛：${floorText} · 隐藏条件：${gates}`
+      ]
+    };
   }
 
   function renderProfileControls(container) {
@@ -5220,8 +5465,8 @@ if (isDesignerMode) {
         l.append(c, label); return l;
       };
       flags.append(
-        mkCheck('按「认真精投」入场（初始好感 +12）', dCfg.focused, v => { dCfg.focused = v; }),
-        mkCheck('提前「深挖情报」（反客为主胜率 65%→85%）', dCfg.scouted, v => { dCfg.scouted = v; })
+        mkCheck('按「认真精投」入场（初始好感 +10）', dCfg.focused, v => { dCfg.focused = v; }),
+        mkCheck('提前「深挖情报」（面试中显示本公司偏好与雷区警告！）', dCfg.scouted, v => { dCfg.scouted = v; })
       );
       designerBody.append(flags);
       renderMaterialChecks(designerBody);

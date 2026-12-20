@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc9">' in html_text, "Missing gameplay-rc9 meta"
+    assert '<meta name="game-build" content="gameplay-rc10">' in html_text, "Missing gameplay-rc10 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -76,13 +76,15 @@ def check_gameplay_html() -> None:
         assert b not in html_text, f"Brand-adjacent name {b!r} still in index.html"
         assert b not in server_text, f"Brand-adjacent name {b!r} still in analytics/server.py"
 
-    # 10. RC8/RC9 UI polish & Designer Sandbox mode
+    # 10. RC8/RC9/RC10 UI polish, Designer Sandbox & Dialogue 3+1 Interview
     assert ".secondary { background: var(--cream); color: var(--ink);" in html_text, "Secondary button missing explicit ink color"
     assert 'class="utility-dock"' in html_text, "Missing non-overlapping utility-dock"
     assert "dialog.arena-modal" in html_text and ".arena-footer" in html_text, "Missing 2-column sticky arena modal"
     assert "station-entry.is-muted" in html_text and "有效 Offer" in html_text, "Missing muted upgrade style or active offer count"
     assert "const isDesignerMode =" in html_text and 'id="designer-dialog"' in html_text, "Missing designer sandbox mode"
     assert (ROOT / "designer.html").is_file(), "Missing designer.html redirect entry"
+    assert "const companyInterviewStyle =" in html_text and "dialogue-stage" in html_text, "Missing dialogue interview & company style system"
+    assert "function advanceInterviewRound(" in html_text and "function getBestTrumpCard(" in html_text, "Missing dialogue round advance or single trump card"
 
     print("[PASS] Gameplay HTML static & logic checks passed.")
 
@@ -122,7 +124,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc9" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc10" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

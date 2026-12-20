@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc16">' in html_text, "Missing gameplay-rc16 meta"
+    assert '<meta name="game-build" content="gameplay-rc17">' in html_text, "Missing gameplay-rc17 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -100,6 +100,8 @@ def check_gameplay_html() -> None:
     assert "终面谈薪" not in html_text, "Legacy '终面谈薪' stage name should be replaced by pure 'HR 终面'"
     assert "HR 终面" in html_text and 'id="offer-call-dock"' in html_text and 'id="phone-stage"' in html_text, "Missing HR 终面, left-side call dock, or first-person smartphone stage"
     assert "id:'salary-negotiation'" in html_text and "function negotiationRangeFor(" in html_text, "Missing salary-negotiation upgrade skill or fuzzy collapse threshold"
+    assert 'id="phone-tutorial"' in html_text and "qiuzhao-phone-tut-v1" in html_text, "Missing first-time tap-to-skip phone tutorial"
+    assert "压迫值" not in html_text, "Cluttered '压迫值' copy should be removed from phone UI"
     assert "第一幕 · 作品拆招" in html_text and "第一幕 · 烧卡救火" in html_text and "第一幕 · 开发扯皮" in html_text, "Missing company/stage-specific interview content"
     for old_spoiler in ["狼性激进派", "情报：他吃这套", "情报：慎选/易扣分", "奶龙"]:
         assert old_spoiler not in html_text, f"Deprecated spoiler/trademark label {old_spoiler!r} still in index.html"
@@ -142,7 +144,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc16" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc17" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

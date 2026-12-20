@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc14">' in html_text, "Missing gameplay-rc14 meta"
+    assert '<meta name="game-build" content="gameplay-rc15">' in html_text, "Missing gameplay-rc15 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -96,6 +96,8 @@ def check_gameplay_html() -> None:
     assert 'id="vn-scout"' not in html_text, "Top bar vn-scout pill should be completely removed"
     assert 'id="vn-outcome-pop"' in html_text and "vn-outcome-pop" in html_text, "Missing prominent outcome popup below satisfaction meter"
     assert "drawAngerMark" in html_text and "charMoodFlavor" in html_text, "Missing per-interviewer good/bad reaction expressions & flavor"
+    assert "function interviewStageKind(" in html_text and "第一幕 · HR 摸底" in html_text, "Missing dedicated HR/negotiation interview stage bank"
+    assert "第一幕 · 作品拆招" in html_text and "第一幕 · 烧卡救火" in html_text and "第一幕 · 开发扯皮" in html_text, "Missing company/stage-specific interview content"
     for old_spoiler in ["狼性激进派", "情报：他吃这套", "情报：慎选/易扣分", "奶龙"]:
         assert old_spoiler not in html_text, f"Deprecated spoiler/trademark label {old_spoiler!r} still in index.html"
 
@@ -137,7 +139,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc14" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc15" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

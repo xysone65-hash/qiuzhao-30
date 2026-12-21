@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc18">' in html_text, "Missing gameplay-rc18 meta"
+    assert '<meta name="game-build" content="gameplay-rc19">' in html_text, "Missing gameplay-rc19 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -121,6 +121,12 @@ def check_gameplay_html() -> None:
         assert f"id:'{aid}'" in html_text, f"Missing achievement definition {aid}"
     assert "achievements:runAchList.map(" in html_text, "Missing achievements telemetry field in run_finished"
 
+    # 13. RC19: Guided 3-step daily rhythm, greyed-out locked routes, focused intel card, and mobile portrait/notch safe-area support
+    assert "viewport-fit=cover" in html_text, "Missing viewport-fit=cover for mobile notch/Dynamic Island"
+    assert "env(safe-area-inset-top" in html_text and "env(safe-area-inset-bottom" in html_text, "Missing safe-area-inset CSS variables"
+    assert 'class="day-stepper"' in html_text and 'id="today-intel-card"' in html_text, "Missing 3-step daily stepper or focused intel card"
+    assert "is-ready-next" in html_text and "route-groups" in html_text, "Missing ready-for-next-day CTA or 2-route grouped layout"
+
     print("[PASS] Gameplay HTML static & logic checks passed.")
 
 
@@ -159,7 +165,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc18" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc19" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

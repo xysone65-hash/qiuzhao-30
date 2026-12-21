@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc20">
+<meta name="game-build" content="gameplay-rc21">
 <style>
 :root {
   --ink: #262c22;
@@ -66,29 +66,83 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .primary:active:not(:disabled), .secondary:active, .draw:active:not(:disabled), .action:active { transform: translate(2px, 2px); box-shadow: 1px 1px var(--ink); }
 .resume-view { min-height: 100dvh; padding: max(58px, calc(var(--sat) + 52px)) max(14px, calc(var(--sar) + 12px)) max(24px, calc(var(--sab) + 18px)) max(14px, calc(var(--sal) + 12px)); display: grid; place-items: center; }
 .paper {
-  width: min(100%, 610px); padding: clamp(15px, 3vw, 30px); position: relative; background: var(--paper);
-  background-image: repeating-linear-gradient(0deg, transparent 0 4px, #9c855019 4px 5px);
-  border: 3px solid #3b3d27; box-shadow: 4px 5px #b4a16c, 8px 9px #4a4933, 0 18px 58px #1c2619a1;
-  opacity: 0; transform: translateY(16px) scale(.96); transition: transform .65s, opacity .6s;
+  width: min(100%, 620px); padding: 0; position: relative; background: var(--paper);
+  background-image: radial-gradient(circle at 100% 0%, #fff7ddaa 0%, transparent 48%), repeating-linear-gradient(0deg, transparent 0 5px, #9c855012 5px 6px);
+  border: 3px solid #2b3426; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 6px 0 #3f4632, 0 22px 54px #111a12b8;
+  opacity: 0; transform: translateY(18px) scale(.97); transition: transform .55s cubic-bezier(.2,.85,.35,1), opacity .48s;
 }
 .paper.visible { opacity: 1; transform: translateY(0) scale(1); }
-.paper-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 9px; border-bottom: 3px solid var(--ink); margin-bottom: 5px; }
-.paper-head h2 { font-size: clamp(27px, 4vw, 40px); font-weight: 400; margin: 0; line-height: 1.15; }
-.paper-head .tag { align-self: center; color: #43583a; font-size: 15px; border: 2px solid #66784c; padding: 3px 6px; transform: rotate(-4deg); white-space: nowrap; }
-.paper-row { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 54px; border-bottom: 1px dashed #a19064; padding: 6px 0; }
-.paper-row > :first-child { color: var(--dim); }
-.paper-row.wide input, .paper-row.wide select { grid-column: 2 / -1; min-width: 0; width: 100%; padding: 6px 9px; border: 1px solid #8b825f; background: var(--cream); border-radius: 0; color: var(--ink); }
-.paper-row output { overflow-wrap: anywhere; }
-.paper-row output[data-empty='true'] { color: var(--dim); }
-.draw { min-width: 65px; background: var(--cream); padding: 5px 8px; font-size: 16px; box-shadow: 2px 2px var(--ink); }
-.draw::before { content: ''; display: inline-block; vertical-align: -.03em; width: .63em; height: .63em; border: 1px solid currentColor; border-radius: 50%; margin-right: .3em; background: conic-gradient(#d9ba67 0 25%, #638151 25% 50%, #e1d89d 50% 75%, #8d9d64 75%); }
-[data-draw='major']::before { border-radius: 0; background: linear-gradient(135deg,#a4513e 0 32%,#e9d6a1 32% 43%,#526b47 43% 65%,transparent 65%); }
-.draw:disabled { background: #e6e1c5; color: #605d48; box-shadow: none; }
-.draw.rolling { color: #455127; border-color: #607049; background: #e7efb2; }
-.paper-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
-.paper-foot .primary { margin-left: auto; white-space: nowrap; }
-.hint { color: var(--dim); font-size: 15px; margin: 0; }
-.paper-foot .hint { max-width: 245px; }
+.paper-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 14px clamp(14px, 3vw, 24px);
+  background: linear-gradient(135deg, #223124 0%, #2f4331 100%);
+  color: var(--cream); border-bottom: 3px solid #19241a; margin-bottom: 0;
+}
+.paper-head-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.paper-head h2 { font-size: clamp(22px, 4.2vw, 30px); font-weight: 400; margin: 0; line-height: 1.15; color: #f6f2d8; letter-spacing: .02em; }
+.paper-head-sub { font-size: 12px; color: #bfd2a5; }
+.paper-head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.paper-prog-pill { padding: 3px 9px; font-size: 12px; background: #19251b; border: 1px solid #88aa68; color: var(--lime); border-radius: 99px; white-space: nowrap; }
+.paper-head .tag { align-self: center; color: #ffd4c9; font-size: 12px; border: 2px solid #e07b6b; background: #5a262188; padding: 2px 7px; transform: rotate(-4deg); white-space: nowrap; }
+.paper-progress-track { height: 6px; background: #d8cfa8; overflow: hidden; }
+.paper-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #5d9b44, #b7dc63); transition: width .35s ease; }
+.paper-fields { padding: clamp(12px, 2.8vw, 22px); display: grid; gap: 9px; }
+.paper-row {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: 58px; padding: 9px 11px;
+  background: #fff9e6; border: 2px solid #c9be94; border-left: 5px solid #b0a376; border-radius: 7px;
+  box-shadow: 0 2px 0 #d7cda6; transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.paper-row.is-filled { background: #f3f9e3; border-color: #84ab64; border-left-color: #3f7a38; }
+.paper-row.is-next { background: #fffdf0; border-color: #5b8744; border-left-color: #8ec950; box-shadow: 0 0 0 2px #d7e98888, 0 3px 0 #b8c982; }
+.paper-row > :first-child { color: #545942; font-size: 14px; white-space: nowrap; }
+.paper-row.is-filled > :first-child { color: #2b4c26; }
+.paper-name-wrap { grid-column: 2 / -1; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.paper-row.wide input, .paper-row.wide select {
+  flex: 1; min-width: 0; width: 100%; padding: 8px 10px;
+  border: 2px solid #aba17b; border-radius: 5px; background: #fffdf5; color: var(--ink); font-size: 16px;
+}
+.paper-row.wide select { grid-column: 2 / -1; cursor: pointer; }
+.paper-row.wide input:focus, .paper-row.wide select:focus { border-color: #46783c; background: #fff; }
+.rand-name-btn {
+  flex-shrink: 0; padding: 7px 10px; font-size: 13px; border: 2px solid #596c48; border-radius: 5px;
+  background: #eaf2cf; color: #273e21; box-shadow: 2px 2px #36472f; white-space: nowrap;
+}
+.rand-name-btn:hover { background: #dff0b0; }
+.rand-name-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px #36472f; }
+.paper-row output { overflow-wrap: anywhere; font-size: 16px; color: #1f2e1c; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; line-height: 1.3; }
+.paper-row output[data-empty='true'] { color: #8c846a; font-size: 14px; }
+.draw-tier { display: inline-block; padding: 1px 6px; font-size: 11px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; line-height: 1.3; }
+.draw-tier.t-ssr { background: #3f2d0d; color: #ffe07d; border-color: #f0be4a; }
+.draw-tier.t-sr { background: #262040; color: #d8b8ff; border-color: #a97ce8; }
+.draw-tier.t-r { background: #1e3b24; color: #b7f09b; border-color: #6ab55a; }
+.draw-tier.t-n { background: #efe6c8; color: #6c6244; border-color: #b4a57a; }
+.draw {
+  min-width: 92px; min-height: 40px; padding: 6px 12px; font-size: 14px;
+  border: 2px solid #263522; border-radius: 6px;
+  background: linear-gradient(180deg, #e7f4a4 0%, #c9e16e 100%); color: #1d2e18;
+  box-shadow: 0 3px 0 #263522; white-space: nowrap; transition: transform .1s, box-shadow .1s, background .15s;
+}
+.draw::before { display: none; }
+.draw:hover:not(:disabled) { background: linear-gradient(180deg, #f0f9bc 0%, #d7ed80 100%); transform: translateY(-1px); box-shadow: 0 4px 0 #263522; }
+.draw:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #263522; }
+.draw:disabled { background: #e8e2c9; border-color: #aba382; color: #746f59; box-shadow: none; }
+.paper-row.is-filled .draw:disabled { background: #dcf0c2; border-color: #5b8b48; color: #265021; }
+.draw.rolling { color: #36471f; border-color: #4f6b36; background: #e7f2b4; }
+.paper-foot { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding-top: 10px; border-top: 2px dashed #c8be95; }
+.hint { color: var(--dim); font-size: 14px; margin: 0; }
+.paper-foot .hint { max-width: none; padding: 7px 10px; background: #efe7c8; border-left: 4px solid #6b884c; border-radius: 4px; color: #3d4830; line-height: 1.42; }
+.paper-foot .primary { width: 100%; min-height: 48px; margin-left: 0; font-size: 18px; border-radius: 7px; border: 2px solid #1d2d1a; box-shadow: 0 4px 0 #1d2d1a; transition: background .15s, transform .1s, box-shadow .1s; }
+.paper-foot .primary:not(:disabled) { background: linear-gradient(180deg, #d8ee86 0%, #b5d858 100%); color: #192b15; }
+.paper-foot .primary:not(:disabled):hover { background: linear-gradient(180deg, #e5f79d 0%, #c6e66c 100%); }
+.paper-foot .primary:not(:disabled):active { transform: translateY(2px); box-shadow: 0 2px 0 #1d2d1a; }
+.paper-foot .primary:disabled { box-shadow: none; background: #e4dec6; border-color: #aba382; color: #7a745f; }
+.shop-paper { padding: clamp(14px, 3vw, 26px); }
+.shop-paper .paper-head { margin: calc(clamp(14px, 3vw, 26px) * -1) calc(clamp(14px, 3vw, 26px) * -1) 10px; }
+.shop-paper .shop-wallet { color: #e6f5b0; background: #19251b; padding: 4px 10px; border: 1px solid #88aa68; border-radius: 99px; font-size: 14px; }
+.shop-paper .paper-foot { flex-direction: row; justify-content: space-between; align-items: center; }
+.shop-paper .paper-foot .primary { width: auto; }
 .briefing-view { min-height: 100dvh; padding: max(65px, calc(var(--sat) + 54px)) max(16px, calc(var(--sar) + 14px)) max(clamp(22px,7vh,72px), calc(var(--sab) + 22px)) max(16px, calc(var(--sal) + 14px)); display: grid; place-items: end center; }
 .briefing-card { width: min(100%,620px); padding: clamp(13px,3vw,25px); background: #222d24f5; color: var(--cream); border: 2px solid #e8dbad; box-shadow: 5px 5px #1c251c; }
 .briefing-meta, .briefing-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -239,68 +293,102 @@ dialog::backdrop { background: #172419a6; }
 .market-card select { width: 100%; min-width: 0; border: 1px solid #938b6d; background: var(--cream); color: var(--ink); padding: 4px; font-size: 15px; }
 .market-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 9px; margin-top: 10px; }
 html:has(.wheel-dialog[open], .major-dialog[open]) { overflow: hidden; }
-:is(.wheel-dialog,.major-dialog) .modal-body { padding: 10px 13px; }
+:is(.wheel-dialog,.major-dialog) { border-radius: 10px; overflow: hidden; border: 3px solid #223023; box-shadow: 0 18px 50px #09100acc; }
+:is(.wheel-dialog,.major-dialog) .board-head { background: linear-gradient(135deg, #223124 0%, #304533 100%); color: #f6f2d8; border-bottom: 2px solid #172218; padding: 11px 14px; }
+:is(.wheel-dialog,.major-dialog) .board-head h2 { font-size: 19px; color: #eef7c6; }
+:is(.wheel-dialog,.major-dialog) .sound-mini { color: #d6e9a8; }
+:is(.wheel-dialog,.major-dialog) .close { border-radius: 5px; background: #2d3e2f; color: #f6f2d8; border-color: #7d926f; }
+:is(.wheel-dialog,.major-dialog) .modal-body { padding: 14px; background: #f8eed0; }
 :is(.wheel-dialog,.major-dialog) .close[hidden] { display: block !important; visibility: hidden; }
-.wheel-panel { display: grid; justify-items: center; gap: 8px; text-align: center; }
-dialog.wheel-dialog { width: min(654px,calc(100% - 34px)); overscroll-behavior: contain; }
-.wheel-wrap { --wheel-size: min(280px, calc((100vw - 90px)*.46), 45dvh); position: relative; width: var(--wheel-size); height: var(--wheel-size); }
-.wheel-rotor { position: absolute; inset: -6px; overflow: clip; }
-.wheel-wrap::before { content: ''; position: absolute; z-index: 1; top: -11px; left: calc(50% - 12px); width: 24px; height: 29px; background: #313b29; clip-path: polygon(0 0,100% 0,100% 43%,50% 100%,0 43%); }
-.wheel-wrap::after { content: '✦'; display: grid; place-items: center; position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; transform: translate(-50%,-50%); background: var(--cream); border: 3px solid var(--ink); border-radius: 50%; }
-.draw-wheel { position: absolute; inset: 6px; overflow: hidden; border: 4px solid #3a4931; border-radius: 50%; box-shadow: 0 0 0 3px #d0b47b, 0 0 0 5px #3e4631; transition: transform var(--spin-time,4090ms) cubic-bezier(.15,.57,.19,1); }
-.draw-wheel span { position: absolute; font-size: clamp(14px,3.6vw,19px); line-height: 1; white-space: nowrap; transform: translate(-50%,-50%) rotate(var(--label-counter,0deg)); transition: transform var(--spin-time,4090ms) cubic-bezier(.15,.57,.19,1); }
+.wheel-panel { display: grid; justify-items: center; gap: 11px; text-align: center; }
+dialog.wheel-dialog { width: min(670px,calc(100vw - var(--sal) - var(--sar) - 24px)); overscroll-behavior: contain; }
+.wheel-display {
+  width: 100%; display: grid; justify-items: center; align-items: center;
+  grid-template-columns: auto minmax(0,1fr); gap: 16px;
+  padding: 16px 14px; border-radius: 8px;
+  background: radial-gradient(circle at 28% 50%, #2d4131 0%, #1d2a20 100%);
+  border: 2px solid #3c523e; box-shadow: inset 0 2px 12px #00000066;
+}
+.wheel-wrap { --wheel-size: min(262px, calc((100vw - 90px)*.45), 40dvh); position: relative; width: var(--wheel-size); height: var(--wheel-size); padding: 8px; border-radius: 50%; background: conic-gradient(from 0deg, #b8944a 0 6deg, #3c4d35 6deg 30deg, #b8944a 30deg 36deg, #3c4d35 36deg 60deg, #b8944a 60deg 66deg, #3c4d35 66deg 90deg, #b8944a 90deg 96deg, #3c4d35 96deg 120deg, #b8944a 120deg 126deg, #3c4d35 126deg 150deg, #b8944a 150deg 156deg, #3c4d35 156deg 180deg, #b8944a 180deg 186deg, #3c4d35 186deg 210deg, #b8944a 210deg 216deg, #3c4d35 216deg 240deg, #b8944a 240deg 246deg, #3c4d35 246deg 270deg, #b8944a 270deg 276deg, #3c4d35 276deg 300deg, #b8944a 300deg 306deg, #3c4d35 306deg 330deg, #b8944a 330deg 336deg, #3c4d35 336deg 360deg); box-shadow: 0 0 0 3px #e8ca7e, 0 8px 22px #00000088; }
+.wheel-rotor { position: absolute; inset: 4px; overflow: clip; border-radius: 50%; }
+.wheel-wrap::before { content: ''; position: absolute; z-index: 4; top: -12px; left: calc(50% - 13px); width: 26px; height: 32px; background: linear-gradient(180deg, #ff6b57 0%, #c83226 100%); clip-path: polygon(0 0,100% 0,100% 42%,50% 100%,0 42%); filter: drop-shadow(0 3px 3px #000000aa); }
+.wheel-wrap::after { content: '✦'; display: grid; place-items: center; position: absolute; z-index: 3; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%,-50%); background: radial-gradient(circle at 35% 35%, #3c543c, #1f2d21); color: #ffe590; font-size: 18px; border: 3px solid #f0d07a; border-radius: 50%; box-shadow: 0 3px 10px #00000088; }
+.draw-wheel { position: absolute; inset: 4px; overflow: hidden; border: 3px solid #243122; border-radius: 50%; box-shadow: inset 0 0 18px #00000033; transition: transform var(--spin-time,4090ms) cubic-bezier(.15,.57,.19,1); }
+.draw-wheel span { position: absolute; font-size: clamp(13px,3.2vw,17px); line-height: 1; white-space: nowrap; color: #1d281b; text-shadow: 0 1px 0 #ffffff99; transform: translate(-50%,-50%) rotate(var(--label-counter,0deg)); transition: transform var(--spin-time,4090ms) cubic-bezier(.15,.57,.19,1); }
 .draw-wheel.settled, .draw-wheel.settled span { transition: none; }
-.wheel-result, .major-status { display: grid; align-content: center; min-height: 3lh; width: 100%; margin: 0; font-size: 15px; text-align: center; }
-.wheel-actions, .major-controls { width: min(100%,330px); margin-inline: auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-:is(.wheel-actions,.major-controls) button { min-height: 42px; padding: 4px 5px; font-size: 15px; }
-.reserved-control { visibility: hidden; }
-.wheel-display { width: 100%; display: grid; justify-items: center; align-items: center; grid-template-columns: auto minmax(0,1fr); gap: 14px; padding: 8px 3px; }
-.wheel-legend { width: 100%; list-style: none; padding: 0; margin: 0; font-size: 15px; text-align: left; }
-.wheel-legend li { display: grid; grid-template-columns: 12px minmax(0,1fr) auto; align-items: center; gap: 5px; padding: 3px 0; border-bottom: 1px dashed #b0a278; overflow-wrap: anywhere; }
-.wheel-legend i { width: 11px; height: 11px; border: 1px solid #6d7358; }
-.wheel-legend b { color: #46603c; font-weight: 400; }
-.wheel-legend .wheel-selected { background: #d7e988; outline: 1px solid #687f4c; outline-offset: 1px; }
-.draw-badge { margin-left: 6px; color: #456335; font-size: 13px; white-space: nowrap; }
-dialog.major-dialog { width: min(575px,calc(100% - 34px)); overscroll-behavior: contain; }
-.major-machine { display: grid; gap: 10px; padding: 10px; background: #455743; border: 2px solid #283327; box-shadow: inset 0 0 0 2px #74845b; }
-.major-slots { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
-.major-reel { display: grid; place-content: center; justify-items: center; gap: 4px; min-width: 0; min-height: 92px; padding: 7px 4px; background: #f2e7be; border: 2px solid #263427; box-shadow: inset 0 0 0 2px #c9b989; font-size: 16px; text-align: center; overflow-wrap: anywhere; }
-.major-reel strong { font-weight: 400; }
-.major-reel small { font-size: 13px; color: #526342; }
-.major-reel.reel-spinning { animation: reel-glint .17s linear infinite; color: #45543b; }
-.major-reel.reel-stopped { animation: reel-seat .24s ease-out; }
-@keyframes reel-glint { 50% { box-shadow: inset 0 10px #babc8d, inset 0 -6px #ded5a5; } }
-@keyframes reel-seat { 28% { background: #e6edb1; } }
-.major-choice:hover { background: #e2ebaf; }
-.major-lever { display: flex; align-items: center; justify-content: center; gap: 4px; }
-.major-lever::before { content: ''; display: block; flex: 0 0 13px; height: 24px; clip-path: polygon(0 0,100% 0,100% 29%,65% 29%,65% 99%,33% 99%,33% 29%,0 29%); background: linear-gradient(#a3503c 29%,#4b5940 29%); transform-origin: 50% 92%; transition: transform .36s cubic-bezier(.32,.7,.33,1.32); }
+.wheel-result, .major-status {
+  display: grid; align-content: center; min-height: 2.7lh; width: 100%; margin: 0;
+  padding: 9px 12px; border-radius: 7px; border: 2px solid #c3b78b; background: #fff9e5;
+  font-size: 14px; color: #3b4430; text-align: center; line-height: 1.45; transition: background .25s, border-color .25s;
+}
+.wheel-result.is-revealed, .major-status.is-revealed {
+  background: linear-gradient(135deg, #253b25 0%, #31502f 100%);
+  border-color: #e6c665; color: #fff6d6; font-size: 15px;
+  box-shadow: 0 3px 12px #1c2c1a44; animation: vn-pop .32s ease-out;
+}
+.wheel-actions, .major-controls { width: 100%; max-width: 380px; margin-inline: auto; display: flex; justify-content: center; gap: 9px; }
+:is(.wheel-actions,.major-controls) button { flex: 1; min-height: 46px; padding: 8px 12px; font-size: 16px; border-radius: 7px; }
+.reserved-control { display: none !important; }
+.wheel-legend { width: 100%; list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; font-size: 13px; text-align: left; }
+.wheel-legend li { display: grid; grid-template-columns: 12px minmax(0,1fr) auto; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 5px; background: #263628; border: 1px solid #415743; color: #ece5ca; overflow-wrap: anywhere; transition: background .2s, border-color .2s, transform .2s; }
+.wheel-legend i { width: 11px; height: 11px; border-radius: 2px; border: 1px solid #ffffff66; }
+.wheel-legend b { color: #cde29a; font-weight: 400; font-size: 12px; }
+.wheel-legend .wheel-selected { background: #d7e988; border-color: #fff3b8; color: #1d2e18; transform: scale(1.02); box-shadow: 0 0 12px #d7e98888; }
+.wheel-legend .wheel-selected b { color: #203d19; font-weight: 700; }
+.draw-badge { margin-left: 4px; padding: 1px 6px; border-radius: 4px; background: #3f2d0d; color: #ffe07d; border: 1px solid #f0be4a; font-size: 11px; white-space: nowrap; }
+dialog.major-dialog { width: min(590px,calc(100vw - var(--sal) - var(--sar) - 24px)); overscroll-behavior: contain; }
+.major-machine {
+  display: grid; gap: 12px; padding: 14px; border-radius: 9px;
+  background: linear-gradient(180deg, #273729 0%, #1d291f 100%);
+  border: 3px solid #162018; box-shadow: inset 0 0 0 2px #5c7554, 0 6px 18px #00000044;
+}
+.major-marquee {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 10px; border-radius: 6px; background: #162118; border: 1px solid #6b8859;
+  color: #f4efd2; font-size: 13px;
+}
+.major-marquee strong { font-weight: 400; color: var(--lime); font-size: 14px; }
+.major-jackpot-pill { padding: 2px 8px; border-radius: 99px; background: #4c3610; border: 1px solid #f0c960; color: #ffe89e; font-size: 11px; }
+.major-machine.is-jackpot { border-color: #f0c960; box-shadow: inset 0 0 0 2px #f0c960, 0 0 22px #f0c96066; }
+.major-slots {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px;
+  padding: 10px 8px; border-radius: 7px; background: #121a14; border: 2px solid #495d46;
+  box-shadow: inset 0 6px 14px #00000088;
+}
+.major-reel {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-width: 0; min-height: 112px; padding: 10px 6px; border-radius: 6px;
+  background: linear-gradient(180deg, #efe4be 0%, #fff8e2 22%, #fff8e2 78%, #e5d8ad 100%);
+  border: 2px solid #7d7453; box-shadow: inset 0 0 0 1px #fffdf4;
+  font-size: 16px; color: #202d1d; text-align: center; overflow-wrap: anywhere; transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.major-reel strong { font-weight: 400; font-size: 16px; line-height: 1.25; }
+.major-reel small { display: inline-block; padding: 1px 7px; border-radius: 99px; background: #e1ecc0; border: 1px solid #7fa05a; font-size: 11px; color: #2b4a23; }
+.major-reel-pick { font-size: 11px; color: #4f6c39; margin-top: 2px; }
+.major-reel.reel-spinning { animation: reel-glint .15s linear infinite; color: #45543b; }
+.major-reel.reel-stopped { animation: reel-seat .28s ease-out; border-color: #c5a147; }
+@keyframes reel-glint { 50% { box-shadow: inset 0 12px 10px #babc8d, inset 0 -10px 10px #ded5a5; } }
+@keyframes reel-seat { 28% { background: #e9f5b3; transform: scale(1.03); } }
+.major-choice { cursor: pointer; border-color: #5b8546; box-shadow: 0 3px 0 #2b4425; }
+.major-choice:hover { background: #f2f9d4; border-color: #2f622a; transform: translateY(-2px); box-shadow: 0 5px 0 #2b4425; }
+.major-choice:active { transform: translateY(1px); box-shadow: 0 1px 0 #2b4425; }
+.major-lever { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.major-lever::before { content: ''; display: block; flex: 0 0 14px; height: 24px; clip-path: polygon(0 0,100% 0,100% 30%,64% 30%,64% 100%,34% 100%,34% 30%,0 30%); background: linear-gradient(#d84a38 32%,#43523a 32%); transform-origin: 50% 92%; transition: transform .36s cubic-bezier(.32,.7,.33,1.32); }
 .major-lever.pulled::before { transform: rotate(28deg); }
-.modal-body > .major-status { margin: 3px 0 0; color: #455737; }
+.modal-body > .major-status { margin: 10px 0 0; }
 @media (max-width: 560px) {
-  .wheel-display { gap: 10px; }
-  .wheel-legend { font-size: 13px; }
-  .wheel-legend li { padding: 2px 0; }
+  .wheel-display { grid-template-columns: minmax(0,1fr); gap: 12px; padding: 14px 10px; }
+  .wheel-wrap { --wheel-size: min(215px, 60vw, 30dvh); }
+  .wheel-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; font-size: 12px; }
+  .wheel-legend li { padding: 4px 6px; gap: 5px; }
+  .major-reel { min-height: 104px; padding: 8px 4px; font-size: 14px; }
+  .major-reel strong { font-size: 14px; }
 }
 @media (max-width: 360px) {
-  dialog.wheel-dialog { width: calc(100% - 20px); max-width: none; }
-  .wheel-dialog .modal-body { padding: 8px 9px; }
-  .wheel-panel { gap: 6px; }
-  .wheel-result { font-size: 14px; line-height: 1.3; }
-  .wheel-display { padding-block: 4px; }
-  .wheel-wrap { --wheel-size: min(99px,25vw,45dvh); }
-  .wheel-legend { font-size: 12px; }
-  .wheel-legend li { grid-template-columns: 9px minmax(0,1fr) auto; gap: 3px; }
-  .wheel-legend i { width: 9px; height: 9px; }
-  .major-reel { min-height: 110px; font-size: 14px; }
-  .major-reel small { font-size: 12px; }
-}
-@media (max-width: 560px) and (min-height: 710px) {
-  .wheel-display { grid-template-columns: minmax(0,1fr); gap: 12px; }
-  .wheel-wrap { --wheel-size: min(215px,62vw,31dvh); }
-}
-@media (max-height: 500px) {
-  .wheel-legend { font-size: 13px; line-height: 1.25; }
-  .wheel-legend li { padding: 2px 0; }
+  dialog.wheel-dialog { width: calc(100vw - 16px); max-width: none; }
+  .wheel-dialog .modal-body { padding: 10px; }
+  .wheel-wrap { --wheel-size: min(180px, 56vw, 27dvh); }
+  .wheel-legend { grid-template-columns: 1fr; }
 }
 dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 .market-summary { color: #4b553c; margin: 0 0 9px; font-size: 16px; }
@@ -357,10 +445,12 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 @media (max-width: 650px) { .market-options { grid-template-columns: 1fr; max-height: 51dvh; } }
 @media (max-width: 430px) {
   .splash-copy h1 { font-size: clamp(43px, 13vw, 57px); }
-  .paper-row { grid-template-columns: 66px minmax(0,1fr) auto; gap: 6px; font-size: 16px; }
-  .draw { min-width: 55px; padding: 4px 5px; font-size: 14px; }
-  .paper-foot { align-items: flex-end; gap: 6px; }
-  .paper-foot .primary { padding: 8px 9px; font-size: 16px; }
+  .paper-row { grid-template-columns: 74px minmax(0,1fr) auto; gap: 7px; padding: 8px 9px; min-height: 52px; }
+  .paper-row > :first-child { font-size: 13px; }
+  .paper-row output { font-size: 15px; }
+  .draw { min-width: 78px; padding: 5px 8px; font-size: 13px; min-height: 36px; }
+  .paper-head .tag { display: none; }
+  .paper-foot .primary { padding: 10px 12px; font-size: 17px; }
   .paper-foot .hint { font-size: 13px; }
   .day { min-width: 95px; }
   .day strong { font-size: 23px; }
@@ -1228,14 +1318,35 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </section>
   <section id="resume-view" class="resume-view" aria-labelledby="paper-title" hidden="">
     <form id="paper" class="paper" inert="">
-      <div class="paper-head"><h2 id="paper-title">个人简历</h2><span class="tag">秋招入场</span></div>
-      <label class="paper-row wide" for="name"><span>姓名</span><input id="name" placeholder="写下你的名字" maxlength="16" autocomplete="off" required=""></label>
-      <div class="paper-row"><span>学校层次</span><output id="draw-school" data-empty="true">待抽取</output><button type="button" class="draw" data-draw="school" aria-label="打开学校层次转盘">转盘</button></div>
-      <div class="paper-row"><span>专业</span><output id="draw-major" data-empty="true">待选择</output><button type="button" class="draw" data-draw="major" aria-label="打开专业摇杆">摇杆</button></div>
-      <div class="paper-row"><span>实习经历</span><output id="draw-experience" data-empty="true">按专业抽取</output><button type="button" class="draw" data-draw="experience" aria-label="打开实习经历转盘" disabled="">先选专业</button></div>
-      <div id="extra-internship-row" class="paper-row" hidden=""><span>第二段实习</span><output id="draw-secondExperience" data-empty="true">可再抽一次</output><button type="button" class="draw" data-draw="secondExperience" aria-label="打开第二段实习转盘">转盘</button></div>
-      <label class="paper-row wide" for="direction"><span>求职意向</span><select id="direction" required=""><option value="">选择你想投的岗位</option><option value="技术">开发 / 测试</option><option value="运营">运营 / 市场</option><option value="设计">视觉 / 内容</option><option value="制造">工艺 / 设备</option><option value="文职">编辑 / 文职</option><option value="算法">AI / 算法</option></select></label>
-      <div class="paper-foot"><p id="paper-hint" class="hint" role="status">先选专业，再转实习。对口实习更容易抽到。</p><button type="submit" id="enter" class="primary" disabled="">进入秋招现场</button></div>
+      <div class="paper-head">
+        <div class="paper-head-main">
+          <h2 id="paper-title">📋 个人简历</h2>
+          <span class="paper-head-sub">抽取你的开局背景，准备步入秋招现场</span>
+        </div>
+        <div class="paper-head-right">
+          <span id="paper-progress-text" class="paper-prog-pill">完成 0 / 5</span>
+          <span class="tag">秋招入场</span>
+        </div>
+      </div>
+      <div class="paper-progress-track" aria-hidden="true"><div id="paper-progress-fill" class="paper-progress-fill"></div></div>
+      <div class="paper-fields">
+        <div id="row-name" class="paper-row wide">
+          <label for="name">姓名</label>
+          <div class="paper-name-wrap">
+            <input id="name" placeholder="写下你的名字" maxlength="16" autocomplete="off" required="">
+            <button type="button" id="rand-name" class="rand-name-btn" aria-label="随机生成姓名">🎲 随机</button>
+          </div>
+        </div>
+        <div id="row-school" class="paper-row"><span>学校层次</span><output id="draw-school" data-empty="true">点击右侧抽学历</output><button type="button" class="draw" data-draw="school" aria-label="打开学校层次转盘">🎡 抽学校</button></div>
+        <div id="row-major" class="paper-row"><span>专业方向</span><output id="draw-major" data-empty="true">点击拉摇杆三选一</output><button type="button" class="draw" data-draw="major" aria-label="打开专业摇杆">🎰 拉摇杆</button></div>
+        <div id="row-experience" class="paper-row"><span>实习经历</span><output id="draw-experience" data-empty="true">选完专业即可抽</output><button type="button" class="draw" data-draw="experience" aria-label="打开实习经历转盘" disabled="">🔒 先选专业</button></div>
+        <div id="extra-internship-row" class="paper-row" hidden=""><span>第二段实习</span><output id="draw-secondExperience" data-empty="true">惊喜解锁！可再抽一次</output><button type="button" class="draw" data-draw="secondExperience" aria-label="打开第二段实习转盘">🌟 抽第二段</button></div>
+        <div id="row-direction" class="paper-row wide">
+          <label for="direction">求职意向</label>
+          <select id="direction" required=""><option value="">选择你想主投的岗位方向</option><option value="技术">💻 开发 / 测试</option><option value="运营">📣 运营 / 市场</option><option value="设计">🎨 视觉 / 内容</option><option value="制造">⚙️ 工艺 / 设备</option><option value="文职">📝 编辑 / 文职</option><option value="算法">🧠 AI / 算法</option></select>
+        </div>
+        <div class="paper-foot"><p id="paper-hint" class="hint" role="status">先填名字、抽学校和专业，对口实习更容易抽到。</p><button type="submit" id="enter" class="primary" disabled="">🚀 进入秋招现场 →</button></div>
+      </div>
     </form>
   </section>
   <section id="prologue" aria-label="角色序章" hidden>
@@ -3624,27 +3735,83 @@ function closeDialog() {
   if ($('modal').open) $('modal').close();
 }
 
+const randomCandidateNames = ['林小满','陈知远','周明哲','苏清禾','陆嘉宁','江一帆','沈念安','许星河','顾知夏','宋子昂','叶知秋','何清川'];
+
+function drawTierBadge(key, entry) {
+  if (!entry) return null;
+  if (key === 'school') {
+    if (entry[2] === 'elite') return ['SSR 清北顶档', 't-ssr'];
+    if (entry[1] >= 4) return ['SR 顶校', 't-sr'];
+    if (entry[1] >= 3) return ['SR 名校', 't-sr'];
+    if (entry[1] >= 2) return ['R 一本', 't-r'];
+    return ['N 逆袭起点', 't-n'];
+  }
+  if (key === 'major') {
+    return [directions[entry[1]] || entry[1], 't-r'];
+  }
+  if (key === 'experience' || key === 'secondExperience') {
+    if (entry[1] >= 3) return ['SR 硬核实习', 't-sr'];
+    if (entry[1] >= 2) return ['R 实战经历', 't-r'];
+    if (entry[1] >= 1) return ['R 校园经历', 't-r'];
+    return ['N 零实习起步', 't-n'];
+  }
+  return null;
+}
+
 function updatePaper() {
+  const hasName = !!$('name').value.trim();
+  const hasDir = !!$('direction').value;
+  const { school, major, experience, secondExperience } = state.profile;
   const ready = Object.keys(draws).every(key => state.profile[key]);
-  $('enter').disabled = !ready || !$('name').value.trim() || !$('direction').value;
-  const { major, experience } = state.profile;
+  $('enter').disabled = !ready || !hasName || !hasDir;
   const internshipButton = document.querySelector('[data-draw="experience"]');
   const spinning = drawTimers.has('experience');
   internshipButton.disabled = !major || !!experience || spinning;
-  if (!experience && !spinning) internshipButton.textContent = major ? '转盘' : '先选专业';
+  if (!experience && !spinning) internshipButton.textContent = major ? '🎡 抽实习' : '🔒 先选专业';
   const extraRow = $('extra-internship-row');
-  extraRow.hidden = !state.secondInternshipUnlocked && !state.profile.secondExperience;
-  extraRow.querySelector('button').disabled = extraRow.hidden || !!state.profile.secondExperience || drawTimers.has('secondExperience');
+  extraRow.hidden = !state.secondInternshipUnlocked && !secondExperience;
+  extraRow.querySelector('button').disabled = extraRow.hidden || !!secondExperience || drawTimers.has('secondExperience');
+
+  // Update visual progress bar & row completion/next states
+  const steps = [
+    ['row-name', hasName],
+    ['row-school', !!school],
+    ['row-major', !!major],
+    ['row-experience', !!experience],
+    ['row-direction', hasDir]
+  ];
+  const doneCount = steps.filter(([, ok]) => ok).length;
+  const progText = $('paper-progress-text');
+  const progFill = $('paper-progress-fill');
+  if (progText) progText.textContent = `完成 ${doneCount} / 5`;
+  if (progFill) progFill.style.width = `${Math.round((doneCount / 5) * 100)}%`;
+
+  let nextMarked = false;
+  for (const [rowId, ok] of steps) {
+    const row = $(rowId);
+    if (!row) continue;
+    row.classList.toggle('is-filled', ok);
+    const canBeNext = !ok && (rowId !== 'row-experience' || !!major);
+    const isNext = !nextMarked && canBeNext;
+    if (isNext) nextMarked = true;
+    row.classList.toggle('is-next', isNext);
+  }
+  if (extraRow) {
+    extraRow.classList.toggle('is-filled', !!secondExperience);
+    extraRow.classList.toggle('is-next', !extraRow.hidden && !secondExperience);
+  }
+
   const project = major && directions[major[1]];
   const internship = [...new Set(candidateInternships().map(item => directions[item[2]]).filter(direction => direction && direction !== project))];
-  let hint = '先选专业，再转实习。对口实习更容易抽到。';
-  if (major && !experience) hint = `已选${major[0]}。实习转盘已按这个专业调整。`;
+  let hint = '先填姓名、抽学校与专业，再转实习。对口实习更容易抽到。';
+  if (major && !experience) hint = `已选「${major[0]}」，实习转盘已按你的专业提高对口概率！`;
   if (major && experience) {
     hint = internship.length
-      ? `专业项目可准备${project}岗，实习经历也能投${internship.join('、')}岗。`
-      : `现有经历可用来准备${project}岗。求职意向由你决定。`;
-    if (state.secondInternshipUnlocked && !state.profile.secondExperience) hint = '已解锁第二段实习。可以在上方再转一次，再进入秋招现场。';
+      ? `专业项目适配${project}岗，实习经历还能冲${internship.join('、')}岗。`
+      : `现有经历适合主攻${project}岗，求职意向可自由决定。`;
+    if (state.secondInternshipUnlocked && !secondExperience) hint = '🎉 已解锁第二段实习！可以在上方再抽一次，再进入秋招现场。';
   }
+  if (ready && hasName && hasDir) hint = '✅ 简历已全部就绪！点击下方按钮，带着这份简历踏入体育馆秋招现场。';
   $('paper-hint').textContent = hint;
 }
 
@@ -3676,11 +3843,14 @@ function startGame(instant = false) {
 function writeDraw(key) {
   const output = $(`draw-${key}`);
   const control = document.querySelector(`[data-draw="${key}"]`);
+  const entry = state.profile[key];
   output.dataset.empty = 'false';
-  output.textContent = state.profile[key][0];
-  if (key === 'school' && state.schoolPromoted) output.append(node('small', '三连升档', 'draw-badge'));
+  output.replaceChildren(node('span', entry[0]));
+  const tier = drawTierBadge(key, entry);
+  if (tier) output.append(node('span', tier[0], `draw-tier ${tier[1]}`));
+  if (key === 'school' && state.schoolPromoted) output.append(node('small', '🔥 三连升档', 'draw-badge'));
   control.disabled = true;
-  control.textContent = key === 'major' ? '已选择' : '已抽取';
+  control.textContent = key === 'major' ? '✓ 已选定' : '✓ 已抽取';
 }
 
 function promoteSchool() {
@@ -3776,7 +3946,7 @@ function openWheel(key) {
   const actions = node('div', '', 'wheel-actions');
   const spare = button('先写入简历', closeDraw, 'secondary reserved-control');
   spare.disabled = true;
-  const spin = button('转动转盘', () => {
+  const spin = button('🎡 启动命运转盘', () => {
     if (field.disabled) return;
     const roll = Math.random() * 360;
     const sector = sectors.find(item => roll < item.end) || sectors.at(-1);
@@ -3785,7 +3955,8 @@ function openWheel(key) {
     field.disabled = true;
     spin.disabled = true;
     $('modal-close').hidden = true;
-    resultText.textContent = '转盘转动中…';
+    resultText.classList.remove('is-revealed');
+    resultText.textContent = '🎡 命运转盘高速旋转中，结果即将揭晓…';
     const rotation = 2160 - position;
     const lessMotion = reducedMotion() || fastMode;
     const stopClicks = lessMotion ? () => {} : trackWheelClicks(wheel);
@@ -3810,13 +3981,14 @@ function openWheel(key) {
       if (key === 'school') promoteSchool();
       writeDraw(key);
       const upgraded = key === 'school' && state.schoolPromoted;
-      resultText.textContent = upgraded ? `抽到：${selected[0]}。三连升档为 ${state.profile.school[0]}。` : `抽到：${selected[0]}`;
+      resultText.classList.add('is-revealed');
+      resultText.textContent = upgraded ? `🎉 命中：${selected[0]} · 触发三连升档 → ${state.profile.school[0]}！` : `🎯 命运揭晓：${selected[0]}`;
       const unlocked = key === 'experience' && state.secondInternshipUnlocked;
-      if (key === 'experience') resultText.textContent += unlocked ? '。已解锁第二段实习，可以再抽一次！' : '。本局未触发第二段实习。';
+      if (key === 'experience') resultText.textContent += unlocked ? ' · 🌟 惊喜解锁第二段实习！' : '';
       updatePaper();
       const next = unlocked
-        ? button('抽第二段实习', () => openWheel('secondExperience'), 'primary')
-        : button('写入简历', closeDraw, 'primary');
+        ? button('🌟 抽第二段实习', () => openWheel('secondExperience'), 'primary')
+        : button('✅ 写入简历', closeDraw, 'primary');
       (lessMotion ? spin : skip).replaceWith(next);
       if (unlocked) {
         spare.disabled = false;
@@ -3827,7 +3999,7 @@ function openWheel(key) {
       next.focus({preventScroll:true});
     }
     const finish = setTimeout(complete, lessMotion ? 80 : wheelDuration + 45);
-    const skip = button('跳过动画', complete, 'primary');
+    const skip = button('⏩ 跳过动画', complete, 'primary');
     if (!lessMotion) {
       spin.replaceWith(skip);
       skip.focus({preventScroll:true});
@@ -3841,8 +4013,8 @@ function openWheel(key) {
   const display = node('div', '', 'wheel-display');
   display.append(wrap, legend);
   actions.append(spin, spare);
-  panel.append(actions, resultText, display);
-  openDialog(title, panel);
+  panel.append(display, resultText, actions);
+  openDialog(`🎡 ${title}`, panel);
   $('modal').classList.add('wheel-dialog');
   spin.focus({preventScroll:true});
   if (fastMode) spin.click();
@@ -3860,21 +4032,27 @@ function openMajorLever() {
   const field = document.querySelector('[data-draw="major"]');
   if (state.phase !== 'resume' || field.disabled) return;
   const machine = node('div', '', 'major-machine');
+  const marquee = node('div', '', 'major-marquee');
+  marquee.append(node('strong', '🎰 专业命运摇杆'), node('span', `${majorTripleChance}% 三连同专业升学历`, 'major-jackpot-pill'));
   const slots = node('div', '', 'major-slots');
-  const status = node('p', `摇一次，选一个专业。${majorTripleChance}% 概率出三个相同专业，学校升一档。`, 'major-status');
+  const status = node('p', `拉动摇杆三选一。若 3 格出相同专业，学校层次自动升一档！`, 'major-status');
   status.setAttribute('role', 'status');
-  const lever = button('拉动摇杆', draw, 'major-lever primary');
+  const lever = button('拉动命运摇杆', draw, 'major-lever primary');
   const controls = node('div', '', 'major-controls');
-  const skip = button('跳过动画', () => finishRoll?.(), 'secondary reserved-control');
+  const skip = button('⏩ 跳过动画', () => finishRoll?.(), 'secondary reserved-control');
   skip.disabled = true;
   let finishRoll;
   controls.append(lever, skip);
-  machine.append(slots, controls);
-  openDialog('专业摇杆', machine, status);
+  machine.append(marquee, slots, controls);
+  openDialog('🎰 专业摇杆', machine, status);
   $('modal').classList.add('major-dialog');
   if (state.majorChoices) showChoices();
   else {
-    slots.replaceChildren(...Array.from({length:3}, () => node('div', '—', 'major-reel')));
+    slots.replaceChildren(...Array.from({length:3}, (_, i) => {
+      const r = node('div', '', 'major-reel');
+      r.append(node('strong', '？'), node('small', `第 ${i + 1} 槽`));
+      return r;
+    }));
     lever.focus({preventScroll:true});
     if (fastMode) lever.click();
   }
@@ -3934,12 +4112,14 @@ function openMajorLever() {
 
   function showChoices() {
     lever.disabled = true;
-    lever.textContent = '已抽取';
+    lever.textContent = '✓ 已摇出结果';
     lever.classList.remove('pulled');
+    machine.classList.toggle('is-jackpot', !!state.schoolBonus);
+    status.classList.add('is-revealed');
     status.textContent = state.schoolBonus
-      ? state.schoolPromoted ? `三个专业相同！学校层次已升为 ${state.profile.school[0]}。选一个写进简历。`
-        : '三个专业相同！抽到学校后会自动升一档。选一个专业写进简历。'
-      : '从这三个专业里选一个写进简历。';
+      ? state.schoolPromoted ? `🎉 三连中奖！学校层次已升为 ${state.profile.school[0]}，点击下方任一卡片写入简历！`
+        : '🎉 三连中奖！抽到学校后会自动升一档，点击下方卡片写入简历！'
+      : '👇 从这三个摇出的专业里点击选定一个写入简历';
     slots.replaceChildren(...state.majorChoices.map(major => {
       const card = button('', () => {
         state.profile.major = major;
@@ -3947,7 +4127,7 @@ function openMajorLever() {
         updatePaper();
         closeDraw();
       }, 'major-reel major-choice');
-      card.append(node('strong', major[0]), node('small', directions[major[1]]));
+      card.append(node('small', directions[major[1]]), node('strong', major[0]), node('span', '点击选定 ✓', 'major-reel-pick'));
       return card;
     }));
     slots.querySelector('button').focus({preventScroll:true});
@@ -7657,10 +7837,11 @@ function reset() {
   for (const key of [...Object.keys(draws),'secondExperience']) {
     const output = $(`draw-${key}`);
     const control = document.querySelector(`[data-draw="${key}"]`);
-    const placeholders = {major:'待选择',experience:'按专业抽取',secondExperience:'可再抽一次'};
+    const placeholders = {school:'点击右侧抽学历',major:'点击拉摇杆三选一',experience:'选完专业即可抽',secondExperience:'惊喜解锁！可再抽一次'};
+    const btnLabels = {school:'🎡 抽学校',major:'🎰 拉摇杆',experience:'🔒 先选专业',secondExperience:'🌟 抽第二段'};
     output.textContent = placeholders[key] || '待抽取';
     output.dataset.empty = 'true';
-    control.textContent = key === 'major' ? '摇杆' : '转盘';
+    control.textContent = btnLabels[key] || '转盘';
     control.disabled = false;
     control.classList.remove('rolling');
   }
@@ -7680,6 +7861,12 @@ $('briefing-next').onclick = () => {
 $('next-day').onclick = requestEndDay;
 $('paper').addEventListener('submit', enterHall);
 $('name').addEventListener('input', updatePaper);
+$('rand-name').onclick = () => {
+  const cur = $('name').value.trim();
+  const pool = randomCandidateNames.filter(n => n !== cur);
+  $('name').value = choose(pool);
+  updatePaper();
+};
 $('direction').addEventListener('change', updatePaper);
 for (const control of document.querySelectorAll('[data-draw]')) {
   const key = control.dataset.draw;

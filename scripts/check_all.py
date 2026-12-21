@@ -24,7 +24,7 @@ def check_gameplay_html() -> None:
     html_text = (ROOT / "index.html").read_text(encoding="utf-8")
 
     # 1. Version metadata & dynamic version reading
-    assert '<meta name="game-build" content="gameplay-rc19">' in html_text, "Missing gameplay-rc19 meta"
+    assert '<meta name="game-build" content="gameplay-rc20">' in html_text, "Missing gameplay-rc20 meta"
     assert "game_version:'gameplay-rc1'" not in html_text, "Hardcoded gameplay-rc1 still present"
     assert "document.querySelector('meta[name=\"game-build\"]')" in html_text, "Analytics not reading meta game-build"
 
@@ -127,6 +127,11 @@ def check_gameplay_html() -> None:
     assert 'class="day-stepper"' in html_text and 'id="today-intel-card"' in html_text, "Missing 3-step daily stepper or focused intel card"
     assert "is-ready-next" in html_text and "route-groups" in html_text, "Missing ready-for-next-day CTA or 2-route grouped layout"
 
+    # 14. RC20: AP-driven selectable normal apply (1 AP/company) & focused apply (3 AP/company) with insufficient-AP alerts
+    assert "const normalApplyUnitCost = 1;" in html_text and "const focusedApplyCost = 3;" in html_text, "Missing 1 AP normal / 3 AP focused cost constants"
+    assert "function openApplyPicker(" in html_text and "function showApShortage(" in html_text, "Missing selectable apply picker or insufficient-AP alert"
+    assert 'id="ap-warn-banner"' in html_text and "market-ap-warn" in html_text, "Missing insufficient-AP warning banners"
+
     print("[PASS] Gameplay HTML static & logic checks passed.")
 
 
@@ -165,7 +170,7 @@ def check_analytics_e2e() -> None:
         try:
             # 1. Static game page & designer redirect served
             status, body = http_req(f"{base}/")
-            assert status == 200 and b"gameplay-rc19" in body, "Static index.html failed"
+            assert status == 200 and b"gameplay-rc20" in body, "Static index.html failed"
             d_status, d_body = http_req(f"{base}/designer.html")
             assert d_status == 200 and b"mode=designer" in d_body, "Static designer.html failed"
 

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#28352a">
 <title>秋招 10 天</title>
-<meta name="game-build" content="gameplay-rc19">
+<meta name="game-build" content="gameplay-rc20">
 <style>
 :root {
   --ink: #262c22;
@@ -451,7 +451,17 @@ dialog.market-modal { width: min(864px, calc(100% - 34px)); }
 .day-choice:hover:not(:disabled){background:#e6f4a4}
 .day-choice:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px var(--ink)}
 .day-choice:disabled{opacity:.42;filter:grayscale(.85);background:#e3ddc6 !important;border-color:#9e987b !important;box-shadow:none !important;color:#625f4d}
+.day-choice.is-short-ap{background:#efe8d0 !important;border-color:#a58e62 !important;color:#5e533c;box-shadow:2px 2px #9b8c6b}
+.day-choice.is-short-ap:hover{background:#f7ecd0 !important}
 .day-choice.is-picked:disabled{opacity:.88;filter:none;background:#dfefc2 !important;border-color:#3a6a34 !important;color:#1e3a1a}
+.ap-warn-banner{margin:0 0 9px;padding:7px 10px;background:#fce5dc;border:2px solid #c94e3f;border-left-width:5px;color:#7a2017;font-size:13px;line-height:1.4;animation:ap-warn-shake .32s ease-out}
+.ap-warn-banner[hidden]{display:none}
+@keyframes ap-warn-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
+.day-choice.is-study-nudge{box-shadow:0 0 0 3px #e8c766,3px 3px var(--ink);border-color:#8a6416}
+.market-foot{position:sticky;bottom:0;z-index:3;background:var(--cream);margin:8px -13px -13px;padding:9px 13px 12px;border-top:2px solid #b7af8a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.market-ap-warn{margin:0 0 8px;padding:6px 10px;background:#fce5dc;border:2px solid #c94e3f;color:#7a2017;font-size:13px;line-height:1.38}
+.market-ap-warn[hidden]{display:none}
+.mode-btn.is-short-ap{opacity:.78;border-color:#b28766;background:#f3e9d2}
 .choice-badge{display:inline-block;padding:1px 5px;font-size:11px;border:1px solid #356330;background:#2b4f27;color:#eef9c8;white-space:nowrap}
 .route-groups.is-locked .route-box{background:#eee7ce;border-color:#b7b08e}
 .route-done-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin-bottom:9px;background:#e4edd0;border:2px solid #597246}
@@ -1309,18 +1319,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
           <div class="route-groups" id="actions">
             <div class="route-box" id="route-box-recruit">
-              <div class="route-box-head"><strong>路线一 · 去投递简历</strong><span>二选一 · 每日 1 次</span></div>
+              <div class="route-box-head"><strong>路线一 · 去投递简历</strong><span>消耗行动点 · 自选公司</span></div>
               <div class="route-apply-grid">
-                <button id="apply-normal" type="button" class="day-choice"><strong><span>普通海投</span><i id="badge-normal" class="choice-badge" hidden="">✓ 今日已选</i></strong><span id="normal-desc">0 行动点 · 自动海投最多 3 家</span></button>
-                <button id="apply-focused" type="button" class="day-choice choice-focused"><strong><span>认真精投</span><i id="badge-focused" class="choice-badge" hidden="">✓ 今日已选</i></strong><span id="focused-desc">1 行动点 · 精选 1 家 + 解锁独家情报与面经</span></button>
+                <button id="apply-normal" type="button" class="day-choice"><strong><span>普通海投</span><i id="badge-normal" class="choice-badge" hidden="">✓ 今日已选</i></strong><span id="normal-desc">1 行动点/家 · 自选最多 3 家</span></button>
+                <button id="apply-focused" type="button" class="day-choice choice-focused"><strong><span>认真精投</span><i id="badge-focused" class="choice-badge" hidden="">✓ 今日已选</i></strong><span id="focused-desc">3 行动点/家 · 自选 1 家 + 独家情报与面经</span></button>
               </div>
             </div>
             <div class="route-box" id="route-box-study">
-              <div class="route-box-head"><strong>路线二 · 沉淀自己</strong><span>攒行动点 · 升级背景</span></div>
+              <div class="route-box-head"><strong>路线二 · 沉淀自己</strong><span>获取行动点 · 升级背景</span></div>
               <button id="study" type="button" class="day-choice choice-study"><strong><span>沉淀自己</span><i id="badge-study" class="choice-badge" hidden="">✓ 今日已选</i></strong><span>立刻 +2 行动点 · 攒够 3 点可进背景提升站升级简历</span></button>
             </div>
             <button id="apply" type="button" hidden=""><span id="market-count"></span></button>
           </div>
+          <div id="ap-warn-banner" class="ap-warn-banner" role="alert" hidden=""></div>
 
           <div id="route-done" class="route-done-bar" hidden="">
             <div><strong id="route-done-title"></strong><small id="route-done-desc"></small></div>
@@ -3553,7 +3564,7 @@ const internshipWeightsByMajor = {
 function newState() {
   return {
     phase: 'splash', day: 0, points: 0, profile: {}, majorChoices: null, schoolBonus: false, schoolPromoted: false,
-    secondInternshipUnlocked: false, ap:3, energyCap:8, cash:startingCash, talent:null, skipDayTransitions:false, dailyRoute:null, dailyChoice:null, todayIntelJobId:null, todaySummary:[], upgradedToday:false,
+    secondInternshipUnlocked: false, ap:3, energyCap:10, cash:startingCash, talent:null, skipDayTransitions:false, dailyRoute:null, dailyChoice:null, todayIntelJobId:null, todaySummary:[], upgradedToday:false,
     scouted:new Set(), shopTarget:null, event:null, previousEvent:null, referralDay:null, referralCards:0, headhunterCards:0, appliedBoost:null,
     purchased: [], shopOpen: false, newMaterial: null,
     applications: [], interviews: 0, offers: [], selected: null, urgent: null, activeTask: null, sentToday: false, overnight:false,
@@ -3944,7 +3955,7 @@ function openMajorLever() {
 }
 
 const briefingPages = [
-  ['每天两条路线 · 二选一', '每天先选路线一「去投递简历」（普通海投 0 点 / 认真精投 1 点并自动解锁独家情报与面经），或路线二「沉淀自己」（+2 行动点，攒够 3 点升级背景）。'],
+  ['行动点是核心 · 每日二选一', '每天选择路线一「去投递简历」：普通海投自选公司（1 行动点/家，最多 3 家）或认真精投自选 1 家（3 行动点，附独家情报与面经）；行动点不足时选路线二「沉淀自己」立刻 +2 行动点！'],
   ['做完即置灰 · 清晰进入明天', '今天的主线完成后，路线按钮会全部置灰并标注「✓ 今日已选」。处理完待办面试或 Offer 来电后，底部「进入下一天」大按钮会高亮提示你推进日程。'],
   ['剧情面试 & 电话谈薪', '收到面试邀约可进入 3 幕对话博弈面试官满意度（精投附带往届面经避坑提示）；拿到 Offer 后可接听 HR 谈薪电话，在谈崩红线前见好就收！']
 ];
@@ -4235,9 +4246,14 @@ function updatePlayPanel() {
   actionsEl.classList.toggle('is-locked', routeMainDone);
 
   const canApplyNow = canChooseDay() && openCount > 0 && (!state.dailyRoute || (state.dailyRoute === 'recruit' && !state.sentToday));
+  const normalShortAp = canApplyNow && points < normalApplyUnitCost;
+  const focusedShortAp = canApplyNow && points < focusedApplyCost;
   $('apply-normal').disabled = !canApplyNow;
-  $('apply-focused').disabled = !canApplyNow || points < focusedApplyCost;
+  $('apply-focused').disabled = !canApplyNow;
+  $('apply-normal').classList.toggle('is-short-ap', normalShortAp);
+  $('apply-focused').classList.toggle('is-short-ap', focusedShortAp);
   $('study').disabled = !canChooseDay() || !!state.dailyRoute;
+  $('study').classList.toggle('is-study-nudge', !routeMainDone && !state.dailyRoute && points < normalApplyUnitCost);
   $('open-market').disabled = !canChooseDay() || openCount === 0 || routeMainDone;
 
   const pickedChoice = state.dailyChoice || (state.dailyRoute === 'study' ? 'study' : state.sentToday ? 'normal' : null);
@@ -4250,16 +4266,18 @@ function updatePlayPanel() {
 
   $('normal-desc').textContent = routeMainDone
     ? (pickedChoice === 'normal' ? '今日已完成普通海投，清单已同步' : '今日主线已锁定，明天可继续投递')
-    : openCount
-    ? `0 行动点 · 自动海投最多 ${Math.min(normalBatchLimit, openCount)} 家开放岗`
-    : '当前暂无可投新岗位';
+    : !openCount
+    ? '当前暂无可投新岗位'
+    : normalShortAp
+    ? `行动点不足（需 ${normalApplyUnitCost} 点/家，当前 ${points} 点）`
+    : `${normalApplyUnitCost} 行动点/家 · 自选最多 ${Math.min(normalBatchLimit, openCount, points)} 家`;
   $('focused-desc').textContent = routeMainDone
     ? (pickedChoice === 'focused' ? '今日已完成精投并解锁独家情报' : '今日主线已锁定，明天可继续精投')
     : !openCount
     ? '当前暂无可投新岗位'
-    : points < focusedApplyCost
-    ? `行动点不足（需要 ${focusedApplyCost} 点，选沉淀可攒点）`
-    : `消耗 ${focusedApplyCost} 行动点 · 精选 1 家 + 解锁独家情报与面经`;
+    : focusedShortAp
+    ? `行动点不足（需 ${focusedApplyCost} 点，当前 ${points} 点）`
+    : `消耗 ${focusedApplyCost} 行动点 · 自选 1 家 + 解锁独家情报与面经`;
 
   const routeDone = $('route-done');
   const todayList = Array.isArray(state.todaySummary) ? state.todaySummary : [];
@@ -4409,7 +4427,8 @@ const pipelines = {
 };
 const instantJobs = new Set(['lingquan','beihe']);
 const normalBatchLimit = 3;
-const focusedApplyCost = 1;
+const normalApplyUnitCost = 1;
+const focusedApplyCost = 3;
 const focusLimit = 1;
 const higherPay = { haijing:'30K × 20', moshi:'19K × 14', tang:'14K × 13', zhang:'17K × 13', beihe:'15K × 13' };
 const statusLabels = {
@@ -4609,6 +4628,7 @@ function pickRoute(route) {
 function study() {
   if (!canChooseDay() || state.dailyRoute) return;
   if (!pickRoute('study')) return;
+  clearApShortage();
   state.dailyChoice = 'study';
   if (!Array.isArray(state.todaySummary)) state.todaySummary = [];
   state.todaySummary.push('沉淀自己（+2 行动点）');
@@ -4679,30 +4699,82 @@ function randomWait(job) {
   return roll < .98 ? 4 : 5;
 }
 
-function applyMenu() {
+let apWarnTimer = null;
+function clearApShortage() {
+  clearTimeout(apWarnTimer);
+  const el = $('ap-warn-banner');
+  if (el) { el.hidden = true; el.textContent = ''; }
+}
+function showApShortage(message) {
+  const el = $('ap-warn-banner');
+  if (el) {
+    el.hidden = false;
+    el.textContent = `⚠️ ${message}`;
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+    clearTimeout(apWarnTimer);
+    apWarnTimer = setTimeout(() => { el.hidden = true; }, 4800);
+  }
+  note('行动点不足', message);
+  $('speaker').textContent = state.notice[0];
+  $('scene-line').textContent = state.notice[1];
+  const studyBtn = $('study');
+  if (studyBtn && !studyBtn.disabled) {
+    studyBtn.classList.add('is-study-nudge');
+    studyBtn.focus({ preventScroll: true });
+  }
+}
+
+function openApplyPicker(mode = 'normal') {
+  if (!canChooseDay()) return;
+  if (state.dailyRoute && state.dailyRoute !== 'recruit') return;
+  if (state.sentToday) return;
+  const pool = available();
+  if (!pool.length) return;
+  const minNeed = mode === 'focused' ? focusedApplyCost : normalApplyUnitCost;
+  if (state.points < minNeed) {
+    const label = mode === 'focused' ? `认真精投每家需消耗 ${focusedApplyCost} 行动点` : `普通海投每家需消耗 ${normalApplyUnitCost} 行动点`;
+    showApShortage(`行动点不足！${label}（当前 ${state.points} 点）。请先选择「沉淀自己」获取行动点！`);
+    return;
+  }
+  clearApShortage();
+  applyMenu(mode);
+}
+
+function applyMenu(initialMode = 'normal') {
   if (!canChooseDay()) return;
   const list = available().sort((a,b) => Number(b.until === state.day) - Number(a.until === state.day)
     || Number(b.track === state.profile.direction) - Number(a.track === state.profile.direction) || a.until - b.until);
   if (!list.length) return;
-  openDialog('招聘展位');
+  openDialog(initialMode === 'focused' ? '认真精投 · 选择目标公司' : '普通海投 · 自由勾选公司');
   $('modal').classList.add('market-modal');
   const form = node('form', '');
   const cards = node('div', '', 'market-options');
   const items = ownedMaterials();
   const canRecruit = !state.dailyRoute || state.dailyRoute === 'recruit';
   const routeHint = !state.dailyRoute
-    ? `浏览不锁路线；点击「深挖」或「确认投递」即锁定今天为招聘日。当前 ${state.points} 行动点。`
+    ? `当前 ${state.points} 行动点：普通海投 ${normalApplyUnitCost} 点/家（自选最多 ${normalBatchLimit} 家）；认真精投 ${focusedApplyCost} 点/家（自选 1 家 + 独家情报与面经）。`
     : state.dailyRoute === 'study'
     ? `今天已选择「沉淀自己」，当前仅可浏览岗位与回看已深挖情报。当前 ${state.points} 行动点。`
-    : `普通海投 0 点最多投 ${normalBatchLimit} 家；认真精投花 ${focusedApplyCost} 点限投 1 家（初筛与面试加分）。当前 ${state.points} 点。`;
+    : `当前 ${state.points} 行动点：普通海投 ${normalApplyUnitCost} 点/家（最多 ${normalBatchLimit} 家）；认真精投 ${focusedApplyCost} 点/家（限 1 家 + 独家情报）。`;
   const summary = node('p', routeHint, 'market-summary');
+  const modalApWarn = node('div', '', 'market-ap-warn');
+  modalApWarn.hidden = true;
+  let modalWarnTimer = null;
+  function flashModalWarn(msg) {
+    modalApWarn.textContent = `⚠️ ${msg}`;
+    modalApWarn.hidden = false;
+    clearTimeout(modalWarnTimer);
+    modalWarnTimer = setTimeout(() => { modalApWarn.hidden = true; }, 4200);
+  }
 
-  let applyMode = 'normal';
+  let applyMode = initialMode === 'focused' && state.points >= focusedApplyCost ? 'focused' : 'normal';
   const modeBar = node('div', '', 'apply-mode-bar');
   const normalBtn = button('', () => setApplyMode('normal'), 'mode-btn');
-  normalBtn.append(node('strong', `普通海投 · 0 行动点`), node('small', `最多勾选 ${normalBatchLimit} 家广撒网，常规初筛概率`));
+  normalBtn.append(node('strong', `普通海投 · ${normalApplyUnitCost} 行动点/家`), node('small', `自由勾选最多 ${normalBatchLimit} 家，每家消耗 ${normalApplyUnitCost} 点`));
   const focusedBtn = button('', () => setApplyMode('focused'), 'mode-btn');
-  focusedBtn.append(node('strong', `认真精投 · ${focusedApplyCost} 行动点`), node('small', '限选 1 家定向打磨简历，初筛 +3 且面试初始好感 +12'));
+  focusedBtn.append(node('strong', `认真精投 · ${focusedApplyCost} 行动点/家`), node('small', '自选 1 家，自动解锁独家情报与面经 + 过筛面试大加成'));
   modeBar.append(normalBtn, focusedBtn);
 
   const candidates = list.map(job => {
@@ -4753,9 +4825,17 @@ function applyMenu() {
   send.disabled = true;
 
   function setApplyMode(mode) {
-    if (mode === 'focused' && state.points < focusedApplyCost) return;
+    if (mode === 'focused' && state.points < focusedApplyCost) {
+      flashModalWarn(`行动点不足！认真精投每家需消耗 ${focusedApplyCost} 行动点（当前仅 ${state.points} 点），可先去「沉淀自己」攒行动点。`);
+      return;
+    }
+    if (mode === 'normal' && state.points < normalApplyUnitCost) {
+      flashModalWarn(`行动点不足！普通海投每家需消耗 ${normalApplyUnitCost} 行动点（当前 0 点），可先去「沉淀自己」攒行动点。`);
+      return;
+    }
     applyMode = mode;
-    const maxAllowed = applyMode === 'focused' ? 1 : normalBatchLimit;
+    $('modal-title').textContent = applyMode === 'focused' ? '认真精投 · 选择目标公司' : '普通海投 · 自由勾选公司';
+    const maxAllowed = applyMode === 'focused' ? 1 : Math.min(normalBatchLimit, Math.floor(state.points / normalApplyUnitCost));
     let kept = 0;
     for (const item of candidates) {
       if (item.field.checked) {
@@ -4767,42 +4847,65 @@ function applyMenu() {
   }
 
   function updateCount(changedEvent) {
-    const maxAllowed = applyMode === 'focused' ? 1 : normalBatchLimit;
+    const isFocused = applyMode === 'focused';
+    const maxByRule = isFocused ? 1 : normalBatchLimit;
+    const maxByPoints = isFocused ? (state.points >= focusedApplyCost ? 1 : 0) : Math.floor(state.points / normalApplyUnitCost);
+    const maxAllowed = Math.min(maxByRule, maxByPoints);
     if (changedEvent?.target?.name === 'jobs' && changedEvent.target.checked) {
-      if (applyMode === 'focused') {
-        for (const item of candidates) {
-          if (item.field !== changedEvent.target) item.field.checked = false;
+      if (isFocused) {
+        if (state.points < focusedApplyCost) {
+          changedEvent.target.checked = false;
+          flashModalWarn(`行动点不足！认真精投需要 ${focusedApplyCost} 行动点（当前仅 ${state.points} 点）。`);
+        } else {
+          for (const item of candidates) {
+            if (item.field !== changedEvent.target) item.field.checked = false;
+          }
         }
       } else {
-        const checked = candidates.filter(item => item.field.checked);
-        if (checked.length > maxAllowed) changedEvent.target.checked = false;
+        const checkedNow = candidates.filter(item => item.field.checked);
+        if (checkedNow.length > maxByPoints) {
+          changedEvent.target.checked = false;
+          flashModalWarn(`行动点不足！普通海投每家需 ${normalApplyUnitCost} 行动点，当前仅有 ${state.points} 点（最多选 ${maxByPoints} 家）。`);
+        } else if (checkedNow.length > maxByRule) {
+          changedEvent.target.checked = false;
+          flashModalWarn(`普通海投每天最多选择 ${normalBatchLimit} 家公司。`);
+        }
       }
     }
     const checked = candidates.filter(item => item.field.checked);
     const count = checked.length;
+    const neededAp = count ? (isFocused ? focusedApplyCost : count * normalApplyUnitCost) : 0;
     const canFocus = state.points >= focusedApplyCost;
-    if (applyMode === 'focused' && !canFocus) applyMode = 'normal';
-    normalBtn.setAttribute('aria-pressed', String(applyMode === 'normal'));
-    focusedBtn.setAttribute('aria-pressed', String(applyMode === 'focused'));
-    focusedBtn.disabled = !canFocus || !canRecruit || state.sentToday;
+    const canNormal = state.points >= normalApplyUnitCost;
+    normalBtn.setAttribute('aria-pressed', String(!isFocused));
+    focusedBtn.setAttribute('aria-pressed', String(isFocused));
+    normalBtn.classList.toggle('is-short-ap', !canNormal);
+    focusedBtn.classList.toggle('is-short-ap', !canFocus);
+    focusedBtn.disabled = !canRecruit || state.sentToday;
     normalBtn.disabled = !canRecruit || state.sentToday;
 
-    const modeLabel = applyMode === 'focused' ? `认真精投（消耗 ${focusedApplyCost} 点）` : '普通海投（0 点）';
-    selected.textContent = `${modeLabel} · 已选 ${count}/${maxAllowed} 家`;
+    const modeLabel = isFocused ? `认真精投（${focusedApplyCost} 点/家）` : `普通海投（${normalApplyUnitCost} 点/家）`;
+    selected.textContent = `${modeLabel} · 已选 ${count}/${maxByRule} 家 · 需 ${neededAp} 行动点（余 ${state.points} 点）`;
     const needsSingleForShortcut = route.value && count !== 1;
     const invalidHeadHunter = route.value === 'headhunter' && count === 1 && !urgentHiring.has(checked[0].job.id);
     if (needsSingleForShortcut) selected.textContent += ' · 使用内推/直推捷径请单独选 1 家';
     if (invalidHeadHunter) selected.textContent += ' · 该岗位不接受急招直推';
-    if (state.sentToday) selected.textContent += ' · 今天已投递，可继续深挖情报';
+    if (state.sentToday) selected.textContent += ' · 今天已投递，可查看情报';
 
-    const countInvalid = count < 1 || count > maxAllowed;
-    const lackPoints = applyMode === 'focused' && state.points < focusedApplyCost;
+    const countInvalid = count < 1 || count > maxByRule;
+    const lackPoints = neededAp > state.points || (count === 0 && maxAllowed === 0);
     send.disabled = !canRecruit || countInvalid || lackPoints || state.sentToday || !!needsSingleForShortcut || invalidHeadHunter;
-    send.textContent = applyMode === 'focused' ? `确认认真精投（-${focusedApplyCost} 点）` : `确认普通海投（${count} 家）`;
+    send.textContent = lackPoints
+      ? '行动点不足'
+      : isFocused
+      ? `确认认真精投（-${focusedApplyCost} 行动点）`
+      : count
+      ? `确认普通海投（${count} 家 · -${neededAp} 行动点）`
+      : '请先勾选要投递的公司';
 
     for (const item of candidates) {
-      const isFocusedCard = applyMode === 'focused' && item.field.checked;
-      item.card.classList.toggle('focused', isFocusedCard);
+      const isFocusedCard = isFocused && item.field.checked;
+      item.card.classList.toggle('focused', item.field.checked);
       item.emphasis.hidden = !isFocusedCard;
     }
   }
@@ -4826,14 +4929,18 @@ function applyMenu() {
   }
   updateCount();
   foot.append(selected, send);
-  form.append(summary, modeBar, cards, foot, node('p', '公司、岗位与薪资均为游戏虚构。', 'fiction-note'));
+  form.append(summary, modalApWarn, modeBar, cards, foot, node('p', '公司、岗位与薪资均为游戏虚构。', 'fiction-note'));
   $('modal-body').append(form);
 }
 
 function quickApply(applyMode) {
   const isFocused = applyMode === 'focused';
   if (!canChooseDay() || (state.dailyRoute && state.dailyRoute !== 'recruit') || state.sentToday) return;
-  if (isFocused && state.points < focusedApplyCost) return;
+  const minNeed = isFocused ? focusedApplyCost : normalApplyUnitCost;
+  if (state.points < minNeed) {
+    showApShortage(`行动点不足！${isFocused ? `认真精投需要 ${focusedApplyCost} 行动点` : `普通海投每家需要 ${normalApplyUnitCost} 行动点`}（当前 ${state.points} 点）。`);
+    return;
+  }
   const pool = available();
   if (!pool.length) return;
   const items = ownedMaterials();
@@ -4858,6 +4965,7 @@ function quickApply(applyMode) {
     const matchedMat = items.filter(item => materialMatches(best, item)).sort((a, b) => b.value - a.value)[0];
     picked = [{ job: best, material: matchedMat ? matchedMat.id : '', focused: true }];
   } else {
+    const maxCount = Math.min(normalBatchLimit, Math.floor(state.points / normalApplyUnitCost));
     const ranked = [...pool].sort((a, b) => {
       const score = job => {
         const closing = job.until === state.day ? 30 : 0;
@@ -4867,7 +4975,7 @@ function quickApply(applyMode) {
       };
       return score(b) - score(a);
     });
-    picked = ranked.slice(0, normalBatchLimit).map(job => ({ job, material: '', focused: false }));
+    picked = ranked.slice(0, maxCount).map(job => ({ job, material: '', focused: false }));
   }
 
   let autoShortcut = '';
@@ -4882,12 +4990,17 @@ function submitBatch(entries, applyMode = 'normal', autoRoute = '') {
   const isFocused = applyMode === 'focused';
   const maxAllowed = isFocused ? 1 : normalBatchLimit;
   if (!canChooseDay() || (state.dailyRoute && state.dailyRoute !== 'recruit') || state.sentToday || entries.length < 1 || entries.length > maxAllowed) return;
-  if (isFocused && state.points < focusedApplyCost) return;
+  const totalApCost = isFocused ? focusedApplyCost : entries.length * normalApplyUnitCost;
+  if (state.points < totalApCost) {
+    showApShortage(`行动点不足！本次投递需要 ${totalApCost} 行动点（当前仅 ${state.points} 点）。`);
+    return;
+  }
   const route = autoRoute || $('referral-select')?.value || '';
   if (route && entries.length !== 1) return;
   if (route === 'headhunter' && !urgentHiring.has(entries[0].job.id)) return;
   if (!state.dailyRoute) state.dailyRoute = 'recruit';
-  if (isFocused) addEnergy(-focusedApplyCost);
+  addEnergy(-totalApCost);
+  clearApShortage();
   let shortcutUsed = false;
   state.sentToday = true;
   analytics.record('application_submitted', state.day, {job_ids:entries.map(entry => entry.job.id), mode:applyMode});
@@ -4941,8 +5054,8 @@ function submitBatch(entries, applyMode = 'normal', autoRoute = '') {
   }
   unlockAchievement('first_apply');
   const modeDesc = isFocused
-    ? `认真精投了 ${names}（消耗 ${focusedApplyCost} 行动点${shortcutUsed ? '，已自动使用直推/内推捷径' : ''}，已自动解锁独家情报与往届面经，初筛与面试好感大增）`
-    : `普通海投了 ${entries.length} 家（${names}）`;
+    ? `认真精投了 ${names}（消耗 ${totalApCost} 行动点${shortcutUsed ? '，已自动使用直推/内推捷径' : ''}，已自动解锁独家情报与往届面经，初筛与面试好感大增）`
+    : `普通海投了 ${entries.length} 家（${names}，消耗 ${totalApCost} 行动点）`;
   note('简历已送达', `今天${modeDesc}。进度已同步到「秋招投递清单」。`);
   render();
   if (!showWalkIn()) {
@@ -5061,6 +5174,7 @@ function nextDay(speaker, line) {
 }
 
 function advanceDay(speaker, line) {
+  clearApShortage();
   state.sentToday = false;
   state.dailyRoute = null;
   state.dailyChoice = null;
@@ -7571,10 +7685,10 @@ for (const control of document.querySelectorAll('[data-draw]')) {
   const key = control.dataset.draw;
   control.onclick = () => key === 'major' ? openMajorLever() : openWheel(key);
 }
-$('apply').onclick = applyMenu;
-$('open-market').onclick = applyMenu;
-$('apply-normal').onclick = () => quickApply('normal');
-$('apply-focused').onclick = () => quickApply('focused');
+$('apply').onclick = () => applyMenu('normal');
+$('open-market').onclick = () => applyMenu('normal');
+$('apply-normal').onclick = () => openApplyPicker('normal');
+$('apply-focused').onclick = () => openApplyPicker('focused');
 $('reopen-market').onclick = () => {
   const intelJob = state.todayIntelJobId ? jobBy(state.todayIntelJobId) : null;
   if (intelJob) scoutJob(intelJob);
